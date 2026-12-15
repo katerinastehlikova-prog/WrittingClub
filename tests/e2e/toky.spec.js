@@ -61,6 +61,15 @@ test('text Za závěsem: formulář → schválení ve správě → čtení pod 
   expect(await page.evaluate(() => window.xss)).toBeUndefined();
   expect(await page.content()).not.toContain('autorka@example.cz');
 
+  // 3b) Lajk za závěsem: počet se uloží a po načtení zůstane
+  const lajk = page.locator('#clanek .lajk');
+  await expect(lajk).toHaveAttribute('aria-pressed', 'false');
+  await lajk.click();
+  await expect(lajk).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await expect(lajk.locator('.pocet')).toHaveText('1');
+  await expect(lajk).toBeDisabled();
+
   // 4) Po odhlášení se k textu nedostane
   await page.goto('/api/odejit');
   await context.clearCookies();
@@ -96,4 +105,30 @@ test('Dnes píšu: zápis se objeví v datech pro e-mail', async ({ page, reques
   await expect(page.locator('#ok')).toBeVisible();
   const seznam = await (await request.get(`/api/dnes-pisu?klic=${HESLA.email}`)).json();
   expect(seznam.map((z) => z.jmeno)).toContain('Jana');
+});
+
+test('lajk u veřejného textu: počet se uloží, podruhé už nejde', async ({ page, request }) => {
+  await page.goto('/texty/');
+  await page.locator('a.karta').first().click();
+  const lajk = page.locator('article.text .lajk');
+  await expect(lajk).toBeVisible();
+  await lajk.click();
+  await expect(lajk).toHaveAttribute('aria-pressed', 'true');
+  await expect(lajk.locator('.pocet')).toHaveText('1');
+  await page.reload();
+  await expect(lajk).toBeDisabled();
+  await expect(lajk.locator('.pocet')).toHaveText('1');
+  // Neexistující text server odmítne
+  const r = await request.post('/api/lajky', { data: { id: 'neexistuje' } });
+  expect(r.status()).toBe(404);
+});
+
+test('výzva dne na úvodu odpovídá dnešnímu datu', async ({ page }) => {
+  const { readFileSync } = await import('node:fs');
+  const { vyzvaDne } = await import('../../data/vyzva-dne.js');
+  const vyzvy = JSON.parse(readFileSync('data/vyzvy.json', 'utf8'));
+  await page.goto('/');
+  await expect(page.locator('#vyzva-dne')).toHaveText(`„${vyzvaDne(vyzvy)}“`);
+  await page.goto('/vyzvy/');
+  await expect(page.locator('.vyzvy-seznam li.dnes')).toHaveText(vyzvaDne(vyzvy));
 });

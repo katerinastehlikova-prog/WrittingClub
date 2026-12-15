@@ -6,10 +6,10 @@ import NadpisSekce from '../components/NadpisSekce.astro';
 import { verejneTexty } from '../lib/texty';
 import { ZANRY, VEREJNE_ZANRY } from '../lib/kategorie';
 import vyzvy from '../../data/vyzvy.json';
+import { vyzvaDne } from '../../data/vyzva-dne.js';
 const nejnovejsi = (await verejneTexty()).slice(0, 6);
-const dnes = new Date();
-const denVRoce = Math.floor((dnes.getTime() - new Date(dnes.getFullYear(), 0, 0).getTime()) / 864e5);
-const vyzva = vyzvy[denVRoce % vyzvy.length];
+// Ve statickém HTML je výzva ze dne buildu, prohlížeč ji hned přepíše na dnešní (web se denně nebuildí).
+const vyzva = vyzvaDne(vyzvy);
 ---
 <Base jsonld={{ "@context": "https://schema.org", "@type": "Organization", name: "Krajka a chilli", url: "https://krajkachilli.cz/", description: "Český klub tvůrčího psaní pro dospělé s výzvou ke psaní každý večer ve 20:00.", logo: "https://krajkachilli.cz/favicon.svg" }}>
   <section class="hero">
@@ -71,8 +71,9 @@ const vyzva = vyzvy[denVRoce % vyzvy.length];
     <a class="zanr zaves" href="/za-zavesem/">Za závěsem</a>
   </nav>
 
-  <script is:inline define:vars={{ vyzvy }}>
-    var d = new Date(), den = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
-    document.getElementById('vyzva-dne').textContent = '„' + vyzvy[den % vyzvy.length] + '“';
+  <script>
+    import vyzvy from '../../data/vyzvy.json';
+    import { vyzvaDne } from '../../data/vyzva-dne.js';
+    document.getElementById('vyzva-dne')!.textContent = '„' + vyzvaDne(vyzvy) + '“';
   </script>
 </Base>

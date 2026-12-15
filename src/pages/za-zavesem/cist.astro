@@ -12,12 +12,16 @@ import Paprsky from '../../components/Paprsky.astro';
     </div>
     <div id="upozorneni"></div>
     <div class="telo" id="telo"></div>
-    <div class="konec"><div class="carka"></div></div>
+    <div class="konec">
+      <div class="carka"></div>
+      <button class="lajk" type="button" data-api="/za-zavesem/lajky" aria-pressed="false" hidden><span class="srdce" aria-hidden="true">♡</span><span class="popis">Líbí se mi</span><span class="pocet"></span></button>
+    </div>
     <div id="serie"></div>
     <p style="margin-top:3rem;text-align:center"><a class="tlacitko" href="/za-zavesem/">Zpět za závěs</a></p>
   </article>
 </Base>
 <script>
+  import { zapojLajk } from '../../lib/lajky';
   import { vykresli, stitky, datum, odkaz, esc, profilZaZavesem, type ZavesText } from '../../lib/zavesKlient';
   const $ = (id: string) => document.getElementById(id)!;
 (async () => {
@@ -33,6 +37,7 @@ import Paprsky from '../../components/Paprsky.astro';
     $('meta').innerHTML = `<a href="${profilZaZavesem(t.autor)}">${esc(t.autor)}</a> · ${esc(datum(t.datum))} · ${minut} min čtení`;
     if (t.upozorneni) $('upozorneni').innerHTML = `<p class="upozorneni"><span>Upozornění na obsah</span>${esc(t.upozorneni)}</p>`;
     $('telo').innerHTML = vykresli(t.text || '');
+    zapojLajk(document.querySelector<HTMLButtonElement>('#clanek .lajk')!, t.id);
     if (dily.length > 1) {
       const i = dily.findIndex((d) => d.id === t.id);
       const pred = i > 0 ? dily[i - 1] : null;
