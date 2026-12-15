@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import { ZANRY, FORMY } from '../lib/kategorie';
+---
+<Base titulek="Poslat text">
+  <section class="sekce uzky">
+    <h2>Pošli svůj text</h2>
+    <p class="poznamka">Text si přečte Kateřina a po schválení vyjde na webu, obvykle do pár dní. Nepotřebuješ žádný účet.</p>
+    <p class="chyba" id="chyba" hidden>Něco se nepovedlo. Zkontroluj povinná pole a zkus to znovu.</p>
+    <form class="formular" method="post" action="/api/poslat">
+      <label>Název textu <input name="nazev" required maxlength="120" /></label>
+      <label>Jméno nebo pseudonym <input name="autor" required maxlength="60" /></label>
+      <label>E-mail (nepovinný, nezveřejníme ho) <input name="email" type="email" maxlength="120" /></label>
+      <label>Žánr
+        <select name="zanr" required>
+          {Object.entries(ZANRY).map(([k, v]) => <option value={k}>{v.nazev}</option>)}
+        </select>
+      </label>
+      <label>Forma
+        <select name="forma" required>
+          {Object.entries(FORMY).map(([k, v]) => <option value={k}>{v}</option>)}
+        </select>
+      </label>
+      <label>Krátký perex (1–2 věty, nepovinný) <input name="perex" maxlength="240" /></label>
+      <label><span><input type="checkbox" name="vyzvaDne" value="ano" /> Vzniklo podle večerní výzvy</span></label>
+      <label>Text <textarea name="text" required maxlength="60000" placeholder="Odstavce odděl prázdným řádkem."></textarea></label>
+      <label class="medovy-hrnec" aria-hidden="true">Nevyplňuj <input name="web" tabindex="-1" autocomplete="off" /></label>
+      <label><span><input type="checkbox" required /> Text je můj a souhlasím s <a href="/pravidla/">pravidly klubu</a>.</span></label>
+      <button class="tlacitko" type="submit">Odeslat ke schválení</button>
+    </form>
+  </section>
+  <script is:inline>if (new URLSearchParams(location.search).get('chyba')) document.getElementById('chyba').hidden = false;</script>
+</Base>

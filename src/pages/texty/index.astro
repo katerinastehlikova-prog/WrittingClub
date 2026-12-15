@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import Karta from '../../components/Karta.astro';
+import { verejneTexty } from '../../lib/texty';
+const texty = await verejneTexty();
+---
+<Base titulek="Texty">
+  <section class="sekce">
+    <h2>Všechny texty</h2>
+    <div class="mrizka">{texty.map((t) => <Karta text={t} />)}</div>
+  </section>
+</Base>

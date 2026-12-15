@@ -1,0 +1,18 @@
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+const texty = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/texty' }),
+  schema: z.object({
+    nazev: z.string(),
+    autor: z.string(),
+    zanr: z.enum(['fantasy-a-scifi', 'detektivka-a-napeti', 'romantika', 'humor', 'za-zavesem']),
+    forma: z.enum(['mikropovidka', 'povidka', 'na-pokracovani', 'poezie', 'denik-a-eseje']),
+    datum: z.coerce.date(),
+    vyzvaDne: z.boolean().default(false),
+    perex: z.string().optional(),
+  }),
+});
+
+export const collections = { texty };

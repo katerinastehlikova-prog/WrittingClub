@@ -1,0 +1,10 @@
+---
+import Base from '../../layouts/Base.astro';
+import Clanek from '../../components/Clanek.astro';
+import { verejneTexty } from '../../lib/texty';
+export async function getStaticPaths() {
+  return (await verejneTexty()).map((t) => ({ params: { id: t.id }, props: { text: t } }));
+}
+const { text } = Astro.props;
+---
+<Base titulek={text.data.nazev} popis={text.data.perex}><Clanek text={text} /></Base>

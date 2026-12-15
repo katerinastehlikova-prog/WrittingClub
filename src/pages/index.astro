@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import Karta from '../components/Karta.astro';
+import { verejneTexty } from '../lib/texty';
+import { ZANRY, VEREJNE_ZANRY } from '../lib/kategorie';
+const nejnovejsi = (await verejneTexty()).slice(0, 6);
+---
+<Base>
+  <section class="hrdina">
+    <h1>Krajka <span>&amp;</span> chilli</h1>
+    <p>Klub spisovatelů a čtenářů. Každý večer kousek příběhu. Piš, čti, nestyď se.</p>
+    <a class="tlacitko" href="/poslat/">Poslat svůj text</a>
+    <a class="tlacitko obrys" href="/texty/" style="margin-left:0.5rem">Číst</a>
+  </section>
+
+  <section class="sekce">
+    <h2>Nejnovější texty</h2>
+    {nejnovejsi.length === 0 ? (
+      <p class="poznamka">Zatím tu nic není. Buď první.</p>
+    ) : (
+      <div class="mrizka">{nejnovejsi.map((t) => <Karta text={t} />)}</div>
+    )}
+  </section>
+
+  <section class="sekce">
+    <h2>Žánry</h2>
+    <div class="mrizka">
+      {VEREJNE_ZANRY.map((z) => (
+        <a class="karta" href={`/zanr/${z}/`}><h3>{ZANRY[z].nazev}</h3><p>{ZANRY[z].popis}</p></a>
+      ))}
+      <a class="karta" href="/za-zavesem/" style="border-color: var(--chilli)">
+        <h3>Za závěsem</h3><p>{ZANRY['za-zavesem'].popis}</p>
+      </a>
+    </div>
+  </section>
+</Base>

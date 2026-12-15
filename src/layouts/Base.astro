@@ -1,0 +1,59 @@
+---
+import '../styles/global.css';
+interface Props { titulek?: string; popis?: string; }
+const { titulek, popis = 'Klub spisovatelů a čtenářů. Každý večer kousek příběhu. Jen pro dospělé.' } = Astro.props;
+const plnyTitulek = titulek ? `${titulek} | Krajka a chilli` : 'Krajka a chilli';
+---
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={popis} />
+    <meta name="rating" content="adult" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{plnyTitulek}</title>
+  </head>
+  <body>
+    <header class="hlava">
+      <div class="obal">
+        <a class="logo" href="/">Krajka <span>&amp;</span> chilli</a>
+        <nav class="menu">
+          <a href="/texty/">Texty</a>
+          <a href="/pravidla/">Pravidla klubu</a>
+          <a href="/poslat/">Poslat text</a>
+          <a class="zaves" href="/za-zavesem/">Za závěsem</a>
+        </nav>
+      </div>
+    </header>
+    <main class="obal">
+      <slot />
+    </main>
+    <footer class="pata">
+      <div class="obal">Krajka a chilli · klub spisovatelů a čtenářů · obsah pro dospělé 18+</div>
+    </footer>
+
+    <div id="brana" role="dialog" aria-modal="true" aria-labelledby="brana-nadpis">
+      <div class="okno">
+        <h2 id="brana-nadpis">Je ti 18?</h2>
+        <p class="poznamka">Krajka a chilli je klub pro dospělé. Texty mohou obsahovat smyslné a erotické scény.</p>
+        <div class="volby">
+          <button class="tlacitko" id="brana-ano" type="button">Ano, je mi 18</button>
+          <a class="tlacitko obrys" href="https://www.google.com">Odejít</a>
+        </div>
+      </div>
+    </div>
+    <script is:inline>
+      (function () {
+        var b = document.getElementById('brana');
+        try { if (localStorage.getItem('kac-18') === 'ano') return; } catch (e) {}
+        b.classList.add('otevrena');
+        document.getElementById('brana-ano').addEventListener('click', function () {
+          try { localStorage.setItem('kac-18', 'ano'); } catch (e) {}
+          b.classList.remove('otevrena');
+        });
+      })();
+    </script>
+  </body>
+</html>

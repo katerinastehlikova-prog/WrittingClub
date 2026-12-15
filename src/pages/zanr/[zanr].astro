@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import Karta from '../../components/Karta.astro';
+import { verejneTexty } from '../../lib/texty';
+import { ZANRY, VEREJNE_ZANRY, type Zanr } from '../../lib/kategorie';
+export function getStaticPaths() {
+  return VEREJNE_ZANRY.map((zanr) => ({ params: { zanr } }));
+}
+const zanr = Astro.params.zanr as Zanr;
+const texty = (await verejneTexty()).filter((t) => t.data.zanr === zanr);
+---
+<Base titulek={ZANRY[zanr].nazev}>
+  <section class="sekce">
+    <h2>{ZANRY[zanr].nazev}</h2>
+    <p class="poznamka">{ZANRY[zanr].popis}</p>
+    {texty.length === 0 ? <p>Zatím prázdno. <a href="/poslat/">Pošli první text.</a></p>
+      : <div class="mrizka">{texty.map((t) => <Karta text={t} />)}</div>}
+  </section>
+</Base>

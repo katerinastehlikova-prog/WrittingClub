@@ -1,0 +1,90 @@
+import { presmeruj } from '../_lib.js';
+
+const ZANRY = ['fantasy-a-scifi', 'detektivka-a-napeti', 'romantika', 'humor', 'za-zavesem'];
+const FORMY = ['mikropovidka', 'povidka', 'na-pokracovani', 'poezie', 'denik-a-eseje'];
+
+function slug(s) {
+  return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'text';
+}
+
+function b64(text) {
+  const bytes = new TextEncoder().encode(text);
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin);
+}
+
+async function gh(env, cesta, metoda = 'GET', telo) {
+  const r = await fetch(`https://api.github.com/repos/${env.GITHUB_REPO}${cesta}`, {
+    method: metoda,
+    headers: {
+      Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+      Accept: 'application/vnd.github+json',
+      'User-Agent': 'krajka-a-chilli-web',
+      'Content-Type': 'application/json',
+    },
+    body: telo ? JSON.stringify(telo) : undefined,
+  });
+  if (!r.ok) throw new Error(`GitHub ${metoda} ${cesta}: ${r.status} ${await r.text()}`);
+  return r.json();
+}
+
+// Uloží text jako pull request. Kateřina ho schválí tlačítkem „Merge“ na GitHubu.
+export async function onRequestPost({ request, env }) {
+  const f = await request.formData();
+  if (f.get('web')) return presmeruj('/dekujeme/'); // spam do medového hrnce
+
+  const nazev = String(f.get('nazev') || '').trim().slice(0, 120);
+  const autor = String(f.get('autor') || '').trim().slice(0, 60);
+  const email = String(f.get('email') || '').trim().slice(0, 120);
+  const perex = String(f.get('perex') || '').trim().slice(0, 240);
+  const zanr = String(f.get('zanr') || '');
+  const forma = String(f.get('forma') || '');
+  const text = String(f.get('text') || '').replace(/\r\n/g, '\n').trim().slice(0, 60000);
+  const vyzvaDne = f.get('vyzvaDne') === 'ano';
+
+  if (!nazev || !autor || !text || !ZANRY.includes(zanr) || !FORMY.includes(forma)) {
+    return presmeruj('/poslat/?chyba=1');
+  }
+
+  const datum = new Date().toISOString().slice(0, 10);
+  const id = `${datum}-${slug(nazev)}-${Math.random().toString(36).slice(2, 6)}`;
+  const obsah = [
+    '---',
+    `nazev: ${JSON.stringify(nazev)}`,
+    `autor: ${JSON.stringify(autor)}`,
+    `zanr: ${zanr}`,
+    `forma: ${forma}`,
+    `datum: ${datum}`,
+    `vyzvaDne: ${vyzvaDne}`,
+    ...(perex ? [`perex: ${JSON.stringify(perex)}`] : []),
+    '---',
+    '',
+    text,
+    '',
+  ].join('\n');
+
+  try {
+    const repo = await gh(env, '');
+    const zaklad = repo.default_branch;
+    const ref = await gh(env, `/git/ref/heads/${zaklad}`);
+    const vetev = `text/${id}`;
+    await gh(env, '/git/refs', 'POST', { ref: `refs/heads/${vetev}`, sha: ref.object.sha });
+    await gh(env, `/contents/src/content/texty/${id}.md`, 'PUT', {
+      message: `Nový text: ${nazev} (${autor})`,
+      content: b64(obsah),
+      branch: vetev,
+    });
+    await gh(env, '/pulls', 'POST', {
+      title: `Nový text: ${nazev}`,
+      head: vetev,
+      base: zaklad,
+      body: `**Autor:** ${autor}\n**Kontakt:** ${email || '(nevyplněn)'}\n**Žánr:** ${zanr} · **Forma:** ${forma}\n\nZkontroluj text v záložce *Files changed*. Schválení = **Merge**, zamítnutí = **Close**.`,
+    });
+  } catch (e) {
+    console.error(e);
+    return presmeruj('/poslat/?chyba=1');
+  }
+  return presmeruj('/dekujeme/');
+}

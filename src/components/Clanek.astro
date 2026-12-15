@@ -1,0 +1,13 @@
+---
+import { render } from 'astro:content';
+import { stitky, datum, type Text } from '../lib/texty';
+interface Props { text: Text; }
+const { text } = Astro.props;
+const { Content } = await render(text);
+---
+<article class="text uzky">
+  <div class="stitky">{stitky(text)}</div>
+  <h1>{text.data.nazev}</h1>
+  <div class="meta">{text.data.autor} · {datum(text.data.datum)}</div>
+  <div class="telo"><Content /></div>
+</article>
