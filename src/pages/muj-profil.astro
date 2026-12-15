@@ -5,7 +5,7 @@ import { autori } from '../lib/autori';
 // Našeptávač jen z veřejných jmen, aby formulář neprozradil pseudonymy Za závěsem.
 const jmena = (await autori(await verejneTexty())).map((a) => a.jmeno);
 ---
-<Base titulek="Můj profil">
+<Base titulek="Můj profil" skryt>
   <section class="list">
     <h2>Můj profil</h2>
     <p class="poznamka">Fotka a pár vět o tobě. Profil se spáruje s texty podle jména, pod kterým píšeš. Po schválení se objeví na webu.</p>

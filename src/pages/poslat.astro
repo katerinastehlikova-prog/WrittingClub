@@ -7,10 +7,10 @@ const serie = await nazvySerii();
 // Našeptávač drží stejné jméno napříč texty, aby se spárovaly s profilem. Jen veřejná jména.
 const jmena = (await autori(await verejneTexty())).map((a) => a.jmeno);
 ---
-<Base titulek="Poslat text">
+<Base titulek="Zveřejni svou povídku" popis="Pošli povídku, báseň nebo text na pokračování. Bez účtu, práva ti zůstávají. Texty čte a schvaluje kurátorka klubu.">
   <section class="list">
     <h2>Pošli svůj text</h2>
-    <p class="poznamka">Text si přečte Kateřina a po schválení vyjde na webu, obvykle do pár dní. Nepotřebuješ žádný účet a práva k textu ti zůstávají.</p>
+    <p class="poznamka">Text si přečte kurátorka a po schválení vyjde na webu, obvykle do pár dní. Nepotřebuješ žádný účet a práva k textu ti zůstávají.</p>
     <p class="chyba" id="chyba" hidden>Něco se nepovedlo. Zkontroluj povinná pole a zkus to znovu.</p>
     <form class="formular" method="post" action="/api/poslat">
       <label>Název textu <input name="nazev" required maxlength="120" /></label>

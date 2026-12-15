@@ -1,0 +1,9 @@
+User-agent: *
+Disallow: /za-zavesem/
+Disallow: /vstup/
+Disallow: /sprava/
+Disallow: /sprava-vstup/
+Disallow: /odber/
+Disallow: /api/
+
+Sitemap: https://krajkaachilli.cz/sitemap-index.xml

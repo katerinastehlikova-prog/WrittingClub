@@ -11,7 +11,7 @@ const dnes = new Date();
 const denVRoce = Math.floor((dnes.getTime() - new Date(dnes.getFullYear(), 0, 0).getTime()) / 864e5);
 const vyzva = vyzvy[denVRoce % vyzvy.length];
 ---
-<Base>
+<Base jsonld={{ "@context": "https://schema.org", "@type": "Organization", name: "Krajka a chilli", url: "https://krajkaachilli.cz/", description: "Český klub tvůrčího psaní pro dospělé s výzvou ke psaní každý večer ve 20:00.", logo: "https://krajkaachilli.cz/favicon.svg" }}>
   <section class="hero">
     <img src="/hero.jpg" alt="Krajková maska, otevřená kniha a chilli na bílé kožešině" width="1200" height="1500" />
     <div class="ramecek">
@@ -19,6 +19,7 @@ const vyzva = vyzvy[denVRoce % vyzvy.length];
       <h1>Krajka <i>&amp;</i><br />Chilli</h1>
       <div class="carka"></div>
       <div class="heslo">Příběh. Vášeň. Pokušení.</div>
+      <h2 class="podnadpis">Klub tvůrčího psaní · výzva ke psaní každý večer</h2>
       <div class="tlacitka">
         <a class="tlacitko plne" href="/poslat/">Poslat text</a>
         <a class="tlacitko" href="/texty/">Číst</a>
@@ -28,19 +29,29 @@ const vyzva = vyzvy[denVRoce % vyzvy.length];
 
   <section class="vyzva">
     <blockquote id="vyzva-dne">„{vyzva}“</blockquote>
-    <div class="popisek">Večerní výzva · každý den ve 20:00 · nebo nedělní souhrn</div>
+    <div class="popisek">Večerní výzva · deset minut tady a teď · každý den ve 20:00</div>
     <a class="tlacitko plne" href="/pridej-se/">Posílat mi výzvy</a>
     <a class="tlacitko" href="/dnes-pisu/">Dnes píšu</a>
+    <p style="margin-top:1.4rem"><a href="/vyzvy/" style="color:var(--karmin)">Všechny výzvy ke psaní</a></p>
+  </section>
+
+  <section class="proc">
+    <NadpisSekce titulek="Proč psát každý večer" podtitul="Deset minut denně jen pro tebe. Psaní tě vrátí do tady a teď, rozhýbe fantazii a uleví hlavě od celého dne." />
+    <ol class="duvody">
+      <li><span><strong>Tady a teď.</strong> Na deset minut odložíš telefon i starosti. Existuje jen věta, kterou právě píšeš.</span></li>
+      <li><span><strong>Kreativita jako sval.</strong> Každá výzva ji protáhne. Co dnes nejde, zítra půjde líp.</span></li>
+      <li><span><strong>Lehčí hlava.</strong> Co napíšeš, nemusíš nosit v sobě. Den zůstane na papíře a ty jdeš spát lehčí.</span></li>
+    </ol>
   </section>
 
   <section class="pilire" aria-label="Jak klub funguje">
     <div>
       <h3>Každý večer ve 20:00</h3>
-      <p>Jedna výzva, deset minut psaní. Malý rituál, ne povinnost. Kdo se dnes přidá, toho zítra uvidí ostatní v e-mailu.</p>
+      <p>Jedna výzva, deset minut psaní. Rituál, který tě vrátí do přítomnosti. Kdo se dnes přidá, toho zítra uvidí ostatní v e-mailu.</p>
     </div>
     <div>
       <h3>Každý text čte člověk</h3>
-      <p>Žádný algoritmus. Texty schvaluje Kateřina a zpětná vazba je tu laskavá a konkrétní.</p>
+      <p>Žádný algoritmus. Texty schvaluje kurátorka a zpětná vazba je tu laskavá a konkrétní.</p>
     </div>
     <div>
       <h3>Tvoje slova zůstávají tvoje</h3>

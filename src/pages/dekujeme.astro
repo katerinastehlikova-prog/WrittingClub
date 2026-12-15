@@ -1,16 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base titulek="Děkujeme">
+<Base titulek="Děkujeme" skryt>
   <section class="list" style="text-align:center">
     <h2 id="dik">Díky za text</h2>
-    <p class="poznamka" id="dik-pozn">Dorazil v pořádku. Jakmile ho Kateřina schválí, objeví se na webu.</p>
+    <p class="poznamka" id="dik-pozn">Dorazil v pořádku. Jakmile ho kurátorka schválí, objeví se na webu.</p>
     <a class="tlacitko" href="/">Zpět na úvod</a>
   </section>
   <script is:inline>
     if (new URLSearchParams(location.search).get('co') === 'profil') {
       document.getElementById('dik').textContent = 'Díky za profil';
-      document.getElementById('dik-pozn').textContent = 'Dorazil v pořádku. Jakmile ho Kateřina schválí, objeví se u tvých textů.';
+      document.getElementById('dik-pozn').textContent = 'Dorazil v pořádku. Jakmile ho kurátorka schválí, objeví se u tvých textů.';
     }
   </script>
 </Base>

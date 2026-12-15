@@ -1,0 +1,39 @@
+---
+import Base from '../../layouts/Base.astro';
+import Paprsky from '../../components/Paprsky.astro';
+import Karta from '../../components/Karta.astro';
+import { vsechnyVyzvy, TIPY, type Vyzva } from '../../lib/vyzvy';
+import { verejneTexty } from '../../lib/texty';
+export function getStaticPaths() {
+  const vse = vsechnyVyzvy();
+  return vse.map((v, i) => ({ params: { slug: v.slug }, props: { v, pred: vse[i - 1], dal: vse[i + 1] } }));
+}
+const { v, pred, dal } = Astro.props as { v: Vyzva; pred?: Vyzva; dal?: Vyzva };
+const tip = TIPY[(v.cislo - 1) % TIPY.length];
+const zVyzev = (await verejneTexty()).filter((t) => t.data.vyzvaDne).slice(0, 3);
+const kratka = v.text.length > 60 ? v.text.slice(0, 57) + '…' : v.text;
+---
+<Base celyTitulek={`Nápad na psaní: ${kratka} | Krajka a chilli`} popis={`Výzva ke psaní č. ${v.cislo}: ${v.text} Tip, jak začít, a další nápady na povídku.`}
+  jsonld={{ '@context': 'https://schema.org', '@type': 'CreativeWork', name: v.text, inLanguage: 'cs', genre: 'Výzva ke psaní', isPartOf: { '@type': 'WebSite', name: 'Krajka a chilli', url: 'https://krajkaachilli.cz/' } }}>
+  <section class="vyzva-detail">
+    <Paprsky />
+    <div class="stitky">Výzva ke psaní č. {v.cislo}</div>
+    <h1>„{v.text}“</h1>
+    <p class="tip"><strong>Jak začít:</strong> {tip}</p>
+    <p class="tlacitka" style="justify-content:center">
+      <a class="tlacitko plne" href="/poslat/">Poslat hotový text</a>
+      <a class="tlacitko" href="/pridej-se/">Výzvu každý večer e-mailem</a>
+    </p>
+    <nav class="dalsi-vyzvy" aria-label="Další výzvy">
+      {pred ? <a href={`/vyzvy/${pred.slug}/`}>← Předchozí výzva</a> : <span></span>}
+      <a href="/vyzvy/">Všechny výzvy</a>
+      {dal ? <a href={`/vyzvy/${dal.slug}/`}>Další výzva →</a> : <span></span>}
+    </nav>
+  </section>
+  {zVyzev.length > 0 && (
+    <section class="sekce">
+      <div class="nadpis-sekce"><h2>Co členové napsali podle výzev</h2></div>
+      <div class="mrizka">{zVyzev.map((t) => <Karta text={t} />)}</div>
+    </section>
+  )}
+</Base>
