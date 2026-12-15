@@ -13,6 +13,8 @@ const texty = defineCollection({
     vyzvaDne: z.boolean().default(false),
     perex: z.string().optional(),
     upozorneni: z.string().optional(),
+    serie: z.string().optional(),
+    dil: z.number().int().positive().optional(),
   }),
 });
 

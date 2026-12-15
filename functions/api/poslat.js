@@ -43,6 +43,9 @@ export async function onRequestPost({ request, env }) {
   const zanr = String(f.get('zanr') || '');
   const forma = String(f.get('forma') || '');
   const text = String(f.get('text') || '').replace(/\r\n/g, '\n').trim().slice(0, 300000);
+  const serie = String(f.get('serie') || '').replace(/\s+/g, ' ').trim().slice(0, 100);
+  const dilCislo = parseInt(String(f.get('dil') || ''), 10);
+  const dil = serie && dilCislo >= 1 && dilCislo <= 999 ? dilCislo : null;
   const vyzvaDne = f.get('vyzvaDne') === 'ano';
 
   if (!nazev || !autor || !text || !ZANRY.includes(zanr) || !FORMY.includes(forma)) {
@@ -61,6 +64,8 @@ export async function onRequestPost({ request, env }) {
     `datum: ${datum}`,
     `vyzvaDne: ${vyzvaDne}`,
     ...(perex ? [`perex: ${JSON.stringify(perex)}`] : []),
+    ...(serie ? [`serie: ${JSON.stringify(serie)}`] : []),
+    ...(dil ? [`dil: ${dil}`] : []),
     ...(upozorneni ? [`upozorneni: ${JSON.stringify(upozorneni)}`] : []),
     '---',
     '',
@@ -83,7 +88,7 @@ export async function onRequestPost({ request, env }) {
       title: `Nový text: ${nazev}`,
       head: vetev,
       base: zaklad,
-      body: `**Autor:** ${autor}\n**Kontakt:** ${email || '(nevyplněn)'}\n**Žánr:** ${zanr} · **Forma:** ${forma}\n**Slov:** ${pocetSlov}\n**Upozornění na obsah:** ${upozorneni || '(žádné)'}\n\nZkontroluj text v záložce *Files changed*. Schválení = **Merge**, zamítnutí = **Close**.`,
+      body: `**Autor:** ${autor}\n**Kontakt:** ${email || '(nevyplněn)'}\n**Žánr:** ${zanr} · **Forma:** ${forma}\n**Slov:** ${pocetSlov}\n**Série:** ${serie ? `${serie}${dil ? `, díl ${dil}` : ''}` : '(samostatný text)'}\n**Upozornění na obsah:** ${upozorneni || '(žádné)'}\n\nZkontroluj text v záložce *Files changed*. Schválení = **Merge**, zamítnutí = **Close**.`,
     });
   } catch (e) {
     console.error(e);
