@@ -6,6 +6,6 @@ const { text } = Astro.props;
 <a class="karta" href={odkaz(text)}>
   <div class="stitky">{stitky(text)}</div>
   <h3>{text.data.nazev}</h3>
-  <p>{text.data.perex ?? ''}</p>
-  <p class="poznamka" style="margin-top:0.75rem">{text.data.autor} · {datum(text.data.datum)}</p>
+  {text.data.perex && <p>{text.data.perex}</p>}
+  <div class="podpis">{text.data.autor} · {datum(text.data.datum)}</div>
 </a>

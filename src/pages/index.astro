@@ -1,36 +1,47 @@
 ---
 import Base from '../layouts/Base.astro';
 import Karta from '../components/Karta.astro';
+import Paprsky from '../components/Paprsky.astro';
+import NadpisSekce from '../components/NadpisSekce.astro';
 import { verejneTexty } from '../lib/texty';
 import { ZANRY, VEREJNE_ZANRY } from '../lib/kategorie';
 const nejnovejsi = (await verejneTexty()).slice(0, 6);
 ---
 <Base>
-  <section class="hrdina">
-    <h1>Krajka <span>&amp;</span> chilli</h1>
-    <p>Klub spisovatelů a čtenářů. Každý večer kousek příběhu. Piš, čti, nestyď se.</p>
-    <a class="tlacitko" href="/poslat/">Poslat svůj text</a>
-    <a class="tlacitko obrys" href="/texty/" style="margin-left:0.5rem">Číst</a>
-  </section>
-
-  <section class="sekce">
-    <h2>Nejnovější texty</h2>
-    {nejnovejsi.length === 0 ? (
-      <p class="poznamka">Zatím tu nic není. Buď první.</p>
-    ) : (
-      <div class="mrizka">{nejnovejsi.map((t) => <Karta text={t} />)}</div>
-    )}
-  </section>
-
-  <section class="sekce">
-    <h2>Žánry</h2>
-    <div class="mrizka">
-      {VEREJNE_ZANRY.map((z) => (
-        <a class="karta" href={`/zanr/${z}/`}><h3>{ZANRY[z].nazev}</h3><p>{ZANRY[z].popis}</p></a>
-      ))}
-      <a class="karta" href="/za-zavesem/" style="border-color: var(--chilli)">
-        <h3>Za závěsem</h3><p>{ZANRY['za-zavesem'].popis}</p>
-      </a>
+  <section class="hero">
+    <div class="hero-levy">
+      <Paprsky />
+      <h1>Krajka<br /><em>a</em> chilli</h1>
+      <p class="heslo">Klub spisovatelů a čtenářů. Každý večer kousek příběhu.</p>
+      <div class="tlacitka">
+        <a class="tlacitko" href="/poslat/">Poslat text</a>
+        <a class="tlacitko obrys" href="/texty/">Číst</a>
+      </div>
     </div>
+    <div class="hero-pravy"><img src="/hero.jpg" alt="Krajková maska, otevřená kniha a červené chilli na bílé kožešině" width="1200" height="1500" /></div>
+  </section>
+  <div class="pruh">Příběh. Vášeň. Pokušení.<small>Piš, čti, nestyď se.</small></div>
+
+  <section class="sekce">
+    <NadpisSekce titulek="Nejnovější texty" podtitul="Čerstvě z pera členů klubu" />
+    {nejnovejsi.length === 0
+      ? <p class="prazdno">Zatím tu nic není. Buď první.</p>
+      : <div class="mrizka">{nejnovejsi.map((t) => <Karta text={t} />)}</div>}
+  </section>
+
+  <section class="sekce">
+    <NadpisSekce titulek="Žánry" podtitul="Vyber si, na co máš dnes chuť" />
+    <div class="zanry">
+      {VEREJNE_ZANRY.map((z) => (
+        <a class="zanr" href={`/zanr/${z}/`}><strong>{ZANRY[z].nazev}</strong><span>{ZANRY[z].popis}</span></a>
+      ))}
+      <a class="zanr zaves" href="/za-zavesem/"><strong>Za závěsem</strong><span>{ZANRY['za-zavesem'].popis}</span></a>
+    </div>
+  </section>
+
+  <section class="vecer">
+    <div class="ruka">Večerní šálek</div>
+    <p>Každý den ve 20:00 ti přijde výzva dne a seznam těch, kdo dnes píšou. Přidej se.</p>
+    <a class="tlacitko" href="/dnes-pisu/">Dnes píšu</a>
   </section>
 </Base>

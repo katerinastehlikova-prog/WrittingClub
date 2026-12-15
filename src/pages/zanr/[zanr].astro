@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import NadpisSekce from '../../components/NadpisSekce.astro';
 import Karta from '../../components/Karta.astro';
 import { verejneTexty } from '../../lib/texty';
 import { ZANRY, VEREJNE_ZANRY, type Zanr } from '../../lib/kategorie';
@@ -11,9 +12,8 @@ const texty = (await verejneTexty()).filter((t) => t.data.zanr === zanr);
 ---
 <Base titulek={ZANRY[zanr].nazev}>
   <section class="sekce">
-    <h2>{ZANRY[zanr].nazev}</h2>
-    <p class="poznamka">{ZANRY[zanr].popis}</p>
-    {texty.length === 0 ? <p>Zatím prázdno. <a href="/poslat/">Pošli první text.</a></p>
+    <NadpisSekce titulek={ZANRY[zanr].nazev} podtitul={ZANRY[zanr].popis} />
+    {texty.length === 0 ? <p class="prazdno">Zatím prázdno. <a href="/poslat/">Pošli první text.</a></p>
       : <div class="mrizka">{texty.map((t) => <Karta text={t} />)}</div>}
   </section>
 </Base>

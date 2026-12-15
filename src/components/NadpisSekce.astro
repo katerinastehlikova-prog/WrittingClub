@@ -1,0 +1,11 @@
+---
+import Paprsky from './Paprsky.astro';
+interface Props { titulek: string; podtitul?: string; }
+const { titulek, podtitul } = Astro.props;
+---
+<div class="nadpis-sekce">
+  <Paprsky />
+  <h2>{titulek}</h2>
+  {podtitul && <p>{podtitul}</p>}
+  <div class="carka"></div>
+</div>

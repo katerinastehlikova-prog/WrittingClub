@@ -1,14 +1,14 @@
 ---
 import Base from '../../layouts/Base.astro';
+import NadpisSekce from '../../components/NadpisSekce.astro';
 import Karta from '../../components/Karta.astro';
 import { textyZaZavesem } from '../../lib/texty';
 const texty = await textyZaZavesem();
 ---
 <Base titulek="Za závěsem">
   <section class="sekce">
-    <h2>Za závěsem</h2>
-    <p class="poznamka">Explicitní texty jen pro členy. Heslo neposílej dál.</p>
-    {texty.length === 0 ? <p>Zatím prázdno.</p> : <div class="mrizka">{texty.map((t) => <Karta text={t} />)}</div>}
-    <p style="margin-top:2rem"><a href="/api/odejit">Zatáhnout závěs (odhlásit)</a></p>
+    <NadpisSekce titulek="Za závěsem" podtitul="Explicitní texty jen pro členy. Heslo neposílej dál." />
+        {texty.length === 0 ? <p class="prazdno">Zatím prázdno.</p> : <div class="mrizka">{texty.map((t) => <Karta text={t} />)}</div>}
+    <p style="margin-top:3rem;text-align:center"><a href="/api/odejit">Zatáhnout závěs (odhlásit)</a></p>
   </section>
 </Base>

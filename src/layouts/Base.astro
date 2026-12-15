@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 interface Props { titulek?: string; popis?: string; }
-const { titulek, popis = 'Klub spisovatelů a čtenářů. Každý večer kousek příběhu. Jen pro dospělé.' } = Astro.props;
+const { titulek, popis = 'Příběh. Vášeň. Pokušení. Klub spisovatelů a čtenářů pro dospělé.' } = Astro.props;
 const plnyTitulek = titulek ? `${titulek} | Krajka a chilli` : 'Krajka a chilli';
 ---
 <!doctype html>
@@ -18,7 +18,7 @@ const plnyTitulek = titulek ? `${titulek} | Krajka a chilli` : 'Krajka a chilli'
   <body>
     <header class="hlava">
       <div class="obal">
-        <a class="logo" href="/">Krajka <span>&amp;</span> chilli</a>
+        <a class="logo" href="/">Krajka<span>&amp;</span>Chilli</a>
         <nav class="menu">
           <a href="/texty/">Texty</a>
           <a href="/pravidla/">Pravidla klubu</a>
@@ -32,13 +32,16 @@ const plnyTitulek = titulek ? `${titulek} | Krajka a chilli` : 'Krajka a chilli'
       <slot />
     </main>
     <footer class="pata">
-      <div class="obal">Krajka a chilli · klub spisovatelů a čtenářů · obsah pro dospělé 18+</div>
+      <div class="obal">
+        <div class="ruka">Krajka <em>&amp;</em> chilli</div>
+        <p>Příběh · Vášeň · Pokušení · jen pro dospělé 18+</p>
+      </div>
     </footer>
 
     <div id="brana" role="dialog" aria-modal="true" aria-labelledby="brana-nadpis">
       <div class="okno">
         <h2 id="brana-nadpis">Je ti 18?</h2>
-        <p class="poznamka">Krajka a chilli je klub pro dospělé. Texty mohou obsahovat smyslné a erotické scény.</p>
+        <p>Krajka a chilli je klub pro dospělé. Texty mohou obsahovat smyslné a erotické scény.</p>
         <div class="volby">
           <button class="tlacitko" id="brana-ano" type="button">Ano, je mi 18</button>
           <a class="tlacitko obrys" href="https://www.google.com">Odejít</a>
