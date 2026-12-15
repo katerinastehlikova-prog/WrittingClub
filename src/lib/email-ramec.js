@@ -108,7 +108,7 @@ ${nahled ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${e
 }
 
 // Večerní šálek čaje / nedělní souhrn.
-export function vecerniEmail({ web, vyzva, datum, tydenni = false, odberUrl = '', nove = [], pisou = [], zavesNove = 0 }) {
+export function vecerniEmail({ web, vyzva, datum, tydenni = false, odberUrl = '', muzaUrl = '', nove = [], pisou = [], zavesNove = 0 }) {
   const { kniha, tenke } = PISMO;
   const tvar = (n) => (n === 1 ? 'nový text' : n < 5 ? 'nové texty' : 'nových textů');
   const nadpis = (t) => `<div style="margin:36px 0 12px">${kapitalky(t, B.karminText)}</div>`;
@@ -126,6 +126,9 @@ export function vecerniEmail({ web, vyzva, datum, tydenni = false, odberUrl = ''
   const paticka = odberUrl
     ? `<a href="${esc(odberUrl)}" style="color:${B.svetla};text-decoration:underline">Změnit frekvenci nebo se odhlásit</a>`
     : 'Nechceš už? Odpověz na tenhle e-mail slovem „odhlásit“.';
+  const sekceMuza = muzaUrl
+    ? `<p style="margin:36px 0 0;text-align:center;font-family:${tenke};font-weight:300;font-size:14px;line-height:1.7;color:${B.sediva}">${svetly('Přiveď múzu: pošli kamarádce nebo kamarádovi')} <a href="${esc(muzaUrl)}" style="color:${B.karminText}">svůj odkaz do klubu</a>.</p>`
+    : '';
   const obsahHtml = `
   <div style="text-align:center;margin:4px 0 26px">${kapitalky(tydenni ? 'Nedělní souhrn' : 'Večerní šálek čaje', B.inkoust, 12)}${kapitalky(esc(datum), B.sediva, 10)}</div>
   <p style="text-align:center;margin:0 0 26px;font-family:${kniha};font-weight:500;font-style:italic;font-size:19px;line-height:1.4;color:${B.sediva}">${svetly('Zastav se. Deset minut, ty a jedna věta.')}</p>
@@ -137,6 +140,6 @@ export function vecerniEmail({ web, vyzva, datum, tydenni = false, odberUrl = ''
     </td>
   </tr></table>
   <div style="text-align:center;margin:34px 0 4px">${tlacitkaVecer(web)}</div>
-  ${sekceNove}${sekceZaves}${sekcePisou}`;
+  ${sekceNove}${sekceZaves}${sekcePisou}${sekceMuza}`;
   return ramec({ web, obsah: obsahHtml, paticka: `Dostáváš to jako člen klubu. ${paticka}`, nahled: vyzva });
 }

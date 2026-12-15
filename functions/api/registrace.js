@@ -1,4 +1,4 @@
-import { presmeruj, FREKVENCE, klicClena, token } from '../_lib.js';
+import { presmeruj, FREKVENCE, klicClena, token, ODKUD, normKod, zajistiKod } from '../_lib.js';
 
 // Registrace do klubu z webu. Kateřina ji pak schválí na /sprava/.
 export async function onRequestPost({ request, env }) {
@@ -16,8 +16,16 @@ export async function onRequestPost({ request, env }) {
   const existujici = await env.PISU.get(klicClena(email));
   if (existujici) return presmeruj('/pridej-se/?ok=1'); // neprozrazujeme, kdo už je členem
   const t = token();
-  const clen = { email, jmeno, frekvence, stav: 'ceka', registrovano: Date.now(), token: t };
+  // Kdo ho přivedl: kód z odkazu ?muza=… (jen existující člen, ne on sám).
+  const muza = normKod(f.get('muza'));
+  const priselOd = muza && (await env.PISU.get(`muza:${muza}`)) ? muza : '';
+  let odkud = String(f.get('odkud') || '');
+  if (!(odkud in ODKUD)) odkud = '';
+  if (!odkud && priselOd) odkud = 'doporuceni';
+  const clen = { email, jmeno, frekvence, stav: 'ceka', registrovano: Date.now(), token: t,
+    ...(odkud ? { odkud } : {}), ...(priselOd ? { priselOd } : {}) };
   await env.PISU.put(klicClena(email), JSON.stringify(clen));
   await env.PISU.put(`token:${t}`, email);
+  await zajistiKod(env, clen);
   return presmeruj('/pridej-se/?ok=1');
 }

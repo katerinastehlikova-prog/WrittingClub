@@ -106,3 +106,34 @@ export async function clenPodleTokenu(env, t) {
   const c = await env.PISU.get(klicClena(email));
   return c ? JSON.parse(c) : null;
 }
+
+// ---- Propagace: odkud člen přišel a pozvánky „Přiveď múzu“ ----
+// Každý člen má krátký kód (clen.kod) a odkaz /pridej-se/?muza=<kod>. KV klíč muza:<kod> → e-mail.
+// Nový člen si pamatuje kód toho, kdo ho přivedl (clen.priselOd).
+export const ODKUD = {
+  instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', doporuceni: 'Doporučení od člena',
+  knihovna: 'Knihovna nebo kurz psaní', vyhledavac: 'Vyhledávač', jinde: 'Jinde',
+};
+const ABECEDA = 'abcdefghjkmnpqrstuvwxyz23456789'; // bez 0/o, 1/l/i
+export const normKod = (k) => String(k || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12);
+
+export async function zajistiKod(env, c) {
+  if (c.kod) return c.kod;
+  let kod;
+  do {
+    const b = new Uint8Array(6);
+    crypto.getRandomValues(b);
+    kod = [...b].map((x) => ABECEDA[x % ABECEDA.length]).join('');
+  } while (await env.PISU.get(`muza:${kod}`));
+  c.kod = kod;
+  await env.PISU.put(`muza:${kod}`, c.email);
+  await env.PISU.put(klicClena(c.email), JSON.stringify(c));
+  return kod;
+}
+
+// Smaže člena se vším, co k němu patří (GDPR): záznam, token odběru i kód pozvánky.
+export async function smazClena(env, c) {
+  await env.PISU.delete(klicClena(c.email));
+  if (c.token) await env.PISU.delete(`token:${c.token}`);
+  if (c.kod) await env.PISU.delete(`muza:${c.kod}`);
+}

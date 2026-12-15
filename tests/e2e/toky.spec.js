@@ -101,6 +101,56 @@ test('registrace → schválení → člen je v seznamu pro večerní e-mail', a
   expect(prijemci.map((p) => p.email)).toContain('eva@example.cz');
 });
 
+test('pozvánka Přiveď múzu: odkaz → registrace → Múza měsíce', async ({ page, request }) => {
+  const eva = (await (await request.get(`/api/odber?klic=${HESLA.email}`)).json()).find((p) => p.email === 'eva@example.cz');
+  expect(eva.kod).toMatch(/^[a-z2-9]{6}$/);
+  // Kód se zapamatuje, i když pozvaný nejdřív projde jinou stránku
+  await page.goto(`/texty/?muza=${eva.kod}`);
+  await page.goto('/pridej-se/');
+  await expect(page.locator('select[name=odkud]')).toHaveValue('doporuceni');
+  await page.fill('input[name=jmeno]', 'Jana Pozvaná');
+  await page.fill('input[name=email]', 'jana@example.cz');
+  await page.check('input[name=vek]');
+  await page.check('input[name=souhlas]');
+  await page.click('#formular button[type=submit]');
+  await expect(page.locator('#ok')).toBeVisible();
+
+  await page.goto('/sprava-vstup/');
+  await page.fill('input[name=heslo]', HESLA.sprava);
+  await page.click('button[type=submit]');
+  const radek = page.locator('#registrace li', { hasText: 'jana@example.cz' });
+  await expect(radek).toContainText('od Eva Testová');
+  await radek.locator('[data-clen=schvalit]').click();
+  await expect(page.locator('#clenove')).toContainText('Jana Pozvaná');
+
+  expect(await (await request.get('/api/muzy')).json()).toEqual([{ jmeno: 'Eva Testová', pocet: 1 }]);
+  await page.goto('/zebricek/');
+  await expect(page.locator('#muza-mesice')).toContainText('Eva Testová');
+});
+
+test('karta Moje věta: označená věta se vykreslí do obrázku', async ({ page }) => {
+  await page.goto('/texty/');
+  await page.locator('a.karta').first().click();
+  await page.evaluate(() => {
+    const p = document.querySelector('article.text .telo p');
+    const r = document.createRange(); r.selectNodeContents(p);
+    getSelection().removeAllRanges(); getSelection().addRange(r);
+  });
+  await page.click('article.text .sdilet-vetu');
+  const okno = page.locator('dialog.karta-vety');
+  await expect(okno).toBeVisible();
+  expect((await okno.locator('textarea').inputValue()).length).toBeGreaterThan(5);
+  // Na plátně je něco nakresleného (ne jen pozadí)
+  await expect.poll(() => page.evaluate(() => {
+    const c = document.querySelector('dialog.karta-vety canvas');
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let tmave = 0; for (let i = 0; i < d.length; i += 4 * 97) if (d[i] < 100) tmave++;
+    return tmave;
+  })).toBeGreaterThan(50);
+  await okno.locator('[data-karta=zavrit]').click();
+  await expect(okno).toBeHidden();
+});
+
 test('Dnes píšu: zápis se objeví v datech pro e-mail', async ({ page, request }) => {
   await page.goto('/dnes-pisu/');
   await page.fill('input[name=jmeno]', 'Jana');

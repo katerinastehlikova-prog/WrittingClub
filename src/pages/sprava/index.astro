@@ -48,7 +48,7 @@ import Base from '../../layouts/Base.astro';
   .tabulka-obal { overflow-x: auto; width: min(64rem, 94vw); position: relative; left: 50%; transform: translateX(-50%); }
   table.clenove { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
   table.clenove th { font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--svetla); text-align: left; padding: 0.4rem; border-bottom: 1px solid var(--linka); cursor: pointer; white-space: nowrap; }
-  table.clenove td:nth-child(2), table.clenove td:nth-child(7) { white-space: nowrap; }
+  table.clenove td:nth-child(2), table.clenove td:nth-child(9) { white-space: nowrap; }
   table.clenove td { padding: 0.55rem 0.4rem; border-bottom: 1px solid var(--linka); vertical-align: top; }
   table.clenove td.cislo { text-align: right; font-variant-numeric: tabular-nums; }
   table.clenove tr.pozastaveno td { color: var(--svetla); }
@@ -241,15 +241,22 @@ import Base from '../../layouts/Base.astro';
 
   type Clen = {
     email: string; jmeno: string; frekvence: string; stav: string; registrovano: number;
+    odkud?: string; priselOdJmeno?: string | null; privedl: number;
     prispevky: { textu: number; zaves: number; slov: number; lajku: number; posledni: number | null };
   };
   const popisFrekvence: Record<string, string> = { denne: 'každý večer', tydne: 'neděle' };
+  const popisOdkud: Record<string, string> = {
+    instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', doporuceni: 'doporučení',
+    knihovna: 'knihovna / kurz', vyhledavac: 'vyhledávač', jinde: 'jinde', neuvedeno: 'neuvedeno',
+  };
+  const puvod = (c: Clen) => (c.odkud ? popisOdkud[c.odkud] || c.odkud : '–') + (c.priselOdJmeno ? ` · od ${esc(c.priselOdJmeno)}` : '');
   let clenove: Clen[] = [];
   let razeni: { pole: string; smer: number } = { pole: 'registrovano', smer: -1 };
   const hodnotaRazeni: Record<string, (c: Clen) => number | string> = {
     jmeno: (c) => c.jmeno.toLowerCase(), registrovano: (c) => c.registrovano,
     texty: (c) => c.prispevky.textu + c.prispevky.zaves, slov: (c) => c.prispevky.slov,
     lajky: (c) => c.prispevky.lajku, posledni: (c) => c.prispevky.posledni || 0,
+    odkud: (c) => c.odkud || '', privedl: (c) => c.privedl || 0,
   };
 
   async function akceClena(akce: string, email: string) {
@@ -263,7 +270,7 @@ import Base from '../../layouts/Base.astro';
 
   function vykresliTabulku() {
     const dny = (t: number | null) => (t ? new Date(t).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric', year: '2-digit' }) : '–');
-    const hlavicka = [['jmeno', 'Člen'], ['registrovano', 'Od'], ['', 'E-maily'], ['texty', 'Texty'], ['slov', 'Slov'], ['lajky', 'Lajky'], ['posledni', 'Naposledy psal(a)'], ['', '']]
+    const hlavicka = [['jmeno', 'Člen'], ['registrovano', 'Od'], ['odkud', 'Přišel(a)'], ['privedl', 'Přivedl(a)'], ['', 'E-maily'], ['texty', 'Texty'], ['slov', 'Slov'], ['lajky', 'Lajky'], ['posledni', 'Naposledy psal(a)'], ['', '']]
       .map(([k, n]) => `<th ${k ? `data-radit="${k}"` : ''}>${n}${razeni.pole === k ? (razeni.smer > 0 ? ' ↑' : ' ↓') : ''}</th>`).join('');
     const f = hodnotaRazeni[razeni.pole];
     const radky = clenove.filter((c) => c.stav !== 'ceka')
@@ -273,6 +280,8 @@ import Base from '../../layouts/Base.astro';
         return `<tr class="${pauza ? 'pozastaveno' : ''}">
           <td>${esc(c.jmeno)}<div class="mail">${e}</div></td>
           <td>${dny(c.registrovano)}</td>
+          <td>${puvod(c)}</td>
+          <td class="cislo">${c.privedl || ''}</td>
           <td>${pauza ? 'pozastaveno' : `<select data-frekvence data-email="${e}">${Object.entries(popisFrekvence).map(([k, n]) => `<option value="${k}" ${c.frekvence === k ? 'selected' : ''}>${n}</option>`).join('')}</select>`}</td>
           <td class="cislo">${p.textu}${p.zaves ? ` <span title="Za závěsem">+${p.zaves}</span>` : ''}</td>
           <td class="cislo">${p.slov.toLocaleString('cs-CZ')}</td>
@@ -281,13 +290,13 @@ import Base from '../../layouts/Base.astro';
           <td><button data-clen="${pauza ? 'obnovit' : 'pozastavit'}" data-email="${e}">${pauza ? 'obnovit e-maily' : 'pozastavit e-maily'}</button><button data-clen="odebrat" data-email="${e}">odebrat</button></td>
         </tr>`;
       }).join('');
-    $('clenove').innerHTML = `<thead><tr>${hlavicka}</tr></thead><tbody>${radky || '<tr><td colspan="8">Zatím nikdo.</td></tr>'}</tbody>`;
+    $('clenove').innerHTML = `<thead><tr>${hlavicka}</tr></thead><tbody>${radky || '<tr><td colspan="10">Zatím nikdo.</td></tr>'}</tbody>`;
   }
 
   async function nactiClenove() {
     const r = await fetch('/sprava/prehled', { credentials: 'same-origin' });
     if (!r.ok) { $('clenove-stav').textContent = 'Členy se nepodařilo načíst.'; return; }
-    const d: { souhrn: Record<string, number>; clenove: Clen[]; autoriMimo: (Clen['prispevky'] & { jmeno: string })[]; lajkyNeuplne: boolean } = await r.json();
+    const d: { souhrn: Record<string, number>; zdroje?: Record<string, number>; clenove: Clen[]; autoriMimo: (Clen['prispevky'] & { jmeno: string })[]; lajkyNeuplne: boolean } = await r.json();
     const s = d.souhrn;
     clenove = d.clenove;
     $('dlazdice').innerHTML = [
@@ -295,9 +304,10 @@ import Base from '../../layouts/Base.astro';
       [s.pisiciTyden, 'psalo za 7 dní'], [s.denne, 'e-mail každý večer'], [s.tydne, 'e-mail v neděli'],
     ].map(([n, popis]) => `<div><b>${n}</b><span>${popis}</span></div>`).join('');
     $('clenove-stav').textContent = (s.pozastaveno ? `Pozastavené e-maily: ${s.pozastaveno}. ` : '')
+      + (d.zdroje && Object.keys(d.zdroje).length ? 'Odkud přišli: ' + Object.entries(d.zdroje).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${popisOdkud[k] || k} ${n}`).join(', ') + '. ' : '')
       + 'Texty a lajky se párují podle jména člena a autora.' + (d.lajkyNeuplne ? ' Lajky jsou spočítané jen zčásti (moc textů).' : '');
     const ceka = clenove.filter((c) => c.stav === 'ceka');
-    $('registrace').innerHTML = ceka.length ? ceka.map((c) => `<li><strong>${esc(c.jmeno)}</strong> · ${esc(c.email)} · ${popisFrekvence[c.frekvence]} · ${new Date(c.registrovano).toLocaleDateString('cs-CZ')}
+    $('registrace').innerHTML = ceka.length ? ceka.map((c) => `<li><strong>${esc(c.jmeno)}</strong> · ${esc(c.email)} · ${popisFrekvence[c.frekvence]} · ${puvod(c)} · ${new Date(c.registrovano).toLocaleDateString('cs-CZ')}
       <button data-clen="schvalit" data-email="${esc(c.email)}">schválit</button><button data-clen="zamitnout" data-email="${esc(c.email)}">zamítnout</button></li>`).join('') : '<li>Nic nečeká.</li>';
     vykresliTabulku();
     $('mimo').innerHTML = d.autoriMimo.length

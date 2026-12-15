@@ -8,6 +8,11 @@ import Base from '../layouts/Base.astro';
     <div class="volby-odberu" id="volby" hidden>
       <button class="tlacitko" data-akce="denne">Každý večer</button>
       <button class="tlacitko" data-akce="tydne">Jen v neděli</button>
+      <div class="muza" id="muza" hidden>
+        <h3>Přiveď múzu</h3>
+        <p class="poznamka">Tvůj osobní odkaz do klubu. Koho přivedeš, započítá se ti do žebříčku Múza měsíce.</p>
+        <p><input id="muza-odkaz" readonly aria-label="Tvůj odkaz pro pozvání" /> <button class="tlacitko" type="button" id="muza-kopirovat">Zkopírovat</button></p>
+      </div>
       <p style="margin-top:2.5rem"><button class="odkaz-tlacitko" data-akce="odhlasit">Odhlásit se z klubu a smazat moje údaje</button></p>
     </div>
   </section>
@@ -19,10 +24,18 @@ import Base from '../layouts/Base.astro';
       function ukaz(d) {
         stav.textContent = (d.jmeno ? d.jmeno + ', ' : '') + 'e-maily ti chodí ' + popis[d.frekvence] + '.' + (d.stav === 'ceka' ? ' Registrace ještě čeká na schválení.' : d.stav === 'pozastaveno' ? ' Teď jsou ale pozastavené. Napiš kurátorce, pokud je chceš zpátky.' : '');
         volby.hidden = false;
+        if (d.kod) {
+          document.getElementById('muza').hidden = false;
+          document.getElementById('muza-odkaz').value = location.origin + '/pridej-se/?muza=' + d.kod;
+        }
         volby.querySelectorAll('[data-akce]').forEach(function (b) { b.classList.toggle('plne', b.dataset.akce === d.frekvence); });
       }
       fetch('/api/odber?t=' + encodeURIComponent(t)).then(function (r) { return r.ok ? r.json() : Promise.reject(); })
         .then(ukaz).catch(function () { stav.textContent = 'Tenhle odkaz neplatí. Možná už jsi odhlášen(a).'; });
+      document.getElementById('muza-kopirovat').addEventListener('click', function () {
+        var pole = document.getElementById('muza-odkaz'); pole.select();
+        (navigator.clipboard ? navigator.clipboard.writeText(pole.value) : Promise.reject()).then(function () { this.textContent = 'Zkopírováno'; }.bind(this)).catch(function () { document.execCommand('copy'); });
+      });
       volby.addEventListener('click', function (e) {
         var a = e.target.dataset && e.target.dataset.akce; if (!a) return;
         if (a === 'odhlasit' && !confirm('Opravdu se odhlásit? Smažeme tvoje jméno i e-mail.')) return;
@@ -35,4 +48,9 @@ import Base from '../layouts/Base.astro';
       });
     })();
   </script>
+  <style>
+    .muza { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--linka); }
+    .muza h3 { font-family: var(--kniha); font-size: 1.6rem; margin: 0 0 0.5rem; }
+    .muza input { font: inherit; font-size: 0.9rem; width: min(100%, 22rem); padding: 0.5rem; border: 1px solid var(--linka); background: var(--papir); }
+  </style>
 </Base>

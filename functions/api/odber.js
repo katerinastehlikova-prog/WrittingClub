@@ -1,4 +1,4 @@
-import { FREKVENCE, klicClena, clenPodleTokenu, seznamClenu } from '../_lib.js';
+import { FREKVENCE, klicClena, clenPodleTokenu, seznamClenu, zajistiKod, smazClena } from '../_lib.js';
 
 // GET ?t=<token>  → stav odběru člena (pro stránku /odber/)
 // GET ?klic=<EMAIL_KLIC> → aktivní členové pro večerní e-mail
@@ -9,13 +9,17 @@ export async function onRequestGet({ request, env }) {
   const klic = url.searchParams.get('klic');
   if (klic) {
     if (!env.EMAIL_KLIC || klic !== env.EMAIL_KLIC) return new Response('Nepovoleno', { status: 403 });
-    const aktivni = (await seznamClenu(env)).filter((c) => c.stav === 'aktivni')
-      .map(({ email, jmeno, frekvence, token }) => ({ email, jmeno, frekvence, token }));
+    const aktivni = [];
+    for (const c of (await seznamClenu(env)).filter((x) => x.stav === 'aktivni')) {
+      const kod = await zajistiKod(env, c); // starší členové dostanou kód pozvánky při prvním e-mailu
+      aktivni.push({ email: c.email, jmeno: c.jmeno, frekvence: c.frekvence, token: c.token, kod });
+    }
     return Response.json(aktivni, { headers: { 'Cache-Control': 'no-store' } });
   }
   const c = await clenPodleTokenu(env, url.searchParams.get('t'));
   if (!c) return Response.json({ chyba: 'Odkaz neplatí.' }, { status: 404 });
-  return Response.json({ jmeno: c.jmeno, frekvence: c.frekvence, stav: c.stav }, { headers: { 'Cache-Control': 'no-store' } });
+  const kod = c.stav === 'ceka' ? null : await zajistiKod(env, c);
+  return Response.json({ jmeno: c.jmeno, frekvence: c.frekvence, stav: c.stav, kod }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -24,8 +28,7 @@ export async function onRequestPost({ request, env }) {
   const c = await clenPodleTokenu(env, t);
   if (!c) return Response.json({ chyba: 'Odkaz neplatí.' }, { status: 404 });
   if (akce === 'odhlasit') {
-    await env.PISU.delete(klicClena(c.email));
-    await env.PISU.delete(`token:${c.token}`);
+    await smazClena(env, c);
     return Response.json({ ok: true, stav: 'odhlasen' });
   }
   if (!FREKVENCE.includes(akce)) return Response.json({ chyba: 'Neznámá volba.' }, { status: 400 });

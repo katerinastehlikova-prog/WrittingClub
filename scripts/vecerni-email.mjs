@@ -70,8 +70,8 @@ async function obsah(hodin) {
 
 // 4) Sestavení e-mailu (Za závěsem jen počet a odkaz: Resend explicitní obsah zakazuje)
 const datum = ted.toLocaleDateString('cs-CZ', { timeZone: 'Europe/Prague', weekday: 'long', day: 'numeric', month: 'long' });
-function sestav(obsahOkna, tydenni, odberUrl) {
-  const html = vecerniEmail({ web, vyzva, datum, tydenni, odberUrl, ...obsahOkna });
+function sestav(obsahOkna, tydenni, odberUrl, muzaUrl = '') {
+  const html = vecerniEmail({ web, vyzva, datum, tydenni, odberUrl, muzaUrl, ...obsahOkna });
   const kratka = vyzva.length > 50 ? vyzva.slice(0, 47) + '…' : vyzva;
   return { predmet: `${tydenni ? 'Nedělní souhrn' : 'Večerní šálek čaje'}: ${kratka}`, html };
 }
@@ -87,7 +87,8 @@ const tydenni = prijemci.some((c) => c.frekvence === 'tydne') ? await obsah(168)
 
 const zpravy = prijemci.map((c) => {
   const odberUrl = c.token && web ? `${web}/odber/?t=${c.token}` : '';
-  const { predmet, html } = sestav(c.frekvence === 'tydne' ? tydenni : denni, c.frekvence === 'tydne', odberUrl);
+  const muzaUrl = c.kod && web ? `${web}/pridej-se/?muza=${c.kod}` : '';
+  const { predmet, html } = sestav(c.frekvence === 'tydne' ? tydenni : denni, c.frekvence === 'tydne', odberUrl, muzaUrl);
   return {
     from: env.ODESILATEL, to: [c.email], subject: predmet, html,
     ...(env.ODPOVEDI_NA ? { reply_to: env.ODPOVEDI_NA } : {}),
