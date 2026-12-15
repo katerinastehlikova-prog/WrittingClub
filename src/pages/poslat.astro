@@ -1,8 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import { ZANRY, FORMY } from '../lib/kategorie';
-import { verejneTexty } from '../lib/texty';
+import { nazvySerii, verejneTexty } from '../lib/texty';
 import { autori } from '../lib/autori';
+const serie = await nazvySerii();
 // Našeptávač drží stejné jméno napříč texty, aby se spárovaly s profilem. Jen veřejná jména.
 const jmena = (await autori(await verejneTexty())).map((a) => a.jmeno);
 ---
@@ -26,6 +27,15 @@ const jmena = (await autori(await verejneTexty())).map((a) => a.jmeno);
           {Object.entries(FORMY).map(([k, v]) => <option value={k}>{v}</option>)}
         </select>
       </label>
+      <div class="serie-pole" id="serie-pole">
+        <label>Série (nepovinné, pro texty na pokračování)
+          <input name="serie" maxlength="100" list="serie-tipy" placeholder="Název série, stejný u všech dílů" />
+          <datalist id="serie-tipy">{serie.map((s) => <option value={s}></option>)}</datalist>
+        </label>
+        <label>Díl č.
+          <input name="dil" type="number" min="1" max="999" inputmode="numeric" placeholder="1" />
+        </label>
+      </div>
       <label>Krátký perex (1–2 věty, nepovinný) <input name="perex" maxlength="240" /></label>
       <label><span><input type="checkbox" name="vyzvaDne" value="ano" /> Vzniklo podle večerní výzvy</span></label>
       <label>Upozornění na obsah (nepovinné)
@@ -56,7 +66,9 @@ const jmena = (await autori(await verejneTexty())).map((a) => a.jmeno);
         p.textContent = s;
         p.classList.toggle('varovani', dlouha || t.value.length > 280000);
       }
-      t.addEventListener('input', obnov); forma.addEventListener('change', obnov); obnov();
+      var sp = document.getElementById('serie-pole');
+      function serie() { sp.hidden = ['na-pokracovani', 'novela'].indexOf(forma.value) < 0 && !sp.querySelector('input').value; }
+      t.addEventListener('input', obnov); forma.addEventListener('change', function () { obnov(); serie(); }); obnov(); serie();
     })();
   </script>
   <script is:inline>if (new URLSearchParams(location.search).get('chyba')) document.getElementById('chyba').hidden = false;</script>

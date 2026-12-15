@@ -120,6 +120,20 @@ form.formular .tlacitko:hover { background: var(--karmin-tmava); }
 .pocitadlo.varovani { color: var(--karmin); }
 article.text .upozorneni { max-width: 36rem; margin: 0 auto 2.5rem; padding: 0.9rem 1.2rem; border-left: 2px solid var(--karmin); background: var(--papir); font-family: var(--kniha); font-style: italic; font-size: 1.15rem; color: var(--inkoust); }
 article.text .upozorneni span { display: block; font-family: inherit; font-style: normal; font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--karmin); margin-bottom: 0.2rem; }
+.serie-pole { display: grid; grid-template-columns: 1fr 7rem; gap: 1.5rem; }
+.serie-pole[hidden] { display: none; }
+@media (max-width: 600px) { .serie-pole { grid-template-columns: 1fr; } }
+nav.serie { max-width: 36rem; margin: 3rem auto 0; padding-top: 2rem; border-top: 1px solid var(--linka); }
+nav.serie .serie-nadpis { text-align: center; font-size: 0.7rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--karmin); margin-bottom: 1.5rem; }
+nav.serie .serie-sipky { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+nav.serie .serie-sipky a { display: grid; gap: 0.3rem; color: var(--inkoust); text-decoration: none; font-family: var(--kniha); font-size: 1.25rem; }
+nav.serie .serie-sipky a span { font-family: inherit; font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--svetla); }
+nav.serie .serie-sipky a:hover { color: var(--karmin); }
+nav.serie .serie-sipky .dalsi, nav.serie .pokracovani { text-align: right; }
+nav.serie .pokracovani { font-family: var(--kniha); font-style: italic; color: var(--sediva); margin: 0; }
+nav.serie .serie-obsah { margin: 2rem 0 0; padding-left: 1.5rem; font-family: var(--kniha); font-size: 1.1rem; }
+nav.serie .serie-obsah li::marker { color: var(--karmin); }
+nav.serie .serie-obsah a { color: var(--inkoust); }
 .medovy-hrnec { position: absolute !important; left: -9999px; }
 .chyba { color: var(--karmin); text-align: center; }
 .prazdno { text-align: center; font-family: var(--kniha); font-style: italic; font-size: 1.3rem; color: var(--sediva); }
