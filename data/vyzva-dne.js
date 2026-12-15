@@ -1,6 +1,7 @@
-// Výzva dne: jedna výzva denně, rotace podle data v Praze. Sdílí ji web (prohlížeč i build) a večerní e-mail.
-// Kotva: 15. 12. 2026 = výzva s pouliční lampou. Každý další den další výzva v pořadí z data/vyzvy.json, pak znovu od začátku.
-// Pozor: přidání výzvy doprostřed seznamu posune rotaci. Nové výzvy přidávej na konec.
+// Výzva dne: jedna výzva denně podle data v Praze. Sdílí ji web (prohlížeč i build) a večerní e-mail.
+// 1) Kalendář (data/kalendar.js): má-li datum vlastní výzvu, platí ta.
+// 2) Jinak stará rotace: kotva 15. 12. 2026 = výzva s pouliční lampou, každý den další z data/vyzvy.json, pak znovu od začátku.
+// Pozor: přidání výzvy doprostřed vyzvy.json posune rotaci. Nové výzvy do rotace přidávej na konec.
 export const KOTVA = { datum: '2026-12-15', text: 'pouliční lampy' };
 
 // Dnešní datum v Praze jako YYYY-MM-DD.
@@ -17,6 +18,12 @@ export function indexVyzvy(vyzvy, datum = datumPraha()) {
   return (((start + dny(datum) - dny(KOTVA.datum)) % n) + n) % n;
 }
 
-export function vyzvaDne(vyzvy, datum = datumPraha()) {
-  return vyzvy[indexVyzvy(vyzvy, datum)];
+// kalendar = { 'YYYY-MM-DD': 'text' } (nepovinné). Bez něj jen rotace.
+export function vyzvaDne(vyzvy, datum = datumPraha(), kalendar = {}) {
+  return kalendar[datum] ?? vyzvy[indexVyzvy(vyzvy, datum)];
+}
+
+// Den v týdnu (0 = neděle) pro datum YYYY-MM-DD, nezávisle na časovém pásmu.
+export function denTydne(datum) {
+  return new Date(dny(datum) * 864e5).getUTCDay();
 }

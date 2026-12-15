@@ -10,6 +10,11 @@ import Base from '../../layouts/Base.astro';
       <p>Explicitní texty jen pro členy. Heslo neposílej dál.</p>
     </div>
   </section>
+  <section class="vyzva zaves-vyzva" id="zaves-vyzva" hidden>
+    <div class="stitky">Středeční výzva za závěsem</div>
+    <blockquote></blockquote>
+    <p class="popisek"></p>
+  </section>
   <section class="sekce">
     <p class="prazdno" id="stav">Odhrnuji závěs…</p>
     <div class="mrizka" id="seznam"></div>
@@ -18,6 +23,15 @@ import Base from '../../layouts/Base.astro';
 </Base>
 <script>
   import { karta, klicAutora, type ZavesText } from '../../lib/zavesKlient';
+// Středeční varianta výzvy (jen pod heslem, ze serveru)
+fetch('/za-zavesem/vyzva', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((v) => {
+  if (!v) return;
+  const box = document.getElementById('zaves-vyzva')!;
+  box.querySelector('blockquote')!.textContent = `„${v.zaves}“`;
+  const [, m, d] = v.datum.split('-').map(Number);
+  box.querySelector('.popisek')!.textContent = `${v.dnes ? 'Dnes' : `Středa ${d}. ${m}.`} · k výzvě „${v.vyzva}“`;
+  box.hidden = false;
+}).catch(() => {});
 (async () => {
   const stav = document.getElementById('stav')!;
   try {

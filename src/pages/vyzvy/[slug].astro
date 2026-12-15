@@ -4,20 +4,27 @@ import Paprsky from '../../components/Paprsky.astro';
 import Karta from '../../components/Karta.astro';
 import { vsechnyVyzvy, TIPY, type Vyzva } from '../../lib/vyzvy';
 import { verejneTexty } from '../../lib/texty';
+import { zverejneneMesice, hezkeDatum } from '../../lib/kalendar';
 export function getStaticPaths() {
   const vse = vsechnyVyzvy();
-  return vse.map((v, i) => ({ params: { slug: v.slug }, props: { v, pred: vse[i - 1], dal: vse[i + 1] } }));
+  const rotace = vse.map((v, i) => ({ params: { slug: v.slug }, props: { v, pred: vse[i - 1], dal: vse[i + 1] } }));
+  // Kalendář: /vyzvy/2027-01-05/, předchozí/další podle data (jen zveřejněné měsíce)
+  const dny = zverejneneMesice().reverse().flatMap((m) => m.dny.map((d) => ({ text: d.text, slug: d.datum, cislo: d.den, datum: d.datum, tema: m.tema })));
+  const kalendar = dny.map((v, i) => ({ params: { slug: v.slug }, props: { v, pred: dny[i - 1], dal: dny[i + 1] } }));
+  return [...rotace, ...kalendar];
 }
-const { v, pred, dal } = Astro.props as { v: Vyzva; pred?: Vyzva; dal?: Vyzva };
+type V = Vyzva & { datum?: string; tema?: string };
+const { v, pred, dal } = Astro.props as { v: V; pred?: V; dal?: V };
 const tip = TIPY[(v.cislo - 1) % TIPY.length];
+const stitek = v.datum ? `Výzva na ${hezkeDatum(v.datum)} · ${v.tema}` : `Výzva ke psaní č. ${v.cislo}`;
 const zVyzev = (await verejneTexty()).filter((t) => t.data.vyzvaDne).slice(0, 3);
 const kratka = v.text.length > 60 ? v.text.slice(0, 57) + '…' : v.text;
 ---
-<Base celyTitulek={`Nápad na psaní: ${kratka} | Krajka a chilli`} popis={`Výzva ke psaní č. ${v.cislo}: ${v.text} Tip, jak začít, a další nápady na povídku.`}
+<Base celyTitulek={`Nápad na psaní: ${kratka} | Krajka a chilli`} popis={`${stitek}: ${v.text} Tip, jak začít, a další nápady na povídku.`}
   jsonld={{ '@context': 'https://schema.org', '@type': 'CreativeWork', name: v.text, inLanguage: 'cs', genre: 'Výzva ke psaní', isPartOf: { '@type': 'WebSite', name: 'Krajka a chilli', url: 'https://krajkachilli.cz/' } }}>
   <section class="vyzva-detail">
     <Paprsky />
-    <div class="stitky">Výzva ke psaní č. {v.cislo}</div>
+    <div class="stitky">{stitek}</div>
     <h1>„{v.text}“</h1>
     <p class="tip"><strong>Jak začít:</strong> {tip}</p>
     <p class="tlacitka" style="justify-content:center">

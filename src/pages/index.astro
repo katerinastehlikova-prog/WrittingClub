@@ -6,10 +6,12 @@ import NadpisSekce from '../components/NadpisSekce.astro';
 import { verejneTexty } from '../lib/texty';
 import { ZANRY, VEREJNE_ZANRY } from '../lib/kategorie';
 import vyzvy from '../../data/vyzvy.json';
-import { vyzvaDne } from '../../data/vyzva-dne.js';
+import { vyzvaDne, datumPraha } from '../../data/vyzva-dne.js';
+import { zverejnenyKalendar } from '../lib/kalendar';
 const nejnovejsi = (await verejneTexty()).slice(0, 6);
 // Ve statickém HTML je výzva ze dne buildu, prohlížeč ji hned přepíše na dnešní (web se denně nebuildí).
-const vyzva = vyzvaDne(vyzvy);
+const kalendar = zverejnenyKalendar(true);
+const vyzva = vyzvaDne(vyzvy, datumPraha(), kalendar);
 ---
 <Base jsonld={{ "@context": "https://schema.org", "@type": "Organization", name: "Krajka a chilli", url: "https://krajkachilli.cz/", description: "Český klub tvůrčího psaní pro dospělé s výzvou ke psaní každý večer ve 20:00.", logo: "https://krajkachilli.cz/favicon.svg" }}>
   <section class="hero">
@@ -71,9 +73,10 @@ const vyzva = vyzvaDne(vyzvy);
     <a class="zanr zaves" href="/za-zavesem/">Za závěsem</a>
   </nav>
 
+  <script is:inline define:vars={{ kalendar }}>window.__kalendar = kalendar;</script>
   <script>
     import vyzvy from '../../data/vyzvy.json';
-    import { vyzvaDne } from '../../data/vyzva-dne.js';
-    document.getElementById('vyzva-dne')!.textContent = '„' + vyzvaDne(vyzvy) + '“';
+    import { vyzvaDne, datumPraha } from '../../data/vyzva-dne.js';
+    document.getElementById('vyzva-dne')!.textContent = '„' + vyzvaDne(vyzvy, datumPraha(), (window as any).__kalendar) + '“';
   </script>
 </Base>

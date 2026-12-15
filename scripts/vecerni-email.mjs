@@ -6,7 +6,8 @@
 // TEST=1 (pošle jen adresám ze secretu CLENOVE, obrázky přibalí do e-mailu – jde to i před nasazením webu).
 import { readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
-import { vyzvaDne, datumPraha } from '../data/vyzva-dne.js';
+import { vyzvaDne, datumPraha, denTydne } from '../data/vyzva-dne.js';
+import { KALENDAR } from '../data/kalendar.js';
 import { vecerniEmail } from '../src/lib/email-ramec.js';
 
 const env = process.env;
@@ -19,9 +20,17 @@ if (!env.VYNUTIT && hodinaPraha !== 20) {
 
 const web = (env.SITE_URL || '').replace(/\/$/, '');
 
-// 1) Výzva dne: stejná jako na webu (rotace podle data v Praze, viz data/vyzva-dne.js)
+// 1) Výzva dne: stejná jako na webu (kalendář, jinak rotace podle data v Praze, viz data/vyzva-dne.js)
 const vyzvy = JSON.parse(readFileSync('data/vyzvy.json', 'utf8'));
-const vyzva = vyzvaDne(vyzvy, datumPraha(ted));
+const dnes = datumPraha(ted);
+const vyzva = vyzvaDne(vyzvy, dnes, KALENDAR.vyzvy);
+// 1. den v měsíci: nová měsíční sada výzev. Ve středu (je-li v kalendáři): odkaz na variantu za závěsem.
+const MESICE = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
+const tema = KALENDAR.temata[dnes.slice(0, 7)];
+const mesic = dnes.endsWith('-01') && tema
+  ? { nazev: MESICE[Number(dnes.slice(5, 7)) - 1], tema: tema.tema, popis: tema.popis, url: `${web}/vyzvy/#${dnes.slice(0, 7)}` }
+  : null;
+const zavesStreda = denTydne(dnes) === 3 && Boolean(KALENDAR.vyzvy[dnes]);
 
 const nedele = ted.toLocaleDateString('en-GB', { timeZone: 'Europe/Prague', weekday: 'long' }) === 'Sunday';
 
@@ -71,7 +80,7 @@ async function obsah(hodin) {
 // 4) Sestavení e-mailu (Za závěsem jen počet a odkaz: Resend explicitní obsah zakazuje)
 const datum = ted.toLocaleDateString('cs-CZ', { timeZone: 'Europe/Prague', weekday: 'long', day: 'numeric', month: 'long' });
 function sestav(obsahOkna, tydenni, odberUrl) {
-  const html = vecerniEmail({ web, vyzva, datum, tydenni, odberUrl, ...obsahOkna });
+  const html = vecerniEmail({ web, vyzva, datum, tydenni, odberUrl, mesic, zavesStreda: zavesStreda && !tydenni, ...obsahOkna });
   const kratka = vyzva.length > 50 ? vyzva.slice(0, 47) + '…' : vyzva;
   return { predmet: `${tydenni ? 'Nedělní souhrn' : 'Večerní šálek čaje'}: ${kratka}`, html };
 }

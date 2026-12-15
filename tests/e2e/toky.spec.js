@@ -129,10 +129,15 @@ test('lajk u veřejného textu: počet se uloží, podruhé už nejde', async ({
 
 test('výzva dne na úvodu odpovídá dnešnímu datu', async ({ page }) => {
   const { readFileSync } = await import('node:fs');
-  const { vyzvaDne } = await import('../../data/vyzva-dne.js');
+  const { vyzvaDne, datumPraha } = await import('../../data/vyzva-dne.js');
+  const { KALENDAR } = await import('../../data/kalendar.js');
+  const { ZVEREJNENO } = await import('../../data/zverejneno.js');
   const vyzvy = JSON.parse(readFileSync('data/vyzvy.json', 'utf8'));
+  const d = datumPraha();
+  const kalendar = d.slice(0, 7) <= ZVEREJNENO ? KALENDAR.vyzvy : {};
+  const dnes = vyzvaDne(vyzvy, d, kalendar);
   await page.goto('/');
-  await expect(page.locator('#vyzva-dne')).toHaveText(`„${vyzvaDne(vyzvy)}“`);
+  await expect(page.locator('#vyzva-dne')).toHaveText(`„${dnes}“`);
   await page.goto('/vyzvy/');
-  await expect(page.locator('.vyzvy-seznam li.dnes')).toHaveText(vyzvaDne(vyzvy));
+  await expect(page.locator('.vyzvy-seznam li.dnes')).toContainText(dnes);
 });

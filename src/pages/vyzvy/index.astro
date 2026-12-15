@@ -2,12 +2,25 @@
 import Base from '../../layouts/Base.astro';
 import NadpisSekce from '../../components/NadpisSekce.astro';
 import { vsechnyVyzvy } from '../../lib/vyzvy';
+import { zverejneneMesice } from '../../lib/kalendar';
 const vse = vsechnyVyzvy();
+const mesice = zverejneneMesice();
+const pocet = vse.length + mesice.reduce((n, m) => n + m.dny.length, 0);
 ---
-<Base celyTitulek="Výzvy ke psaní: nápady na povídku na každý den | Krajka a chilli" popis={`${vse.length} nápadů na psaní: témata na povídku, báseň i scénu. Každý večer ve 20:00 jedna nová výzva ke psaní na deset minut.`}>
+<Base celyTitulek="Výzvy ke psaní: nápady na povídku na každý den | Krajka a chilli" popis={`${pocet} nápadů na psaní: témata na povídku, báseň i scénu. Každý večer ve 20:00 jedna nová výzva ke psaní na deset minut.`}>
   <section class="sekce">
-    <NadpisSekce titulek="Výzvy ke psaní" podtitul={`${vse.length} nápadů na povídku, báseň i scénu. Vyber si jednu a dej jí deset minut.`} />
-    <ol class="vyzvy-seznam">
+    <NadpisSekce titulek="Výzvy ke psaní" podtitul={mesice.length ? 'Každý měsíc nové téma a výzva na každý den. Nová sada vychází vždy prvního.' : `${vse.length} nápadů na povídku, báseň i scénu. Vyber si jednu a dej jí deset minut.`} />
+    {mesice.map((m, i) => (
+      <details class="mesic-vyzev" id={m.mesic} open={i === 0}>
+        <summary><span class="nazev-mesice">{m.nazev}</span> <span class="tema-mesice">{m.tema}</span></summary>
+        <p class="popis-mesice">{m.popis} Ve středu čeká za závěsem lechtivá varianta.</p>
+        <ol class="vyzvy-seznam kalendar">
+          {m.dny.map((d) => <li data-datum={d.datum}><a href={`/vyzvy/${d.datum}/`}><span class="den">{d.den}.</span> {d.text}</a></li>)}
+        </ol>
+      </details>
+    ))}
+    {mesice.length > 0 && <h2 class="dalsi-napady">Další nápady na psaní</h2>}
+    <ol class="vyzvy-seznam rotace">
       {vse.map((v) => <li data-i={v.cislo - 1}><a href={`/vyzvy/${v.slug}/`}>{v.text}</a></li>)}
     </ol>
     <p class="tlacitka" style="margin-top:3.5rem;justify-content:center">
@@ -16,8 +29,10 @@ const vse = vsechnyVyzvy();
   </section>
   <script>
     import vyzvy from '../../../data/vyzvy.json';
-    import { indexVyzvy } from '../../../data/vyzva-dne.js';
-    const li = document.querySelector(`.vyzvy-seznam li[data-i="${indexVyzvy(vyzvy)}"]`);
+    import { indexVyzvy, datumPraha } from '../../../data/vyzva-dne.js';
+    const d = datumPraha();
+    const li = document.querySelector(`.vyzvy-seznam.kalendar li[data-datum="${d}"]`)
+      ?? document.querySelector(`.vyzvy-seznam.rotace li[data-i="${indexVyzvy(vyzvy, d)}"]`);
     li?.classList.add('dnes');
     li?.setAttribute('aria-current', 'date');
   </script>

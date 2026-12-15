@@ -1,10 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import vyzvy from '../../data/vyzvy.json';
-import { indexVyzvy } from '../../data/vyzva-dne.js';
+import { indexVyzvy, datumPraha } from '../../data/vyzva-dne.js';
 import { vsechnyVyzvy } from '../lib/vyzvy';
+import { zverejnenyKalendar } from '../lib/kalendar';
 const odkazy = vsechnyVyzvy().map((v) => `/vyzvy/${v.slug}/`);
-const dnes = vsechnyVyzvy()[indexVyzvy(vyzvy)];
+const kalendar = zverejnenyKalendar(true);
+const datum = datumPraha();
+const dnes = kalendar[datum] ? { text: kalendar[datum], slug: datum } : vsechnyVyzvy()[indexVyzvy(vyzvy)];
 ---
 <Base titulek="Dnes píšu" popis="Přidej se k večernímu psaní. Dej ostatním vědět, že dnes píšeš, a zítra tě uvidí ve večerním e-mailu klubu.">
   <section class="list">
@@ -20,13 +23,19 @@ const dnes = vsechnyVyzvy()[indexVyzvy(vyzvy)];
       <button class="tlacitko" type="submit">Dnes píšu</button>
     </form>
   </section>
-  <script is:inline define:vars={{ odkazy }}>window.__odkazyVyzev = odkazy;</script>
+  <script is:inline define:vars={{ odkazy, kalendar }}>window.__odkazyVyzev = odkazy; window.__kalendar = kalendar;</script>
   <script>
     import vyzvy from '../../data/vyzvy.json';
-    import { indexVyzvy } from '../../data/vyzva-dne.js';
-    const i = indexVyzvy(vyzvy), a = document.getElementById('dnesni-vyzva') as HTMLAnchorElement;
-    a.textContent = '„' + vyzvy[i] + '“';
-    a.href = (window as any).__odkazyVyzev[i];
+    import { indexVyzvy, datumPraha } from '../../data/vyzva-dne.js';
+    const w = window as any, d = datumPraha(), a = document.getElementById('dnesni-vyzva') as HTMLAnchorElement;
+    if (w.__kalendar[d]) {
+      a.textContent = '„' + w.__kalendar[d] + '“';
+      a.href = `/vyzvy/${d}/`;
+    } else {
+      const i = indexVyzvy(vyzvy);
+      a.textContent = '„' + vyzvy[i] + '“';
+      a.href = w.__odkazyVyzev[i];
+    }
   </script>
   <script is:inline>
     var q = new URLSearchParams(location.search);
