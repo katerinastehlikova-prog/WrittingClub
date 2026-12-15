@@ -1,4 +1,4 @@
-// Vyrenderuje hlavičku e-mailů (public/email/hlavicka.jpg): noční Budoár – foto pera, logo KRAJKA & CHILLI.
+// Vyrenderuje hlavičku e-mailů (public/email/hlavicka.jpg): noční Budoár – noční stůl s lampou a čajem, logo KRAJKA & CHILLI.
 // Logo je obrázek schválně: Gmail webová písma neumí a v tmavém režimu na iPhonu přebarvuje text, obrázky ne.
 // Spuštění: node scripts/email-hlavicka.mjs (potřebuje Playwright s Chromiem).
 import { chromium } from 'playwright';
@@ -14,16 +14,16 @@ ${font('Josefin Sans L', 'josefin-sans/files/josefin-sans-latin-300-normal.woff2
 ${font('Cormorant Garamond', 'cormorant-garamond/files/cormorant-garamond-latin-500-italic.woff2', 500, 'italic')}
 html,body{margin:0;background:#0b0b0c}
 .h{position:relative;width:560px;height:300px;overflow:hidden;color:#ede6dc}
-.h img{width:100%;height:100%;object-fit:cover;object-position:50% 60%;filter:contrast(1.08) brightness(0.68)}
+.h img{width:100%;height:100%;object-fit:cover;object-position:50% 55%;filter:contrast(1.05) brightness(0.95)}
 .h:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,11,12,.35),rgba(11,11,12,0) 40%,rgba(11,11,12,.25) 75%,#0b0b0c)}
-.r{position:absolute;z-index:1;left:50%;top:46%;transform:translate(-50%,-50%);width:330px;padding:30px 20px 26px;text-align:center;
-  background:rgba(11,11,12,.72);border:1px solid rgba(237,230,220,.18)}
+.r{position:absolute;z-index:1;left:50%;top:46%;transform:translate(-50%,-50%);width:270px;padding:26px 14px 22px;text-align:center;
+  background:rgba(11,11,12,.6);border:1px solid rgba(237,230,220,.18)}
 .logo{font:300 30px/1.15 'Josefin Sans','Josefin Sans L';letter-spacing:.28em;text-transform:uppercase;margin:0}
 .logo b{font-weight:inherit;margin-right:-.28em}
 .logo i{font-family:'Cormorant Garamond';color:#d4142a;letter-spacing:0;font-size:1.45em;text-transform:none;display:block;line-height:.85;margin:0}
 .c{width:1px;height:26px;background:#ede6dc;margin:14px auto 12px;opacity:.7}
 .s{font:300 10px 'Josefin Sans','Josefin Sans L';letter-spacing:.34em;text-transform:uppercase;margin-right:-.34em}
-</style></head><body><div class="h"><img src="data:image/jpeg;base64,${b64('public/pero.jpg')}">
+</style></head><body><div class="h"><img src="data:image/jpeg;base64,${b64('scripts/email-foto.jpg')}">
 <div class="r"><p class="logo"><b>Krajka</b><i>&amp;</i><b>Chilli</b></p><div class="c"></div><div class="s">Příběh. Touha. Pokušení.</div></div></div></body></html>`;
 
 const tlacitko = (text, plne) => `<!doctype html><html><head><style>
