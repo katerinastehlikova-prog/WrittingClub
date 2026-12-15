@@ -8,6 +8,7 @@ import Base from '../layouts/Base.astro';
     <a class="tlacitko" href="/">Zpět na úvod</a>
   </section>
   <script is:inline>
+    try { if (!new URLSearchParams(location.search).get('co')) localStorage.removeItem('krajka-koncept-textu'); } catch (e) {}
     if (new URLSearchParams(location.search).get('co') === 'profil') {
       document.getElementById('dik').textContent = 'Díky za profil';
       document.getElementById('dik-pozn').textContent = 'Dorazil v pořádku. Jakmile ho kurátorka schválí, objeví se u tvých textů.';

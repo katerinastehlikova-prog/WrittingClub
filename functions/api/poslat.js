@@ -26,7 +26,11 @@ async function gh(env, cesta, metoda = 'GET', telo) {
     },
     body: telo ? JSON.stringify(telo) : undefined,
   });
-  if (!r.ok) throw new Error(`GitHub ${metoda} ${cesta}: ${r.status} ${await r.text()}`);
+  if (!r.ok) {
+    const chyba = new Error(`GitHub ${metoda} ${cesta}: ${r.status} ${await r.text()}`);
+    chyba.status = r.status;
+    throw chyba;
+  }
   return r.json();
 }
 
@@ -49,7 +53,7 @@ export async function onRequestPost({ request, env }) {
   const vyzvaDne = f.get('vyzvaDne') === 'ano';
 
   if (!nazev || !autor || !text || !ZANRY.includes(zanr) || !FORMY.includes(forma)) {
-    return presmeruj('/poslat/?chyba=1');
+    return presmeruj('/poslat/?chyba=pole');
   }
 
   const pocetSlov = (text.match(/\S+/g) || []).length;
@@ -76,16 +80,21 @@ export async function onRequestPost({ request, env }) {
   // Za závěsem nejde do GitHubu (jeho pravidla zakazují explicitní obsah): uloží se do Cloudflare KV
   // a Kateřina ho schválí na /sprava/.
   if (zanr === 'za-zavesem') {
-    if (f.get('dospely') !== 'ano') return presmeruj('/poslat/?chyba=1');
+    if (f.get('dospely') !== 'ano') return presmeruj('/poslat/?chyba=vek');
     try {
       await ulozZaZavesem(env, {
         id, nazev, autor, email, perex, upozorneni, forma, serie, dil, vyzvaDne, datum, slov: pocetSlov, text,
       });
     } catch (e) {
-      console.error(e);
-      return presmeruj('/poslat/?chyba=1');
+      console.error('Za závěsem: uložení do KV selhalo', e);
+      return presmeruj('/poslat/?chyba=ulozeni');
     }
     return presmeruj('/dekujeme/');
+  }
+
+  if (!env.GITHUB_TOKEN || !env.GITHUB_REPO) {
+    console.error('Chybí proměnná GITHUB_TOKEN nebo GITHUB_REPO v Cloudflare Pages.');
+    return presmeruj('/poslat/?chyba=nastaveni');
   }
 
   try {
@@ -106,8 +115,9 @@ export async function onRequestPost({ request, env }) {
       body: `**Autor:** ${autor}\n**Kontakt:** ${email || '(nevyplněn)'}\n**Žánr:** ${zanr} · **Forma:** ${forma}\n**Slov:** ${pocetSlov}\n**Série:** ${serie ? `${serie}${dil ? `, díl ${dil}` : ''}` : '(samostatný text)'}\n**Upozornění na obsah:** ${upozorneni || '(žádné)'}\n\nZkontroluj text v záložce *Files changed*. Schválení = **Merge**, zamítnutí = **Close**.`,
     });
   } catch (e) {
-    console.error(e);
-    return presmeruj('/poslat/?chyba=1');
+    console.error('Odeslání textu na GitHub selhalo', e);
+    // Kód pomůže kurátorce poznat příčinu: 401 = neplatný token, 403 = token nemá práva, 404 = token nevidí repozitář.
+    return presmeruj(`/poslat/?chyba=github&kod=${e.status || 0}`);
   }
   return presmeruj('/dekujeme/');
 }

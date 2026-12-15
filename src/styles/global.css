@@ -112,7 +112,7 @@ form.formular { display: grid; gap: 1.5rem; position: relative; }
 form.formular label { display: grid; gap: 0.4rem; font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--sediva); }
 form.formular label span { font-family: var(--kniha); font-size: 1.15rem; letter-spacing: 0; text-transform: none; color: var(--inkoust); }
 form.formular input:not([type=checkbox]), form.formular select, form.formular textarea {
-  background: transparent; color: var(--inkoust); border: 0; border-bottom: 1px solid #bdb5ad; padding: 0.5rem 0; font: 500 1.25rem var(--kniha);
+  background: var(--papir); color: var(--inkoust); border: 1px solid #bdb5ad; border-radius: 0; padding: 0.5rem 0.8rem; font: 500 1.25rem var(--kniha);
 }
 form.formular textarea { border: 1px solid #bdb5ad; padding: 1rem; min-height: 20rem; line-height: 1.6; background: var(--papir); }
 form.formular input:focus, form.formular select:focus, form.formular textarea:focus { outline: none; border-color: var(--karmin); }

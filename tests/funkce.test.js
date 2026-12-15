@@ -148,14 +148,14 @@ describe('Poslat text', () => {
 
   it('Za závěsem bez potvrzení 18+ odmítne', async () => {
     const r = await poslat({ request: formular('/api/poslat', zakladTextu({ dospely: '' })), env });
-    expect(r.headers.get('Location')).toBe('/poslat/?chyba=1');
+    expect(r.headers.get('Location')).toBe('/poslat/?chyba=vek');
     expect(env.ZAVES.data.size).toBe(0);
   });
 
   it('neplatný žánr, forma nebo prázdný text odmítne', async () => {
     for (const zmena of [{ zanr: 'xxx' }, { forma: 'roman' }, { text: '   ' }, { nazev: '' }]) {
       const r = await poslat({ request: formular('/api/poslat', zakladTextu(zmena)), env });
-      expect(r.headers.get('Location'), JSON.stringify(zmena)).toBe('/poslat/?chyba=1');
+      expect(r.headers.get('Location'), JSON.stringify(zmena)).toBe('/poslat/?chyba=pole');
     }
   });
 
@@ -189,7 +189,12 @@ describe('Poslat text', () => {
   it('když GitHub selže, člověk uvidí chybu (ne falešné poděkování)', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('nope', { status: 401 })));
     const r = await poslat({ request: formular('/api/poslat', zakladTextu({ zanr: 'humor' })), env: { ...env, GITHUB_TOKEN: 'x', GITHUB_REPO: 'a/b' } });
-    expect(r.headers.get('Location')).toBe('/poslat/?chyba=1');
+    expect(r.headers.get('Location')).toBe('/poslat/?chyba=github&kod=401');
+  });
+
+  it('bez GITHUB_TOKEN řekne, že chybí nastavení', async () => {
+    const r = await poslat({ request: formular('/api/poslat', zakladTextu({ zanr: 'humor' })), env: { ...env, GITHUB_TOKEN: '', GITHUB_REPO: 'a/b' } });
+    expect(r.headers.get('Location')).toBe('/poslat/?chyba=nastaveni');
   });
 });
 
