@@ -25,7 +25,19 @@ const minut = Math.max(1, Math.round(((text.body ?? '').match(/\S+/g) || []).len
   <div class="konec">
     <div class="carka"></div>
     <button class="lajk" type="button" data-id={text.id} aria-pressed="false" hidden><span class="srdce" aria-hidden="true">♡</span><span class="popis">Líbí se mi</span><span class="pocet"></span></button>
+    <button class="sdilet-vetu" type="button" data-autor={text.data.autor} data-nazev={text.data.nazev}><span class="srdce" aria-hidden="true">❝</span><span class="popis">Sdílet větu</span></button>
   </div>
+  <dialog class="karta-vety" aria-labelledby="karta-nadpis">
+    <h2 id="karta-nadpis">Moje věta</h2>
+    <p class="poznamka">Větu můžeš přepsat. Nebo ji předem označ v textu.</p>
+    <textarea maxlength="220" rows="3" aria-label="Věta na kartu"></textarea>
+    <canvas width="1080" height="1350"></canvas>
+    <div class="tlacitka">
+      <button class="tlacitko plne" type="button" data-karta="sdilet">Sdílet</button>
+      <button class="tlacitko" type="button" data-karta="stahnout">Stáhnout obrázek</button>
+      <button class="odkaz-tlacitko" type="button" data-karta="zavrit">Zavřít</button>
+    </div>
+  </dialog>
   {dily.length > 1 && (
     <nav class="serie" aria-label="Díly série">
       <div class="serie-nadpis">Série · {text.data.serie} · díl {poradi + 1} z {dily.length}</div>
@@ -43,6 +55,53 @@ const minut = Math.max(1, Math.round(((text.body ?? '').match(/\S+/g) || []).len
 </article>
 <script>
   import { zapojLajk } from '../lib/lajky';
+  import { vychoziVeta, nakresliKartu, zkrat, MAX_ZNAKU } from '../lib/karta';
   const b = document.querySelector<HTMLButtonElement>('article.text .lajk');
   if (b?.dataset.id) zapojLajk(b, b.dataset.id);
+
+  // Karta „Moje věta“ ke sdílení na Instagramu (jen veřejné texty).
+  const tlacitko = document.querySelector<HTMLButtonElement>('article.text .sdilet-vetu');
+  const okno = document.querySelector<HTMLDialogElement>('article.text dialog.karta-vety');
+  if (tlacitko && okno) {
+    const pole = okno.querySelector('textarea')!;
+    const platno = okno.querySelector('canvas')!;
+    const telo = document.querySelector('article.text .telo')!;
+    const { autor = '', nazev = '' } = tlacitko.dataset;
+    let casovac = 0;
+    const prekresli = () => nakresliKartu(platno, { veta: pole.value || '…', autor, nazev });
+    const soubor = () => new Promise<File>((hotovo) => platno.toBlob((blob) => hotovo(new File([blob!], 'krajka-a-chilli-veta.png', { type: 'image/png' })), 'image/png'));
+    const stahni = async () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(await soubor()); a.download = 'krajka-a-chilli-veta.png'; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    };
+    tlacitko.addEventListener('click', () => {
+      const vyber = window.getSelection();
+      const oznaceno = vyber && !vyber.isCollapsed && telo.contains(vyber.anchorNode) ? vyber.toString() : '';
+      pole.value = zkrat(oznaceno || vychoziVeta((telo as HTMLElement).innerText), MAX_ZNAKU);
+      okno.showModal();
+      prekresli();
+    });
+    pole.addEventListener('input', () => { clearTimeout(casovac); casovac = window.setTimeout(prekresli, 200); });
+    okno.addEventListener('click', async (e) => {
+      const akce = (e.target as HTMLElement).dataset.karta;
+      if (e.target === okno || akce === 'zavrit') okno.close();
+      if (akce === 'stahnout') stahni();
+      if (akce === 'sdilet') {
+        const f = await soubor();
+        const data = { files: [f], title: nazev, text: `${nazev} · krajkachilli.cz` };
+        if (navigator.canShare?.(data)) navigator.share(data).catch(() => {});
+        else stahni();
+      }
+    });
+  }
 </script>
+<style>
+  dialog.karta-vety { border: 1px solid var(--linka); background: var(--pozadi); padding: 1.2rem; max-width: min(34rem, 94vw); width: 100%; text-align: center; }
+  dialog.karta-vety::backdrop { background: rgb(27 26 31 / 0.55); }
+  dialog.karta-vety h2 { font-family: var(--kniha); font-size: 1.8rem; margin: 0 0 0.3rem; }
+  dialog.karta-vety textarea { width: 100%; font: italic 500 1.15rem var(--kniha); padding: 0.6rem; border: 1px solid var(--linka); background: var(--papir); resize: vertical; }
+  dialog.karta-vety canvas { width: auto; max-width: 100%; max-height: 42vh; height: auto; margin: 1rem auto; display: block; border: 1px solid var(--linka); }
+  dialog.karta-vety .tlacitka { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; align-items: center; }
+  .sdilet-vetu { margin-left: 0.6rem; }
+</style>

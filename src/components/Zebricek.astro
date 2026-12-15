@@ -1,8 +1,8 @@
 ---
 import Portret from './Portret.astro';
 import { sklonuj, type Mesic } from '../lib/autori';
-interface Props { mesic: Mesic; archiv: Mesic[]; zaklad: string; zaZavesem?: boolean; }
-const { mesic, archiv, zaklad, zaZavesem = false } = Astro.props;
+interface Props { mesic: Mesic; archiv: Mesic[]; zaklad: string; zaZavesem?: boolean; muza?: boolean; }
+const { mesic, archiv, zaklad, zaZavesem = false, muza = false } = Astro.props;
 const profil = (k: string) => `${zaZavesem ? '/za-zavesem' : ''}/autori/${k}/`;
 ---
 <section class="sekce zebricek">
@@ -27,6 +27,14 @@ const profil = (k: string) => `${zaZavesem ? '/za-zavesem' : ''}/autori/${k}/`;
         )}
       </div>
     ))}
+    {muza && (
+      <div class="kategorie-blok" id="muza-mesice" hidden>
+        <h3>Múza měsíce</h3>
+        <p class="popis">Kdo tento měsíc přivedl do klubu nejvíc nových členů</p>
+        <ol></ol>
+        <p class="prazdno">Zatím nikdo. Svůj odkaz pro pozvání najdeš v každém večerním e-mailu.</p>
+      </div>
+    )}
   </div>
   {mesic.novacci.length > 0 && (
     <div class="novacci">
@@ -40,3 +48,23 @@ const profil = (k: string) => `${zaZavesem ? '/za-zavesem' : ''}/autori/${k}/`;
     </nav>
   )}
 </section>
+
+{muza && (
+  <script is:inline>
+    (function () {
+      var blok = document.getElementById('muza-mesice'); if (!blok) return;
+      fetch('/api/muzy').then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (seznam) {
+        var ol = blok.querySelector('ol'), prazdno = blok.querySelector('.prazdno');
+        var tvar = function (n) { return n === 1 ? 'člen' : n < 5 ? 'členové' : 'členů'; };
+        seznam.forEach(function (m, i) {
+          var li = document.createElement('li'); if (i === 0) li.className = 'prvni';
+          var j = document.createElement('span'); j.className = 'jmeno'; j.style.flex = '1'; j.textContent = m.jmeno;
+          var h = document.createElement('span'); h.className = 'hodnota'; h.textContent = m.pocet + ' ' + tvar(m.pocet);
+          li.append(j, h); ol.append(li);
+        });
+        ol.hidden = !seznam.length; prazdno.hidden = !!seznam.length;
+        blok.hidden = false;
+      }).catch(function () {});
+    })();
+  </script>
+)}

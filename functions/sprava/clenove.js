@@ -1,4 +1,4 @@
-import { klicClena, seznamClenu, FREKVENCE } from '../_lib.js';
+import { klicClena, seznamClenu, FREKVENCE, smazClena } from '../_lib.js';
 
 // Evidence registrací a členů. Chráněno middlewarem (SPRAVA_HESLO).
 export async function onRequestGet({ env }) {
@@ -33,8 +33,7 @@ export async function onRequestPost({ request, env }) {
     return Response.json({ ok: true, frekvence: c.frekvence });
   }
   if (akce === 'zamitnout' || akce === 'odebrat') {
-    await env.PISU.delete(klicClena(email));
-    await env.PISU.delete(`token:${c.token}`);
+    await smazClena(env, c);
     return Response.json({ ok: true });
   }
   return Response.json({ chyba: 'Neznámá akce.' }, { status: 400 });

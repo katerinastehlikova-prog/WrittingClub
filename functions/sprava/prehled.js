@@ -56,6 +56,14 @@ export async function onRequestGet({ request, env }) {
     return { ...c, prispevky: vystup(autori.get(k)) || { textu: 0, zaves: 0, slov: 0, lajku: 0, posledni: null } };
   });
   const aktivni = clenove.filter((c) => c.stav === 'aktivni');
+  // Odkud členové přišli a kdo koho přivedl (pozvánka „Přiveď múzu“).
+  const podleKodu = new Map(clenove.filter((c) => c.kod).map((c) => [c.kod, c]));
+  for (const r of radky) {
+    r.privedl = clenove.filter((c) => c.priselOd && c.priselOd === r.kod).length;
+    r.priselOdJmeno = r.priselOd ? podleKodu.get(r.priselOd)?.jmeno || null : null;
+  }
+  const zdroje = {};
+  for (const c of clenove) zdroje[c.odkud || 'neuvedeno'] = (zdroje[c.odkud || 'neuvedeno'] || 0) + 1;
   return Response.json({
     souhrn: {
       aktivni: aktivni.length,
@@ -67,6 +75,7 @@ export async function onRequestGet({ request, env }) {
       pisiciTyden: radky.filter((c) => c.prispevky.posledni && ted - c.prispevky.posledni < TYDEN).length,
     },
     clenove: radky,
+    zdroje,
     // Píšou, ale nejsou v klubu: tipy koho pozvat.
     autoriMimo: [...autori.values()].filter((a) => !sparovani.has(a.klic)).map((a) => ({ jmeno: a.jmeno, ...vystup(a) }))
       .sort((a, b) => b.textu + b.zaves - (a.textu + a.zaves)),

@@ -52,6 +52,10 @@ const neindexovat = skryt || brana18;
       <slot />
     </main>
     <nav class="pata-odkazy" aria-label="Další odkazy"><a href="/vyzvy/">Výzvy ke psaní</a> · <a href="/zebricek/">Žebříček</a> · <a href="/pravidla/">Pravidla</a> · <a href="/pridej-se/">Přidej se</a></nav>
+    <script is:inline>
+      // Pozvánka „Přiveď múzu“: kód z odkazu si zapamatujeme, i když člověk nejdřív projde web.
+      try { var m = new URLSearchParams(location.search).get('muza'); if (m) localStorage.setItem('kac_muza', m.slice(0, 12)); } catch (e) {}
+    </script>
     <footer class="pata">Krajka &amp; Chilli · Příběh · Touha · Pokušení · Za závěsem jen pro dospělé 18+</footer>
 
     {brana18 && (<>
