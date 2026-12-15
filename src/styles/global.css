@@ -167,3 +167,8 @@ footer.pata { text-align: center; padding: 3rem 1rem; margin-top: 6rem; border-t
 .pilire { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 2.5rem 3rem; max-width: 60rem; margin: 5rem auto 0; padding: 0 1.5rem; text-align: center; }
 .pilire h3 { font-size: 0.75rem; font-weight: 400; letter-spacing: 0.3em; text-transform: uppercase; color: var(--karmin); margin: 0 0 0.8rem; }
 .pilire p { font-family: var(--kniha); font-size: 1.2rem; line-height: 1.55; margin: 0; color: #4b4650; }
+.volba-frekvence { border: 0; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
+.volba-frekvence legend { font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--svetla); margin-bottom: 0.6rem; }
+.volby-odberu { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; }
+.volby-odberu p { flex-basis: 100%; }
+.odkaz-tlacitko { background: none; border: 0; color: var(--karmin); text-decoration: underline; cursor: pointer; font: inherit; font-family: var(--kniha); font-size: 1.1rem; }

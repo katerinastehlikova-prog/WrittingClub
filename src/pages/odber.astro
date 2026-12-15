@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base titulek="Nastavení e-mailů">
+  <section class="list" style="text-align:center">
+    <h2>Tvoje e-maily</h2>
+    <p class="poznamka" id="stav">Načítám…</p>
+    <div class="volby-odberu" id="volby" hidden>
+      <button class="tlacitko" data-akce="denne">Každý večer</button>
+      <button class="tlacitko" data-akce="tydne">Jen v neděli</button>
+      <p style="margin-top:2.5rem"><button class="odkaz-tlacitko" data-akce="odhlasit">Odhlásit se z klubu a smazat moje údaje</button></p>
+    </div>
+  </section>
+  <script is:inline>
+    (function () {
+      var t = new URLSearchParams(location.search).get('t') || '';
+      var stav = document.getElementById('stav'), volby = document.getElementById('volby');
+      var popis = { denne: 'každý večer ve 20:00', tydne: 'jen v neděli večer' };
+      function ukaz(d) {
+        stav.textContent = (d.jmeno ? d.jmeno + ', ' : '') + 'e-maily ti chodí ' + popis[d.frekvence] + '.' + (d.stav === 'ceka' ? ' Registrace ještě čeká na schválení.' : '');
+        volby.hidden = false;
+        volby.querySelectorAll('[data-akce]').forEach(function (b) { b.classList.toggle('plne', b.dataset.akce === d.frekvence); });
+      }
+      fetch('/api/odber?t=' + encodeURIComponent(t)).then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+        .then(ukaz).catch(function () { stav.textContent = 'Tenhle odkaz neplatí. Možná už jsi odhlášen(a).'; });
+      volby.addEventListener('click', function (e) {
+        var a = e.target.dataset && e.target.dataset.akce; if (!a) return;
+        if (a === 'odhlasit' && !confirm('Opravdu se odhlásit? Smažeme tvoje jméno i e-mail.')) return;
+        fetch('/api/odber', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: t, akce: a }) })
+          .then(function (r) { return r.json(); }).then(function (d) {
+            if (d.stav === 'odhlasen') { stav.textContent = 'Odhlášeno. Tvoje údaje jsme smazali. Kdykoli se můžeš vrátit.'; volby.hidden = true; }
+            else if (d.ok) fetch('/api/odber?t=' + encodeURIComponent(t)).then(function (r) { return r.json(); }).then(ukaz);
+            else stav.textContent = d.chyba || 'Něco se nepovedlo.';
+          });
+      });
+    })();
+  </script>
+</Base>

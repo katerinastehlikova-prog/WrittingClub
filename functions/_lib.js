@@ -74,3 +74,35 @@ export async function ulozZaZavesem(env, zaznam) {
     } catch (e) { console.warn('Upozornění se nepodařilo:', e); }
   }
 }
+
+// ---- Členové klubu (registrace, frekvence e-mailu). KV binding PISU, klíč clen:<email> ----
+export const FREKVENCE = ['denne', 'tydne'];
+export const klicClena = (email) => `clen:${String(email).trim().toLowerCase()}`;
+
+export async function seznamClenu(env) {
+  const vse = [];
+  let cursor;
+  do {
+    const r = await env.PISU.list({ prefix: 'clen:', cursor });
+    for (const k of r.keys) {
+      const c = await env.PISU.get(k.name);
+      if (c) vse.push(JSON.parse(c));
+    }
+    cursor = r.list_complete ? undefined : r.cursor;
+  } while (cursor);
+  return vse.sort((a, b) => a.registrovano - b.registrovano);
+}
+
+export function token() {
+  const b = new Uint8Array(18);
+  crypto.getRandomValues(b);
+  return [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+
+export async function clenPodleTokenu(env, t) {
+  if (!t || t.length < 20) return null;
+  const email = await env.PISU.get(`token:${t}`);
+  if (!email) return null;
+  const c = await env.PISU.get(klicClena(email));
+  return c ? JSON.parse(c) : null;
+}

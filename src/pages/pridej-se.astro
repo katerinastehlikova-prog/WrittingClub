@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base titulek="Přidej se ke klubu">
+  <section class="list">
+    <h2>Přidej se ke klubu</h2>
+    <p class="poznamka">Každý večer ve 20:00 ti přijde výzva ke psaní a co je v klubu nového. Nebo jen v neděli týdenní souhrn, jak chceš. Registraci schvaluje Kateřina, heslo za závěs ti pak přijde e-mailem.</p>
+    <p id="ok" hidden><strong>Díky, registrace dorazila.</strong> Jakmile ji Kateřina schválí, začnou ti chodit e-maily.</p>
+    <p class="chyba" id="chyba" hidden>Zkontroluj prosím jméno, e-mail a obě zaškrtávací pole.</p>
+    <form class="formular" method="post" action="/api/registrace" id="formular">
+      <label>Jméno nebo pseudonym <input name="jmeno" required maxlength="60" /></label>
+      <label>E-mail <input name="email" type="email" required maxlength="120" autocomplete="email" /></label>
+      <fieldset class="volba-frekvence">
+        <legend>Jak často ti máme psát?</legend>
+        <label><span><input type="radio" name="frekvence" value="denne" checked /> Každý večer ve 20:00 (výzva dne a novinky)</span></label>
+        <label><span><input type="radio" name="frekvence" value="tydne" /> Jen v neděli večer (souhrn týdne)</span></label>
+      </fieldset>
+      <label class="medovy-hrnec" aria-hidden="true">Nevyplňuj <input name="web" tabindex="-1" autocomplete="off" /></label>
+      <label><span><input type="checkbox" name="vek" value="ano" required /> Je mi 18 let.</span></label>
+      <label><span><input type="checkbox" name="souhlas" value="ano" required /> Souhlasím, aby klub Krajka a chilli uchovával moje jméno a e-mail kvůli zasílání e-mailů klubu. Odhlásit se můžu jedním kliknutím v každém e-mailu, údaje se tím smažou.</span></label>
+      <button class="tlacitko plne" type="submit">Přidat se</button>
+    </form>
+  </section>
+  <script is:inline>
+    var q = new URLSearchParams(location.search);
+    if (q.get('ok')) { document.getElementById('ok').hidden = false; document.getElementById('formular').hidden = true; }
+    if (q.get('chyba')) document.getElementById('chyba').hidden = false;
+  </script>
+</Base>

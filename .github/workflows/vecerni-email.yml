@@ -25,7 +25,7 @@ jobs:
       - run: node scripts/vecerni-email.mjs
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          CLENOVE: ${{ secrets.CLENOVE }}
+          CLENOVE: ${{ secrets.CLENOVE }}  # nepovinné, hlavní seznam je registrace na webu
           ODESILATEL: ${{ vars.ODESILATEL }}
           ODPOVEDI_NA: ${{ vars.ODPOVEDI_NA }}
           SITE_URL: ${{ vars.SITE_URL }}

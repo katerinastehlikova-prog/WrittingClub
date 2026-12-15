@@ -9,8 +9,9 @@ Web klubu spisovatelů a čtenářů. Každý večer kousek příběhu. Sekce Za
 - **Za závěsem:** sekce pod jedním sdíleným heslem. Chrání ji `functions/_middleware.js` na serveru, bez hesla se text vůbec neodešle.
 - **Poslat text:** členové vyplní formulář na `/poslat/`. Z textu vznikne pull request na GitHubu. **Merge = schváleno a publikováno**, Close = zamítnuto.
 - **Texty Za závěsem nejsou na GitHubu.** Pravidla GitHubu zakazují explicitní sexuální obsah, i textový. Proto se ukládají do Cloudflare KV (`ZAVES`) a schvaluješ je na `/sprava/` (vlastní heslo `SPRAVA_HESLO`). Před schválením je můžeš upravit, vydané můžeš stáhnout. O novém textu tě upozorní issue na GitHubu (bez názvu a obsahu). Kdyby se explicitní text omylem dostal do `src/content/texty/` se žánrem `za-zavesem`, build selže.
+- **Registrace do klubu:** `/pridej-se/` (jméno, e-mail, každý večer nebo jen nedělní souhrn, souhlas a 18+). Registrace čekají na schválení na `/sprava/`, kde je i přehled členů. Každý e-mail má odkaz `/odber/` na změnu frekvence a odhlášení (údaje se smažou). Ukládá se v KV `PISU`.
 - **Dnes píšu:** stránka `/dnes-pisu/`, kde se členové večer přihlásí ke psaní. Ukládá se do Cloudflare KV.
-- **Večerní e-mail:** každý den ve 20:00 (GitHub Actions + Resend): výzva dne z `data/vyzvy.json`, nové texty za 24 h a kdo včera psal. Za závěsem jen počet nových textů a odkaz, žádné názvy ani úryvky (Resend explicitní obsah zakazuje).
+- **Večerní e-mail:** členům s volbou „každý večer“ denně ve 20:00, členům s volbou „neděle“ v neděli souhrn za 7 dní (GitHub Actions + Resend): výzva dne z `data/vyzvy.json`, nové texty za 24 h a kdo včera psal. Za závěsem jen počet nových textů a odkaz, žádné názvy ani úryvky (Resend explicitní obsah zakazuje).
 - **Texty:** soubory `.md` ve `src/content/texty/`. Ukázkové texty `ukazka-*.md` smaž, až vyjdou první skutečné.
 
 ## Nasazení na Cloudflare Pages (jednorázově, cca 15 minut)
@@ -33,11 +34,11 @@ Web klubu spisovatelů a čtenářů. Každý večer kousek příběhu. Sekce Za
 
 1. Založ účet na [resend.com](https://resend.com) (zdarma), ověř svou doménu a vytvoř API klíč.
 2. V GitHubu: *Settings → Secrets and variables → Actions*:
-   - Secrets: `RESEND_API_KEY`, `EMAIL_KLIC` (stejný jako v Cloudflare), `CLENOVE` (e-maily členů oddělené čárkou).
+   - Secrets: `RESEND_API_KEY`, `EMAIL_KLIC` (stejný jako v Cloudflare). Nepovinně `CLENOVE` (e-maily oddělené čárkou) pro lidi mimo registraci, ti dostávají denně.
    - Variables: `ODESILATEL` = `Krajka a chilli <vecer@tvoje-domena.cz>`, `SITE_URL` = adresa webu, volitelně `ODPOVEDI_NA` = tvůj e-mail pro odpovědi.
 3. Zkouška: *Actions → Večerní e-mail → Run workflow* (se zaškrtnutou zkouškou jen vypíše e-mail do logu).
 
-Nového člena přidáš tak, že připíšeš jeho e-mail do `CLENOVE`.
+Nový člen se registruje na `/pridej-se/` a ty ho schválíš na `/sprava/`. Heslo za závěs mu po schválení pošli sama.
 
 ## Lokální vývoj
 
