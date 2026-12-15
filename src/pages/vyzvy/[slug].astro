@@ -14,7 +14,7 @@ const zVyzev = (await verejneTexty()).filter((t) => t.data.vyzvaDne).slice(0, 3)
 const kratka = v.text.length > 60 ? v.text.slice(0, 57) + '…' : v.text;
 ---
 <Base celyTitulek={`Nápad na psaní: ${kratka} | Krajka a chilli`} popis={`Výzva ke psaní č. ${v.cislo}: ${v.text} Tip, jak začít, a další nápady na povídku.`}
-  jsonld={{ '@context': 'https://schema.org', '@type': 'CreativeWork', name: v.text, inLanguage: 'cs', genre: 'Výzva ke psaní', isPartOf: { '@type': 'WebSite', name: 'Krajka a chilli', url: 'https://krajkaachilli.cz/' } }}>
+  jsonld={{ '@context': 'https://schema.org', '@type': 'CreativeWork', name: v.text, inLanguage: 'cs', genre: 'Výzva ke psaní', isPartOf: { '@type': 'WebSite', name: 'Krajka a chilli', url: 'https://krajkachilli.cz/' } }}>
   <section class="vyzva-detail">
     <Paprsky />
     <div class="stitky">Výzva ke psaní č. {v.cislo}</div>

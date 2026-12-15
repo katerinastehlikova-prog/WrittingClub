@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "description": "Serverové funkce jen pro formuláře, Za závěsem a správu. Ostatní stránky jsou statické a nepočítají se do denního limitu Cloudflare Free.",
+  "include": ["/api/*", "/za-zavesem", "/za-zavesem/*", "/sprava", "/sprava/*"],
+  "exclude": []
+}

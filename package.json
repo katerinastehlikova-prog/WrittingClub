@@ -5,12 +5,21 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "test": "vitest run",
+    "test:e2e": "playwright test --trace off",
+    "test:zive": "BASE_URL=https://krajkachilli.cz playwright test --trace off tests/e2e/verejne.spec.js",
+    "test:vse": "npm run build && vitest run && playwright test --trace off"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
     "@fontsource/cormorant-garamond": "^5.3.1",
     "@fontsource/josefin-sans": "^5.3.1",
     "astro": "^7.5.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.1"
   }
 }

@@ -1,0 +1,24 @@
+name: Kontrola ostrého webu
+
+# Každé ráno projde veřejný web (nic nezapisuje): stránky, zámek Za závěsem a správy, robots a sitemap.
+# Když něco selže, GitHub pošle e-mail (Settings → Notifications → Actions).
+on:
+  schedule:
+    - cron: '30 6 * * *'
+  workflow_dispatch:
+
+jobs:
+  kontrola:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BASE_URL: ${{ vars.SITE_URL || 'https://krajkachilli.cz' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --trace off tests/e2e/verejne.spec.js
