@@ -107,7 +107,7 @@ ${nahled ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${e
 </html>`;
 }
 
-// Večerní šálek / nedělní souhrn.
+// Večerní šálek čaje / nedělní souhrn.
 export function vecerniEmail({ web, vyzva, datum, tydenni = false, odberUrl = '', nove = [], pisou = [], zavesNove = 0 }) {
   const { kniha, tenke } = PISMO;
   const tvar = (n) => (n === 1 ? 'nový text' : n < 5 ? 'nové texty' : 'nových textů');
@@ -127,7 +127,7 @@ export function vecerniEmail({ web, vyzva, datum, tydenni = false, odberUrl = ''
     ? `<a href="${esc(odberUrl)}" style="color:${B.svetla};text-decoration:underline">Změnit frekvenci nebo se odhlásit</a>`
     : 'Nechceš už? Odpověz na tenhle e-mail slovem „odhlásit“.';
   const obsahHtml = `
-  <div style="text-align:center;margin:4px 0 26px">${kapitalky(`${tydenni ? 'Nedělní souhrn' : 'Večerní šálek'} · ${esc(datum)}`, B.sediva, 11)}</div>
+  <div style="text-align:center;margin:4px 0 26px">${kapitalky(tydenni ? 'Nedělní souhrn' : 'Večerní šálek čaje', B.inkoust, 12)}${kapitalky(esc(datum), B.sediva, 10)}</div>
   <p style="text-align:center;margin:0 0 26px;font-family:${kniha};font-weight:500;font-style:italic;font-size:19px;line-height:1.4;color:${B.sediva}">${svetly('Zastav se. Deset minut, ty a jedna věta.')}</p>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
     <td width="2" style="width:2px;${pozadi(B.karmin)}">&nbsp;</td>

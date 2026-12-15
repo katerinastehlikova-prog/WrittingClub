@@ -73,7 +73,7 @@ const datum = ted.toLocaleDateString('cs-CZ', { timeZone: 'Europe/Prague', weekd
 function sestav(obsahOkna, tydenni, odberUrl) {
   const html = vecerniEmail({ web, vyzva, datum, tydenni, odberUrl, ...obsahOkna });
   const kratka = vyzva.length > 50 ? vyzva.slice(0, 47) + '…' : vyzva;
-  return { predmet: `${tydenni ? 'Nedělní souhrn' : 'Večerní šálek'}: ${kratka}`, html };
+  return { predmet: `${tydenni ? 'Nedělní souhrn' : 'Večerní šálek čaje'}: ${kratka}`, html };
 }
 
 // 5) Příjemci
