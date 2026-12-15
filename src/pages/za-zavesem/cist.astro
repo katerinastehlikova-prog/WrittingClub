@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import Paprsky from '../../components/Paprsky.astro';
+---
+<Base titulek="Za závěsem" brana18>
+  <article class="text" id="clanek">
+    <div class="hlava-textu">
+      <Paprsky />
+      <div class="stitky" id="stitky"></div>
+      <h1 id="nazev">Odhrnuji závěs…</h1>
+      <div class="meta" id="meta"></div>
+    </div>
+    <div id="upozorneni"></div>
+    <div class="telo" id="telo"></div>
+    <div class="konec"><div class="carka"></div></div>
+    <div id="serie"></div>
+    <p style="margin-top:3rem;text-align:center"><a class="tlacitko" href="/za-zavesem/">Zpět za závěs</a></p>
+  </article>
+</Base>
+<script>
+  import { vykresli, stitky, datum, odkaz, esc, type ZavesText } from '../../lib/zavesKlient';
+  const $ = (id: string) => document.getElementById(id)!;
+(async () => {
+  const id = new URLSearchParams(location.search).get('id') || '';
+  try {
+    const r = await fetch(`/za-zavesem/data?id=${encodeURIComponent(id)}`, { credentials: 'same-origin' });
+    if (!r.ok) throw new Error(String(r.status));
+    const { text: t, dily }: { text: ZavesText; dily: { id: string; nazev: string }[] } = await r.json();
+    document.title = `${t.nazev} | Krajka a chilli`;
+    $('stitky').textContent = stitky(t);
+    $('nazev').textContent = t.nazev;
+    const minut = Math.max(1, Math.round(((t.text || '').match(/\S+/g) || []).length / 200));
+    $('meta').textContent = `${t.autor} · ${datum(t.datum)} · ${minut} min čtení`;
+    if (t.upozorneni) $('upozorneni').innerHTML = `<p class="upozorneni"><span>Upozornění na obsah</span>${esc(t.upozorneni)}</p>`;
+    $('telo').innerHTML = vykresli(t.text || '');
+    if (dily.length > 1) {
+      const i = dily.findIndex((d) => d.id === t.id);
+      const pred = i > 0 ? dily[i - 1] : null;
+      const dal = i >= 0 && i < dily.length - 1 ? dily[i + 1] : null;
+      $('serie').innerHTML = `<nav class="serie" aria-label="Díly série">
+        <div class="serie-nadpis">Série · ${esc(t.serie)} · díl ${i + 1} z ${dily.length}</div>
+        <div class="serie-sipky">
+          ${pred ? `<a href="${odkaz(pred.id)}" rel="prev"><span>← Předchozí díl</span>${esc(pred.nazev)}</a>` : '<span></span>'}
+          ${dal ? `<a href="${odkaz(dal.id)}" rel="next" class="dalsi"><span>Další díl →</span>${esc(dal.nazev)}</a>` : '<p class="pokracovani">Další díl se teprve píše…</p>'}
+        </div>
+        ${dily.length > 2 ? `<ol class="serie-obsah">${dily.map((d) => `<li>${d.id === t.id ? `<strong>${esc(d.nazev)}</strong>` : `<a href="${odkaz(d.id)}">${esc(d.nazev)}</a>`}</li>`).join('')}</ol>` : ''}
+      </nav>`;
+    }
+  } catch {
+    $('nazev').textContent = 'Text se nepodařilo najít.';
+  }
+})();
+</script>

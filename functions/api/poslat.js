@@ -1,4 +1,4 @@
-import { presmeruj } from '../_lib.js';
+import { presmeruj, ulozZaZavesem } from '../_lib.js';
 
 const ZANRY = ['fantasy-a-scifi', 'detektivka-a-napeti', 'romantika', 'humor', 'za-zavesem'];
 const FORMY = ['mikropovidka', 'povidka', 'novela', 'na-pokracovani', 'poezie', 'denik-a-eseje'];
@@ -72,6 +72,20 @@ export async function onRequestPost({ request, env }) {
     text,
     '',
   ].join('\n');
+
+  // Za závěsem nejde do GitHubu (jeho pravidla zakazují explicitní obsah): uloží se do Cloudflare KV
+  // a Kateřina ho schválí na /sprava/.
+  if (zanr === 'za-zavesem') {
+    try {
+      await ulozZaZavesem(env, {
+        id, nazev, autor, email, perex, upozorneni, forma, serie, dil, vyzvaDne, datum, slov: pocetSlov, text,
+      });
+    } catch (e) {
+      console.error(e);
+      return presmeruj('/poslat/?chyba=1');
+    }
+    return presmeruj('/dekujeme/');
+  }
 
   try {
     const repo = await gh(env, '');

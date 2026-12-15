@@ -42,8 +42,7 @@ try {
     try {
       const d = frontmatter(s);
       const id = s.split('/').pop().replace(/\.md$/, '');
-      const cesta = d.zanr === 'za-zavesem' ? `/za-zavesem/${id}/` : `/texty/${id}/`;
-      return [{ ...d, url: `${web}${cesta}` }];
+      return [{ ...d, url: `${web}/texty/${id}/` }];
     } catch { return []; }
   });
 } catch (e) { console.warn('Nepodařilo se načíst git historii:', e.message); }
@@ -57,11 +56,25 @@ if (web && env.EMAIL_KLIC) {
   } catch (e) { console.warn('Seznam „dnes píšu“ nedostupný:', e.message); }
 }
 
+// 3b) Za závěsem: jen počet nových textů a odkaz. Žádné názvy ani úryvky
+// (Resend zakazuje sexuálně explicitní obsah a pomáhá to i proti spam filtrům).
+let zavesNove = 0;
+if (web && env.EMAIL_KLIC) {
+  try {
+    const r = await fetch(`${web}/api/zaves-nove?klic=${encodeURIComponent(env.EMAIL_KLIC)}`);
+    if (r.ok) zavesNove = (await r.json()).nove || 0;
+  } catch (e) { console.warn('Počet Za závěsem nedostupný:', e.message); }
+}
+
 // 4) Sestavení e-mailu
 const datum = ted.toLocaleDateString('cs-CZ', { timeZone: 'Europe/Prague', weekday: 'long', day: 'numeric', month: 'long' });
 const sekceNove = nove.length
   ? `<h2 style="font-family:Georgia,serif;font-size:20px;margin:28px 0 8px">Nově na webu</h2><ul style="padding-left:18px;margin:0">${nove.map((t) =>
-      `<li style="margin:6px 0"><a href="${esc(t.url)}" style="color:#d7263d">${esc(t.nazev || 'Bez názvu')}</a> · ${esc(t.autor || '')}${t.zanr === 'za-zavesem' ? ' <em>(za závěsem)</em>' : ''}</li>`).join('')}</ul>`
+      `<li style="margin:6px 0"><a href="${esc(t.url)}" style="color:#d7263d">${esc(t.nazev || 'Bez názvu')}</a> · ${esc(t.autor || '')}</li>`).join('')}</ul>`
+  : '';
+const tvar = (n) => (n === 1 ? 'nový text' : n < 5 ? 'nové texty' : 'nových textů');
+const sekceZaves = zavesNove
+  ? `<p style="margin:16px 0 0">Za závěsem ${zavesNove === 1 ? 'přibyl' : zavesNove < 5 ? 'přibyly' : 'přibylo'} ${zavesNove} ${tvar(zavesNove)}. <a href="${esc(web)}/za-zavesem/" style="color:#d7263d">Nahlédnout</a></p>`
   : '';
 const sekcePisou = pisou.length
   ? `<h2 style="font-family:Georgia,serif;font-size:20px;margin:28px 0 8px">Včera večer psali</h2><ul style="padding-left:18px;margin:0">${pisou.map((p) =>
@@ -75,7 +88,7 @@ const html = `<!doctype html><html lang="cs"><body style="margin:0;background:#f
     <div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#a51c2f">Výzva dne</div>
     <div style="font-family:Georgia,serif;font-size:20px;margin-top:6px">${esc(vyzva)}</div>
   </div>
-  ${sekceNove}${sekcePisou}
+  ${sekceNove}${sekceZaves}${sekcePisou}
   <div style="margin:32px 0 8px">
     <a href="${esc(web)}/dnes-pisu/" style="background:#d7263d;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:600">Dnes píšu</a>
     <a href="${esc(web)}/poslat/" style="color:#a51c2f;margin-left:16px">Poslat text</a>
@@ -85,7 +98,7 @@ const html = `<!doctype html><html lang="cs"><body style="margin:0;background:#f
 const predmet = `Večerní šálek: ${vyzva.length > 60 ? vyzva.slice(0, 57) + '…' : vyzva}`;
 
 const clenove = (env.CLENOVE || '').split(/[,\s]+/).map((s) => s.trim()).filter(Boolean);
-console.log(`Předmět: ${predmet}\nNové texty: ${nove.length}, píšících: ${pisou.length}, příjemců: ${clenove.length}`);
+console.log(`Předmět: ${predmet}\nNové texty: ${nove.length}, za závěsem: ${zavesNove}, píšících: ${pisou.length}, příjemců: ${clenove.length}`);
 
 if (env.DRY_RUN) { console.log(html); process.exit(0); }
 if (!env.RESEND_API_KEY || !env.ODESILATEL || clenove.length === 0) {

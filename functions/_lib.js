@@ -18,3 +18,59 @@ export function cookie(request, nazev) {
 export function presmeruj(url, hlavicky = {}) {
   return new Response(null, { status: 303, headers: { Location: url, ...hlavicky } });
 }
+
+// ---- Správa (schvalování textů Za závěsem) ----
+export const COOKIE_SPRAVA = 'kac_sprava';
+export const otiskSpravy = (heslo) => otisk(`sprava:${heslo}`);
+
+export async function jeSprava(request, env) {
+  if (!env.SPRAVA_HESLO) return false;
+  return cookie(request, COOKIE_SPRAVA) === (await otiskSpravy(env.SPRAVA_HESLO));
+}
+
+// ---- Texty Za závěsem: leží jen v Cloudflare KV (binding ZAVES), nikdy v GitHubu ----
+// Klíče: cekajici:<id> (čeká na schválení), text:<id> (vydaný text), index (seznam vydaných bez těla).
+export function klicSerie(nazev) {
+  return String(nazev).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+export async function nactiIndex(env) {
+  return JSON.parse((await env.ZAVES.get('index')) || '[]');
+}
+
+export async function ulozIndex(env, seznam) {
+  seznam.sort((a, b) => b.vydano - a.vydano);
+  await env.ZAVES.put('index', JSON.stringify(seznam));
+}
+
+export function bezTela(t) {
+  const { text, email, ...zbytek } = t;
+  return zbytek;
+}
+// Uložení nového textu Za závěsem do fronty ke schválení (Cloudflare KV, binding ZAVES).
+export async function ulozZaZavesem(env, zaznam) {
+  if (!env.ZAVES) throw new Error('Chybí KV úložiště ZAVES.');
+  await env.ZAVES.put(`cekajici:${zaznam.id}`, JSON.stringify({ ...zaznam, prijato: Date.now() }));
+
+  // Upozornění pro Kateřinu: issue na GitHubu bez názvu a bez textu (jen že něco čeká).
+  // Nepovinné: když token nemá právo na Issues, text se i tak uloží.
+  if (env.GITHUB_TOKEN && env.GITHUB_REPO) {
+    const web = env.SITE_URL ? env.SITE_URL.replace(/\/$/, '') : '';
+    try {
+      await fetch(`https://api.github.com/repos/${env.GITHUB_REPO}/issues`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+          Accept: 'application/vnd.github+json',
+          'User-Agent': 'krajka-a-chilli-web',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          title: 'Za závěsem: nový text čeká na schválení',
+          body: `Autor: ${zaznam.autor} · slov: ${zaznam.slov}\n\nText je jen v Cloudflare, ne na GitHubu. Schval ho na ${web}/sprava/ a pak tohle issue zavři.`,
+        }),
+      });
+    } catch (e) { console.warn('Upozornění se nepodařilo:', e); }
+  }
+}

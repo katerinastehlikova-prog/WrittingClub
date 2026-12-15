@@ -1,0 +1,73 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base titulek="Správa">
+  <section class="list sprava">
+    <h2>Za závěsem: ke schválení</h2>
+    <p class="poznamka">Texty leží jen v Cloudflare, ne na GitHubu. Před schválením je můžeš upravit.</p>
+    <p class="prazdno" id="stav">Načítám…</p>
+    <div id="cekajici"></div>
+    <h2 style="margin-top:5rem">Vydané</h2>
+    <ul id="vydane" class="sprava-vydane"></ul>
+  </section>
+</Base>
+<style is:global>
+  .sprava-text { border-top: 1px solid var(--linka); padding: 2rem 0; }
+  .sprava-text h3 { font-family: var(--kniha); font-size: 1.7rem; margin: 0.3rem 0; }
+  .sprava-text .meta { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--svetla); }
+  .sprava-text textarea { width: 100%; min-height: 18rem; margin: 1rem 0; font-family: var(--kniha); font-size: 1.1rem; line-height: 1.6; padding: 0.8rem; box-sizing: border-box; }
+  .sprava-text .volby { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .sprava-vydane { font-family: var(--kniha); font-size: 1.15rem; padding-left: 1.2rem; }
+  .sprava-vydane li { margin: 0.6rem 0; }
+  .sprava-vydane button { margin-left: 0.8rem; font-size: 0.7rem; background: none; border: 0; color: var(--karmin); cursor: pointer; text-decoration: underline; }
+</style>
+<script>
+  import { esc, stitky, odkaz, type ZavesText } from '../../lib/zavesKlient';
+  type Cekajici = ZavesText & { email?: string; prijato: number };
+  const $ = (id: string) => document.getElementById(id)!;
+
+  async function akce(akce: string, id: string, text?: string) {
+    const r = await fetch('/sprava/data', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ akce, id, text }),
+    });
+    if (!r.ok) alert('Nepovedlo se: ' + ((await r.json().catch(() => ({}))).chyba || r.status));
+    await nacti();
+  }
+
+  async function nacti() {
+    const r = await fetch('/sprava/data', { credentials: 'same-origin' });
+    if (!r.ok) { $('stav').textContent = 'Data se nepodařilo načíst.'; return; }
+    const { cekajici, vydane }: { cekajici: Cekajici[]; vydane: ZavesText[] } = await r.json();
+    $('stav').textContent = cekajici.length ? `Čeká ${cekajici.length}.` : 'Nic nečeká.';
+    $('cekajici').innerHTML = cekajici.map((t) => `
+      <div class="sprava-text" data-id="${esc(t.id)}">
+        <div class="stitky">${esc(stitky(t))}</div>
+        <h3>${esc(t.nazev)}</h3>
+        <div class="meta">${esc(t.autor)} · ${esc(t.email || 'bez e-mailu')} · ${t.slov ?? '?'} slov</div>
+        ${t.perex ? `<p><em>${esc(t.perex)}</em></p>` : ''}
+        ${t.upozorneni ? `<p>Upozornění: ${esc(t.upozorneni)}</p>` : ''}
+        <textarea>${esc(t.text)}</textarea>
+        <div class="volby">
+          <button class="tlacitko plne" data-akce="schvalit">Schválit a vydat</button>
+          <button class="tlacitko" data-akce="zamitnout">Zamítnout</button>
+        </div>
+      </div>`).join('');
+    $('vydane').innerHTML = vydane.length
+      ? vydane.map((t) => `<li><a href="${odkaz(t.id)}">${esc(t.nazev)}</a> · ${esc(t.autor)}<button data-stahnout="${esc(t.id)}">stáhnout</button></li>`).join('')
+      : '<li>Zatím nic.</li>';
+  }
+
+  document.addEventListener('click', (e) => {
+    const el = e.target as HTMLElement;
+    const blok = el.closest<HTMLElement>('.sprava-text');
+    if (blok && el.dataset.akce) {
+      const id = blok.dataset.id!;
+      if (el.dataset.akce === 'zamitnout' && !confirm('Opravdu zamítnout? Text se smaže.')) return;
+      akce(el.dataset.akce, id, blok.querySelector('textarea')!.value);
+    }
+    if (el.dataset.stahnout && confirm('Stáhnout text z webu? Smaže se.')) akce('stahnout', el.dataset.stahnout);
+  });
+  nacti();
+</script>

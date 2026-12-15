@@ -7,7 +7,9 @@ const texty = defineCollection({
   schema: z.object({
     nazev: z.string(),
     autor: z.string(),
-    zanr: z.enum(['fantasy-a-scifi', 'detektivka-a-napeti', 'romantika', 'humor', 'za-zavesem']),
+    // Za závěsem tu záměrně chybí: ty texty leží jen v Cloudflare KV, ne v repozitáři.
+    // Kdyby se sem omylem dostal, build selže.
+    zanr: z.enum(['fantasy-a-scifi', 'detektivka-a-napeti', 'romantika', 'humor']),
     forma: z.enum(['mikropovidka', 'povidka', 'novela', 'na-pokracovani', 'poezie', 'denik-a-eseje']),
     datum: z.coerce.date(),
     vyzvaDne: z.boolean().default(false),

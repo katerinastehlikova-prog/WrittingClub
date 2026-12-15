@@ -8,8 +8,9 @@ Web klubu spisovatelů a čtenářů. Každý večer kousek příběhu. Sekce Za
 - **Věková brána:** při první návštěvě okno „Je ti 18?“.
 - **Za závěsem:** sekce pod jedním sdíleným heslem. Chrání ji `functions/_middleware.js` na serveru, bez hesla se text vůbec neodešle.
 - **Poslat text:** členové vyplní formulář na `/poslat/`. Z textu vznikne pull request na GitHubu. **Merge = schváleno a publikováno**, Close = zamítnuto.
+- **Texty Za závěsem nejsou na GitHubu.** Pravidla GitHubu zakazují explicitní sexuální obsah, i textový. Proto se ukládají do Cloudflare KV (`ZAVES`) a schvaluješ je na `/sprava/` (vlastní heslo `SPRAVA_HESLO`). Před schválením je můžeš upravit, vydané můžeš stáhnout. O novém textu tě upozorní issue na GitHubu (bez názvu a obsahu). Kdyby se explicitní text omylem dostal do `src/content/texty/` se žánrem `za-zavesem`, build selže.
 - **Dnes píšu:** stránka `/dnes-pisu/`, kde se členové večer přihlásí ke psaní. Ukládá se do Cloudflare KV.
-- **Večerní e-mail:** každý den ve 20:00 (GitHub Actions + Resend): výzva dne z `data/vyzvy.json`, nové texty za 24 h a kdo včera psal.
+- **Večerní e-mail:** každý den ve 20:00 (GitHub Actions + Resend): výzva dne z `data/vyzvy.json`, nové texty za 24 h a kdo včera psal. Za závěsem jen počet nových textů a odkaz, žádné názvy ani úryvky (Resend explicitní obsah zakazuje).
 - **Texty:** soubory `.md` ve `src/content/texty/`. Ukázkové texty `ukazka-*.md` smaž, až vyjdou první skutečné.
 
 ## Nasazení na Cloudflare Pages (jednorázově, cca 15 minut)
@@ -18,10 +19,14 @@ Web klubu spisovatelů a čtenářů. Každý večer kousek příběhu. Sekce Za
 2. Build: framework **Astro**, příkaz `npm run build`, výstup `dist`.
 3. V *Settings → Variables and Secrets* nastav:
    - `ZAVES_HESLO` – heslo k sekci Za závěsem (změnou hesla se všichni odhlásí).
+   - `SPRAVA_HESLO` – tvoje heslo ke schvalování na `/sprava/`. Jiné než `ZAVES_HESLO`.
+   - `SITE_URL` – adresa webu (pro odkaz v upozornění).
    - `GITHUB_REPO` – `katerinastehlikova-prog/WrittingClub`
-   - `GITHUB_TOKEN` – fine-grained token jen pro tento repozitář s právy *Contents: Read and write* a *Pull requests: Read and write*.
+   - `GITHUB_TOKEN` – fine-grained token jen pro tento repozitář s právy *Contents: Read and write*, *Pull requests: Read and write* a *Issues: Read and write* (upozornění na texty Za závěsem).
    - `EMAIL_KLIC` – libovolný dlouhý náhodný řetězec (stejný jako v GitHubu níže).
-4. V *Workers & Pages → KV* vytvoř úložiště `kac-pisu` a v nastavení projektu ho připoj jako binding s názvem `PISU`.
+4. V *Workers & Pages → KV* vytvoř dvě úložiště a v nastavení projektu je připoj jako bindingy:
+   - `kac-pisu` → binding `PISU`
+   - `kac-zaves` → binding `ZAVES` (texty Za závěsem)
 5. Po nasazení připoj vlastní doménu v *Custom domains*.
 
 ## Večerní e-mail (jednorázově, cca 10 minut)
