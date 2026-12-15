@@ -1,0 +1,11 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ProfilAutora from '../../../components/ProfilAutora.astro';
+import { textyZaZavesem } from '../../../lib/texty';
+import { autori } from '../../../lib/autori';
+export async function getStaticPaths() {
+  return (await autori(await textyZaZavesem())).map((a) => ({ params: { autor: a.klic }, props: { autor: a } }));
+}
+const { autor } = Astro.props;
+---
+<Base titulek={autor.jmeno} brana18><ProfilAutora autor={autor} zaZavesem /></Base>

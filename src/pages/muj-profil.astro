@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import { verejneTexty } from '../lib/texty';
+import { autori } from '../lib/autori';
+// Našeptávač jen z veřejných jmen, aby formulář neprozradil pseudonymy Za závěsem.
+const jmena = (await autori(await verejneTexty())).map((a) => a.jmeno);
+---
+<Base titulek="Můj profil">
+  <section class="list">
+    <h2>Můj profil</h2>
+    <p class="poznamka">Fotka a pár vět o tobě. Profil se spáruje s texty podle jména, pod kterým píšeš. Po schválení se objeví na webu.</p>
+    <p class="chyba" id="chyba" hidden>Něco se nepovedlo. Zkontroluj jméno a fotku (JPG nebo PNG) a zkus to znovu.</p>
+    <form class="formular" method="post" action="/api/profil" id="formular">
+      <label>Jméno nebo pseudonym (stejné jako u textů)
+        <input name="jmeno" required maxlength="60" list="jmena" autocomplete="off" />
+        <datalist id="jmena">{jmena.map((j) => <option value={j}></option>)}</datalist>
+      </label>
+      <label>Fotka (nepovinná, ořízne se na čtverec)
+        <input type="file" id="soubor" accept="image/jpeg,image/png,image/webp" />
+      </label>
+      <canvas id="nahled" class="portret velky nahled-fotky" width="600" height="600" hidden></canvas>
+      <input type="hidden" name="foto" id="foto" />
+      <label>Pár vět o sobě (nepovinné) <textarea name="bio" maxlength="600" style="min-height:8rem" placeholder="Co píšeš, co čteš, proč jsi tady."></textarea></label>
+      <label>Web nebo Instagram (nepovinný) <input name="web" type="url" maxlength="200" placeholder="https://" /></label>
+      <label>E-mail (nepovinný, nezveřejníme ho, jen pro ověření) <input name="email" type="email" maxlength="120" /></label>
+      <label class="medovy-hrnec" aria-hidden="true">Nevyplňuj <input name="adresa" tabindex="-1" autocomplete="off" /></label>
+      <label><span><input type="checkbox" required /> Fotka je moje a souhlasím se zveřejněním.</span></label>
+      <button class="tlacitko" type="submit">Odeslat ke schválení</button>
+    </form>
+  </section>
+  <script is:inline>
+    (function () {
+      if (new URLSearchParams(location.search).get('chyba')) document.getElementById('chyba').hidden = false;
+      var soubor = document.getElementById('soubor'), platno = document.getElementById('nahled'), foto = document.getElementById('foto');
+      // Prohlížeč fotku ořízne na čtverec 600 × 600 a zmenší na JPEG. Na server jde jen malý soubor.
+      soubor.addEventListener('change', function () {
+        var f = soubor.files && soubor.files[0];
+        foto.value = ''; platno.hidden = true;
+        if (!f) return;
+        var img = new Image();
+        img.onload = function () {
+          var s = Math.min(img.naturalWidth, img.naturalHeight);
+          var c = platno.getContext('2d');
+          c.fillStyle = '#fff'; c.fillRect(0, 0, 600, 600);
+          c.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, 600, 600);
+          foto.value = platno.toDataURL('image/jpeg', 0.85).split(',')[1];
+          platno.hidden = false;
+          URL.revokeObjectURL(img.src);
+        };
+        img.onerror = function () { document.getElementById('chyba').hidden = false; };
+        img.src = URL.createObjectURL(f);
+      });
+    })();
+  </script>
+</Base>

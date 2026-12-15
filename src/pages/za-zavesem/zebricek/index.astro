@@ -1,0 +1,10 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Zebricek from '../../../components/Zebricek.astro';
+import { textyZaZavesem } from '../../../lib/texty';
+import { mesice } from '../../../lib/autori';
+const archiv = await mesice(await textyZaZavesem());
+---
+<Base titulek="Žebříček" brana18>
+  {archiv.length === 0 ? <p class="prazdno" style="margin-top:4rem">Zatím žádné texty.</p> : <Zebricek mesic={archiv[0]} archiv={archiv} zaklad="/za-zavesem/zebricek/" zaZavesem />}
+</Base>

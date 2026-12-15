@@ -15,6 +15,6 @@ const texty = await textyZaZavesem();
   </section>
   <section class="sekce">
     {texty.length === 0 ? <p class="prazdno">Zatím prázdno.</p> : <div class="mrizka">{texty.map((t) => <Karta text={t} />)}</div>}
-    <p style="margin-top:4rem;text-align:center"><a class="tlacitko" href="/api/odejit">Zatáhnout závěs</a></p>
+    <p class="tlacitka" style="margin-top:4rem;justify-content:center"><a class="tlacitko" href="/za-zavesem/zebricek/">Žebříček za závěsem</a><a class="tlacitko" href="/api/odejit">Zatáhnout závěs</a></p>
   </section>
 </Base>

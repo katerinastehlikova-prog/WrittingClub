@@ -1,0 +1,31 @@
+---
+import { render } from 'astro:content';
+import Portret from './Portret.astro';
+import Karta from './Karta.astro';
+import { datum } from '../lib/texty';
+import { ZANRY } from '../lib/kategorie';
+import { tvar, type Autor } from '../lib/autori';
+interface Props { autor: Autor; zaZavesem?: boolean; }
+const { autor, zaZavesem = false } = Astro.props;
+const Bio = autor.profil ? (await render(autor.profil)).Content : null;
+const zanry = Object.entries(
+  autor.texty.reduce<Record<string, number>>((m, t) => ((m[t.data.zanr] = (m[t.data.zanr] ?? 0) + 1), m), {}),
+).sort((a, b) => b[1] - a[1]).map(([z]) => ZANRY[z as keyof typeof ZANRY].nazev);
+---
+<section class="profil">
+  <Portret autor={autor} velky />
+  <h1>{autor.jmeno}</h1>
+  {!zaZavesem && zanry.length > 0 && <div class="stitky">{zanry.join(' · ')}</div>}
+  {Bio && <div class="bio"><Bio /></div>}
+  {autor.profil?.data.web && <p class="web"><a href={autor.profil.data.web} rel="nofollow noopener" target="_blank">{autor.profil.data.web.replace(/^https?:\/\//, '')}</a></p>}
+  <ul class="cisla">
+    <li><b>{autor.texty.length}</b>{tvar(autor.texty.length, 'text', 'texty', 'textů')}</li>
+    <li><b>{autor.slov.toLocaleString('cs-CZ')}</b>{tvar(autor.slov, 'slovo', 'slova', 'slov')}</li>
+    <li><b>{autor.vyzev}</b>{tvar(autor.vyzev, 'výzva dne', 'výzvy dne', 'výzev dne')}</li>
+    <li><b>{autor.serie}</b>{tvar(autor.serie, 'den v řadě', 'dny v řadě', 'dní v řadě')}</li>
+  </ul>
+  <p class="od">V klubu od {datum(autor.prvni)}</p>
+</section>
+<section class="sekce">
+  <div class="mrizka">{autor.texty.map((t) => <Karta text={t} />)}</div>
+</section>

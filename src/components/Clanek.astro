@@ -1,10 +1,12 @@
 ---
 import { render } from 'astro:content';
 import { stitky, datum, type Text } from '../lib/texty';
+import { klicAutora } from '../lib/autori';
 import Paprsky from './Paprsky.astro';
 interface Props { text: Text; }
 const { text } = Astro.props;
 const { Content } = await render(text);
+const profil = `${text.data.zanr === 'za-zavesem' ? '/za-zavesem' : ''}/autori/${klicAutora(text.data.autor)}/`;
 const minut = Math.max(1, Math.round(((text.body ?? '').match(/\S+/g) || []).length / 200));
 ---
 <article class="text">
@@ -12,7 +14,7 @@ const minut = Math.max(1, Math.round(((text.body ?? '').match(/\S+/g) || []).len
     <Paprsky />
     <div class="stitky">{stitky(text)}</div>
     <h1>{text.data.nazev}</h1>
-    <div class="meta">{text.data.autor} · {datum(text.data.datum)} · {minut} min čtení</div>
+    <div class="meta"><a href={profil}>{text.data.autor}</a> · {datum(text.data.datum)} · {minut} min čtení</div>
   </div>
   {text.data.upozorneni && <p class="upozorneni"><span>Upozornění na obsah</span>{text.data.upozorneni}</p>}
   <div class="telo"><Content /></div>
