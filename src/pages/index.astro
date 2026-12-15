@@ -5,22 +5,26 @@ import Paprsky from '../components/Paprsky.astro';
 import NadpisSekce from '../components/NadpisSekce.astro';
 import { verejneTexty } from '../lib/texty';
 import { ZANRY, VEREJNE_ZANRY } from '../lib/kategorie';
+import vyzvy from '../../data/vyzvy.json';
 const nejnovejsi = (await verejneTexty()).slice(0, 6);
+const dnes = new Date();
+const denVRoce = Math.floor((dnes.getTime() - new Date(dnes.getFullYear(), 0, 0).getTime()) / 864e5);
+const vyzva = vyzvy[denVRoce % vyzvy.length];
 ---
 <Base>
   <section class="hero">
-    <div class="hero-levy">
+    <img src="/hero.jpg" alt="Krajková maska, otevřená kniha a chilli na bílé kožešině" width="1200" height="1500" />
+    <div class="ramecek">
       <Paprsky />
-      <h1>Krajka<br /><em>a</em> chilli</h1>
-      <p class="heslo">Klub spisovatelů a čtenářů. Každý večer kousek příběhu.</p>
+      <h1>Krajka <i>&amp;</i><br />Chilli</h1>
+      <div class="carka"></div>
+      <div class="heslo">Příběh. Vášeň. Pokušení.</div>
       <div class="tlacitka">
-        <a class="tlacitko" href="/poslat/">Poslat text</a>
-        <a class="tlacitko obrys" href="/texty/">Číst</a>
+        <a class="tlacitko plne" href="/poslat/">Poslat text</a>
+        <a class="tlacitko" href="/texty/">Číst</a>
       </div>
     </div>
-    <div class="hero-pravy"><img src="/hero.jpg" alt="Krajková maska, otevřená kniha a červené chilli na bílé kožešině" width="1200" height="1500" /></div>
   </section>
-  <div class="pruh">Příběh. Vášeň. Pokušení.<small>Piš, čti, nestyď se.</small></div>
 
   <section class="sekce">
     <NadpisSekce titulek="Nejnovější texty" podtitul="Čerstvě z pera členů klubu" />
@@ -29,19 +33,18 @@ const nejnovejsi = (await verejneTexty()).slice(0, 6);
       : <div class="mrizka">{nejnovejsi.map((t) => <Karta text={t} />)}</div>}
   </section>
 
-  <section class="sekce">
-    <NadpisSekce titulek="Žánry" podtitul="Vyber si, na co máš dnes chuť" />
-    <div class="zanry">
-      {VEREJNE_ZANRY.map((z) => (
-        <a class="zanr" href={`/zanr/${z}/`}><strong>{ZANRY[z].nazev}</strong><span>{ZANRY[z].popis}</span></a>
-      ))}
-      <a class="zanr zaves" href="/za-zavesem/"><strong>Za závěsem</strong><span>{ZANRY['za-zavesem'].popis}</span></a>
-    </div>
-  </section>
+  <nav class="zanry" aria-label="Žánry">
+    {VEREJNE_ZANRY.map((z) => <a class="zanr" href={`/zanr/${z}/`}>{ZANRY[z].nazev}</a>)}
+    <a class="zanr zaves" href="/za-zavesem/">Za závěsem</a>
+  </nav>
 
-  <section class="vecer">
-    <div class="ruka">Večerní šálek</div>
-    <p>Každý den ve 20:00 ti přijde výzva dne a seznam těch, kdo dnes píšou. Přidej se.</p>
+  <section class="vyzva">
+    <blockquote id="vyzva-dne">„{vyzva}“</blockquote>
+    <div class="popisek">Večerní výzva · každý den ve 20:00</div>
     <a class="tlacitko" href="/dnes-pisu/">Dnes píšu</a>
   </section>
+  <script is:inline define:vars={{ vyzvy }}>
+    var d = new Date(), den = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
+    document.getElementById('vyzva-dne').textContent = '„' + vyzvy[den % vyzvy.length] + '“';
+  </script>
 </Base>

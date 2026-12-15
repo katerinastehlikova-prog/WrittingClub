@@ -18,7 +18,7 @@ const plnyTitulek = titulek ? `${titulek} | Krajka a chilli` : 'Krajka a chilli'
   <body>
     <header class="hlava">
       <div class="obal">
-        <a class="logo" href="/">Krajka<span>&amp;</span>Chilli</a>
+        <a class="logo" href="/">Krajka <span>&amp;</span>Chilli</a>
         <nav class="menu">
           <a href="/texty/">Texty</a>
           <a href="/pravidla/">Pravidla klubu</a>
@@ -31,20 +31,15 @@ const plnyTitulek = titulek ? `${titulek} | Krajka a chilli` : 'Krajka a chilli'
     <main class="obal">
       <slot />
     </main>
-    <footer class="pata">
-      <div class="obal">
-        <div class="ruka">Krajka <em>&amp;</em> chilli</div>
-        <p>Příběh · Vášeň · Pokušení · jen pro dospělé 18+</p>
-      </div>
-    </footer>
+    <footer class="pata">Krajka &amp; Chilli · Příběh · Vášeň · Pokušení · jen pro dospělé 18+</footer>
 
     <div id="brana" role="dialog" aria-modal="true" aria-labelledby="brana-nadpis">
       <div class="okno">
         <h2 id="brana-nadpis">Je ti 18?</h2>
         <p>Krajka a chilli je klub pro dospělé. Texty mohou obsahovat smyslné a erotické scény.</p>
         <div class="volby">
-          <button class="tlacitko" id="brana-ano" type="button">Ano, je mi 18</button>
-          <a class="tlacitko obrys" href="https://www.google.com">Odejít</a>
+          <button class="tlacitko plne" id="brana-ano" type="button">Ano, je mi 18</button>
+          <a class="tlacitko" href="https://www.google.com">Odejít</a>
         </div>
       </div>
     </div>

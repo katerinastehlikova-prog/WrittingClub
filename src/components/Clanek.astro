@@ -1,16 +1,18 @@
 ---
 import { render } from 'astro:content';
 import { stitky, datum, type Text } from '../lib/texty';
+import Paprsky from './Paprsky.astro';
 interface Props { text: Text; }
 const { text } = Astro.props;
 const { Content } = await render(text);
 ---
 <article class="text">
   <div class="hlava-textu">
+    <Paprsky />
     <div class="stitky">{stitky(text)}</div>
     <h1>{text.data.nazev}</h1>
     <div class="meta">{text.data.autor} · {datum(text.data.datum)}</div>
   </div>
   <div class="telo"><Content /></div>
-  <div class="konec">· · ·</div>
+  <div class="konec"><div class="carka"></div></div>
 </article>
