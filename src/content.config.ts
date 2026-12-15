@@ -20,4 +20,14 @@ const texty = defineCollection({
   }),
 });
 
-export const collections = { texty };
+// Profily autorů: src/content/autori/<klíč>.md, klíč = jméno bez diakritiky a mezer (viz lib/autori.ts).
+const autori = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/autori' }),
+  schema: z.object({
+    jmeno: z.string(),
+    foto: z.string().optional(),
+    web: z.string().url().optional(),
+  }),
+});
+
+export const collections = { texty, autori };

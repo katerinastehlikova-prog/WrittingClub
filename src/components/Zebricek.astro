@@ -1,0 +1,42 @@
+---
+import Portret from './Portret.astro';
+import { sklonuj, type Mesic } from '../lib/autori';
+interface Props { mesic: Mesic; archiv: Mesic[]; zaklad: string; zaZavesem?: boolean; }
+const { mesic, archiv, zaklad, zaZavesem = false } = Astro.props;
+const profil = (k: string) => `${zaZavesem ? '/za-zavesem' : ''}/autori/${k}/`;
+---
+<section class="sekce zebricek">
+  <div class="nadpis-sekce">
+    <h2>Žebříček · {mesic.nazev}</h2>
+    <p>Každý měsíc od nuly. Tento měsíc {sklonuj(mesic.pocetTextu, 'text', 'texty', 'textů')}.</p>
+  </div>
+  <div class="kategorie">
+    {mesic.kategorie.map((k) => (
+      <div class="kategorie-blok">
+        <h3>{k.nazev}</h3>
+        <p class="popis">{k.popis}</p>
+        {k.poradi.length === 0 ? <p class="prazdno">Zatím nikdo. Buď první.</p> : (
+          <ol>
+            {k.poradi.map((r, i) => (
+              <li class:list={{ prvni: i === 0 }}>
+                <a href={profil(r.autor.klic)}><Portret autor={r.autor} /><span class="jmeno">{r.autor.jmeno}</span></a>
+                <span class="hodnota">{sklonuj(r.hodnota, ...k.jednotka)}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+    ))}
+  </div>
+  {mesic.novacci.length > 0 && (
+    <div class="novacci">
+      <h3>Vítáme nováčky</h3>
+      <p>{mesic.novacci.map((a, i) => <>{i > 0 && ' · '}<a href={profil(a.klic)}>{a.jmeno}</a></>)}</p>
+    </div>
+  )}
+  {archiv.length > 1 && (
+    <nav class="archiv">
+      {archiv.map((m) => m.klic === mesic.klic ? <span>{m.nazev}</span> : <a href={`${zaklad}${m.klic}/`}>{m.nazev}</a>)}
+    </nav>
+  )}
+</section>

@@ -1,8 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import { ZANRY, FORMY } from '../lib/kategorie';
-import { nazvySerii } from '../lib/texty';
+import { nazvySerii, verejneTexty } from '../lib/texty';
+import { autori } from '../lib/autori';
 const serie = await nazvySerii();
+// Našeptávač drží stejné jméno napříč texty, aby se spárovaly s profilem. Jen veřejná jména.
+const jmena = (await autori(await verejneTexty())).map((a) => a.jmeno);
 ---
 <Base titulek="Poslat text">
   <section class="list">
@@ -11,7 +14,8 @@ const serie = await nazvySerii();
     <p class="chyba" id="chyba" hidden>Něco se nepovedlo. Zkontroluj povinná pole a zkus to znovu.</p>
     <form class="formular" method="post" action="/api/poslat">
       <label>Název textu <input name="nazev" required maxlength="120" /></label>
-      <label>Jméno nebo pseudonym <input name="autor" required maxlength="60" /></label>
+      <label>Jméno nebo pseudonym <input name="autor" required maxlength="60" list="jmena" autocomplete="off" /></label>
+      <datalist id="jmena">{jmena.map((j) => <option value={j}></option>)}</datalist>
       <label>E-mail (nepovinný, nezveřejníme ho) <input name="email" type="email" maxlength="120" /></label>
       <label>Žánr
         <select name="zanr" required>

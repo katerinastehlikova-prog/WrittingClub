@@ -13,6 +13,9 @@ Web klubu spisovatelů a čtenářů. Každý večer kousek příběhu. Sekce Za
 - **Dnes píšu:** stránka `/dnes-pisu/`, kde se členové večer přihlásí ke psaní. Ukládá se do Cloudflare KV.
 - **Večerní e-mail:** členům s volbou „každý večer“ denně ve 20:00, členům s volbou „neděle“ v neděli souhrn za 7 dní (GitHub Actions + Resend): výzva dne z `data/vyzvy.json`, nové texty za 24 h a kdo včera psal. Za závěsem jen počet nových textů a odkaz, žádné názvy ani úryvky (Resend explicitní obsah zakazuje).
 - **Texty:** soubory `.md` ve `src/content/texty/`. Ukázkové texty `ukazka-*.md` smaž, až vyjdou první skutečné.
+- **Autoři:** profil `/autori/<jmeno>/` vznikne sám po prvním schváleném textu. Texty se párují podle jména bez ohledu na velká písmena a diakritiku („Jana Nová“ = „jana nova“). Veřejný profil ukazuje jen veřejné texty, texty Za závěsem jsou na `/za-zavesem/?autor=<jmeno>` pod heslem a žebříček za závěsem na `/za-zavesem/zebricek/` (počítá se v prohlížeči z dat v Cloudflare).
+- **Můj profil:** fotku a bio pošle člen formulářem `/muj-profil/` (fotku ořízne prohlížeč na 600 × 600 JPEG). Vznikne PR do `src/content/autori/` a `public/autori/`. Pokud PR přepisuje existující profil, upozorní na to v popisu.
+- **Žebříček:** `/zebricek/` počítá ze schválených textů, každý měsíc od nuly: nejvíc textů, slov, výzev dne a nejdelší řada dní. Za závěsem má vlastní žebříček pod heslem. Aktualizuje se s každým nasazením (merge).
 
 ## Nasazení na Cloudflare Pages (jednorázově, cca 15 minut)
 

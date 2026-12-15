@@ -13,17 +13,23 @@ import Base from '../../layouts/Base.astro';
   <section class="sekce">
     <p class="prazdno" id="stav">Odhrnuji závěs…</p>
     <div class="mrizka" id="seznam"></div>
-    <p style="margin-top:4rem;text-align:center"><a class="tlacitko" href="/api/odejit">Zatáhnout závěs</a></p>
+    <p class="tlacitka" style="margin-top:4rem;justify-content:center"><a class="tlacitko" href="/za-zavesem/zebricek/">Žebříček za závěsem</a><a class="tlacitko" href="/api/odejit">Zatáhnout závěs</a></p>
   </section>
 </Base>
 <script>
-  import { karta, type ZavesText } from '../../lib/zavesKlient';
+  import { karta, klicAutora, type ZavesText } from '../../lib/zavesKlient';
 (async () => {
   const stav = document.getElementById('stav')!;
   try {
     const r = await fetch('/za-zavesem/data', { credentials: 'same-origin' });
     if (!r.ok) throw new Error(String(r.status));
-    const texty: ZavesText[] = await r.json();
+    let texty: ZavesText[] = await r.json();
+    // ?autor=<klíč>: texty jednoho autora za závěsem (pseudonym zůstává oddělený od veřejného profilu)
+    const autor = new URLSearchParams(location.search).get('autor');
+    if (autor) {
+      texty = texty.filter((t) => klicAutora(t.autor) === autor);
+      if (texty.length) document.querySelector('.opona h1')!.textContent = texty[0].autor;
+    }
     if (texty.length) {
       document.getElementById('seznam')!.innerHTML = texty.map(karta).join('');
       stav.remove();

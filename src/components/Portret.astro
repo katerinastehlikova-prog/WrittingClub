@@ -1,0 +1,9 @@
+---
+import type { Autor } from '../lib/autori';
+interface Props { autor: Autor; velky?: boolean; }
+const { autor, velky = false } = Astro.props;
+const foto = autor.profil?.data.foto;
+---
+<div class:list={['portret', { velky }]}>
+  {foto ? <img src={foto} alt={autor.jmeno} loading="lazy" /> : <span aria-hidden="true">{autor.jmeno.trim().charAt(0).toUpperCase()}</span>}
+</div>

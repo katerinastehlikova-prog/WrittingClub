@@ -1,0 +1,29 @@
+---
+import Base from '../../../layouts/Base.astro';
+---
+<Base titulek="Žebříček za závěsem" brana18>
+  <section class="sekce zebricek" id="zebricek"><p class="prazdno">Načítám…</p></section>
+  <nav class="archiv" id="archiv"></nav>
+  <p class="tlacitka" style="margin-top:3rem;justify-content:center"><a class="tlacitko" href="/za-zavesem/">Zpět za závěs</a></p>
+</Base>
+<script>
+  // Texty Za závěsem leží v Cloudflare KV, proto se žebříček počítá až v prohlížeči.
+  import { zebricek, klicMesice, nazevMesice, type ZavesText } from '../../../lib/zavesKlient';
+  (async () => {
+    const el = document.getElementById('zebricek')!;
+    try {
+      const r = await fetch('/za-zavesem/data', { credentials: 'same-origin' });
+      if (!r.ok) throw new Error(String(r.status));
+      const texty: ZavesText[] = await r.json();
+      const mesice = [...new Set(texty.map((t) => klicMesice(t.datum)))].sort().reverse();
+      if (!mesice.length) { el.innerHTML = '<p class="prazdno">Zatím žádné texty.</p>'; return; }
+      const zvoleny = new URLSearchParams(location.search).get('mesic');
+      const mesic = zvoleny && mesice.includes(zvoleny) ? zvoleny : mesice[0];
+      el.innerHTML = zebricek(texty, mesic);
+      if (mesice.length > 1) document.getElementById('archiv')!.innerHTML = mesice.map((m) =>
+        m === mesic ? `<span>${nazevMesice(m)}</span>` : `<a href="?mesic=${m}">${nazevMesice(m)}</a>`).join('');
+    } catch {
+      el.innerHTML = '<p class="prazdno">Žebříček se nepodařilo načíst.</p>';
+    }
+  })();
+</script>
