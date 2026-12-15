@@ -21,18 +21,8 @@ export async function onRequestPost({ request, env }) {
   if (!id || typeof id !== 'string') return Response.json({ chyba: 'Chybí id.' }, { status: 400 });
 
   if (akce === 'schvalit') {
-    const t = JSON.parse((await env.ZAVES.get(`cekajici:${id}`)) || 'null');
-    if (!t) return Response.json({ chyba: 'Text už ve frontě není.' }, { status: 404 });
-    if (typeof upraveny === 'string' && upraveny.trim()) t.text = upraveny.replace(/\r\n/g, '\n').trim().slice(0, 300000);
-    t.vydano = Date.now();
-    const verejny = { ...t };
-    delete verejny.email; // e-mail autora se nikde nezveřejňuje
-    await env.ZAVES.put(`text:${id}`, JSON.stringify(verejny));
-    const index = (await nactiIndex(env)).filter((x) => x.id !== id);
-    index.push(bezTela(verejny));
-    await ulozIndex(env, index);
-    await env.ZAVES.delete(`cekajici:${id}`);
-    return Response.json({ ok: true });
+    const ok = await schvalitZaves(env, id, upraveny);
+    return ok ? Response.json({ ok: true }) : Response.json({ chyba: 'Text už ve frontě není.' }, { status: 404 });
   }
   if (akce === 'zamitnout') {
     await env.ZAVES.delete(`cekajici:${id}`);
@@ -44,4 +34,20 @@ export async function onRequestPost({ request, env }) {
     return Response.json({ ok: true });
   }
   return Response.json({ chyba: 'Neznámá akce.' }, { status: 400 });
+}
+
+// Vydá čekající text Za závěsem (volitelně s upraveným tělem). Vrací uložený záznam, nebo null.
+export async function schvalitZaves(env, id, upraveny) {
+  const t = JSON.parse((await env.ZAVES.get(`cekajici:${id}`)) || 'null');
+  if (!t) return null;
+  if (typeof upraveny === 'string' && upraveny.trim()) t.text = upraveny.replace(/\r\n/g, '\n').trim().slice(0, 300000);
+  t.vydano = Date.now();
+  const verejny = { ...t };
+  delete verejny.email; // e-mail autora se nikde nezveřejňuje
+  await env.ZAVES.put(`text:${id}`, JSON.stringify(verejny));
+  const index = (await nactiIndex(env)).filter((x) => x.id !== id);
+  index.push(bezTela(verejny));
+  await ulozIndex(env, index);
+  await env.ZAVES.delete(`cekajici:${id}`);
+  return t;
 }

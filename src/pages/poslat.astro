@@ -16,7 +16,7 @@ const jmena = (await autori(await verejneTexty())).map((a) => a.jmeno);
       <label>Název textu <input name="nazev" required maxlength="120" /></label>
       <label>Jméno nebo pseudonym <input name="autor" required maxlength="60" list="jmena" autocomplete="off" /></label>
       <datalist id="jmena">{jmena.map((j) => <option value={j}></option>)}</datalist>
-      <label>E-mail (nepovinný, nezveřejníme ho) <input name="email" type="email" maxlength="120" /></label>
+      <label>E-mail (nepovinný: pošlu ti poděkování a zpětnou vazbu, nikde ho nezveřejníme) <input name="email" type="email" maxlength="120" /></label>
       <label>Žánr
         <select name="zanr" required>
           {Object.entries(ZANRY).map(([k, v]) => <option value={k}>{v.nazev}</option>)}

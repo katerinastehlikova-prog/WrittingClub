@@ -4,14 +4,16 @@ import Base from '../layouts/Base.astro';
 <Base titulek="Správa" skryt>
   <section class="list">
     <h2>Správa klubu</h2>
-    <p class="poznamka">Schvalování textů Za závěsem. Jen pro kurátorku.</p>
+    <p class="poznamka">Schvalování textů a odpovědi autorům. Jen pro kurátorku.</p>
     <p class="chyba" id="spatne" hidden>Heslo nesedí.</p>
+    <p class="chyba" id="zamceno" hidden>Moc špatných pokusů. Zkus to znovu za 15 minut.</p>
     <form class="formular" method="post" action="/api/sprava-vstup">
       <label>Heslo správy <input type="password" name="heslo" required autocomplete="current-password" /></label>
       <button class="tlacitko" type="submit">Vstoupit</button>
     </form>
   </section>
   <script is:inline>
-    if (new URLSearchParams(location.search).get('chyba')) document.getElementById('spatne').hidden = false;
+    var c = new URLSearchParams(location.search).get('chyba');
+    if (c) document.getElementById(c === 'zamceno' ? 'zamceno' : 'spatne').hidden = false;
   </script>
 </Base>

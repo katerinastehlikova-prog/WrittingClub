@@ -17,7 +17,7 @@ import Base from '../layouts/Base.astro';
       var stav = document.getElementById('stav'), volby = document.getElementById('volby');
       var popis = { denne: 'každý večer ve 20:00', tydne: 'jen v neděli večer' };
       function ukaz(d) {
-        stav.textContent = (d.jmeno ? d.jmeno + ', ' : '') + 'e-maily ti chodí ' + popis[d.frekvence] + '.' + (d.stav === 'ceka' ? ' Registrace ještě čeká na schválení.' : '');
+        stav.textContent = (d.jmeno ? d.jmeno + ', ' : '') + 'e-maily ti chodí ' + popis[d.frekvence] + '.' + (d.stav === 'ceka' ? ' Registrace ještě čeká na schválení.' : d.stav === 'pozastaveno' ? ' Teď jsou ale pozastavené. Napiš kurátorce, pokud je chceš zpátky.' : '');
         volby.hidden = false;
         volby.querySelectorAll('[data-akce]').forEach(function (b) { b.classList.toggle('plne', b.dataset.akce === d.frekvence); });
       }
