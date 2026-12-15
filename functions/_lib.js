@@ -68,7 +68,7 @@ export async function ulozZaZavesem(env, zaznam) {
         },
         body: JSON.stringify({
           title: 'Za závěsem: nový text čeká na schválení',
-          body: `Autor: ${zaznam.autor} · slov: ${zaznam.slov}\n\nText je jen v Cloudflare, ne na GitHubu. Schval ho na ${web}/sprava/ a pak tohle issue zavři.`,
+          body: `Autor: ${zaznam.autor} · slov: ${zaznam.slov}\n\nText je jen v Cloudflare, ne na GitHubu. Schval ho na ${web}/sprava/, tohle issue se pak zavře samo.\n\n<!-- zaves:${zaznam.id} -->`,
         }),
       });
     } catch (e) { console.warn('Upozornění se nepodařilo:', e); }

@@ -3,11 +3,15 @@ import Base from '../../layouts/Base.astro';
 ---
 <Base titulek="Správa" skryt>
   <section class="list sprava">
-    <h2>Za závěsem: ke schválení</h2>
-    <p class="poznamka">Texty leží jen v Cloudflare, ne na GitHubu. Před schválením je můžeš upravit.</p>
+    <h2>Ke schválení</h2>
+    <p class="poznamka">Všechny poslané texty na jednom místě: běžné i Za závěsem. Otevři, přečti, případně uprav, pak Schválit, Vrátit nebo Zamítnout. E-mail autorovi se nabídne sám.</p>
+    <p class="chyba" id="chyby" hidden></p>
     <p class="prazdno" id="stav">Načítám…</p>
-    <div id="cekajici"></div>
-    <h2 style="margin-top:5rem">Vydané</h2>
+    <div id="fronta"></div>
+    <h2 style="margin-top:5rem">Vrácené Za závěsem</h2>
+    <p class="poznamka">Vrácené texty Za závěsem tu leží 30 dní, kdyby je autor potřeboval zpátky (e-mailem je posílat nesmíme).</p>
+    <ul id="vracene" class="sprava-vydane"></ul>
+    <h2 style="margin-top:5rem">Vydané Za závěsem</h2>
     <ul id="vydane" class="sprava-vydane"></ul>
     <h2 style="margin-top:5rem">Registrace</h2>
     <p class="poznamka" id="clenove-stav"></p>
@@ -22,47 +26,198 @@ import Base from '../../layouts/Base.astro';
   .sprava-text .meta { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--svetla); }
   .sprava-text textarea { width: 100%; min-height: 18rem; margin: 1rem 0; font-family: var(--kniha); font-size: 1.1rem; line-height: 1.6; padding: 0.8rem; box-sizing: border-box; }
   .sprava-text .volby { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .sprava-text .ukazka { font-family: var(--kniha); font-size: 1.15rem; line-height: 1.65; max-height: 32rem; overflow: auto; border: 1px solid var(--linka); padding: 1rem 1.4rem; margin: 1rem 0; background: #fff; }
+  .sprava-text .zdroj { display: inline-block; font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; border: 1px solid currentColor; padding: 0.1rem 0.5rem; margin-right: 0.6rem; }
+  .sprava-text .zdroj.zaves { color: var(--karmin); }
+  .sprava-text .email { border-left: 3px solid var(--karmin); padding: 0.6rem 1rem; margin: 1.2rem 0; background: #fff; }
+  .sprava-text .email input, .sprava-text .email textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 0.5rem; margin: 0.3rem 0 0.8rem; }
+  .sprava-text .email textarea { min-height: 14rem; font-family: var(--kniha); font-size: 1.05rem; }
+  .sprava-text .email label { font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--svetla); }
+  .sprava-text .odkaz-mail { font-size: 0.8rem; margin-left: 0.5rem; }
+  .sprava-text [hidden] { display: none !important; }
   .sprava-vydane { font-family: var(--kniha); font-size: 1.15rem; padding-left: 1.2rem; }
   .sprava-vydane li { margin: 0.6rem 0; }
   .sprava-vydane button { margin-left: 0.8rem; font-size: 0.7rem; background: none; border: 0; color: var(--karmin); cursor: pointer; text-decoration: underline; }
 </style>
 <script>
-  import { esc, stitky, odkaz, type ZavesText } from '../../lib/zavesKlient';
-  type Cekajici = ZavesText & { email?: string; prijato: number };
-  const $ = (id: string) => document.getElementById(id)!;
+  import { esc, odkaz, vykresli, type ZavesText } from '../../lib/zavesKlient';
+  import { ZANRY, FORMY } from '../../lib/kategorie';
+  import { SABLONY, vypln, maZavorku, type Akce } from '../../lib/sablony';
 
-  async function akce(akce: string, id: string, text?: string) {
-    const r = await fetch('/sprava/data', {
-      method: 'POST', credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ akce, id, text }),
-    });
-    if (!r.ok) alert('Nepovedlo se: ' + ((await r.json().catch(() => ({}))).chyba || r.status));
-    await nacti();
+  type Polozka = {
+    zdroj: 'web' | 'zaves'; id: string; pr?: number; nazev: string; autor: string; email: string;
+    zanr: string; forma: string; slov?: number | null; serie?: string; dil?: number | null;
+    perex?: string; upozorneni?: string; prijato: number;
+  };
+  const $ = (id: string) => document.getElementById(id)!;
+  const fronta = new Map<string, Polozka>();
+  const texty = new Map<string, string>();
+  let emailZapnuto = false;
+  const klic = (p: { zdroj: string; id: string }) => `${p.zdroj}:${p.id}`;
+  const den = (t: number) => new Date(t).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric' });
+  const NAZEV_AKCE: Record<Akce, string> = { schvalit: 'Schválit a vydat', vratit: 'Vrátit k úpravě', zamitnout: 'Zamítnout' };
+
+  function verejnyOdkaz(p: Polozka) {
+    return location.origin + (p.zdroj === 'zaves' ? odkaz(p.id) : `/texty/${p.id}/`);
+  }
+
+  function karta(p: Polozka) {
+    const zanr = (ZANRY as Record<string, { nazev: string }>)[p.zanr]?.nazev || p.zanr;
+    const forma = (FORMY as Record<string, string>)[p.forma] || p.forma;
+    const serie = p.serie ? ` · ${p.serie}${p.dil ? `, díl ${p.dil}` : ''}` : '';
+    return `
+      <div class="sprava-text" data-klic="${esc(klic(p))}">
+        <div class="meta"><span class="zdroj ${p.zdroj}">${p.zdroj === 'zaves' ? 'Za závěsem' : 'web'}</span>${p.zdroj === 'zaves' ? '' : `${esc(zanr)} · `}${esc(forma)}${esc(serie)} · ${p.slov ?? '?'} slov · přišlo ${den(p.prijato)}</div>
+        <h3>${esc(p.nazev)}</h3>
+        <div class="meta">${esc(p.autor)} · ${p.email ? esc(p.email) : 'bez e-mailu'}</div>
+        ${p.perex ? `<p><em>${esc(p.perex)}</em></p>` : ''}
+        ${p.upozorneni ? `<p>Upozornění: ${esc(p.upozorneni)}</p>` : ''}
+        <div class="volby"><button class="tlacitko" data-krok="otevrit">Otevřít a číst</button></div>
+        <div class="detail" hidden>
+          <div class="ukazka">Načítám text…</div>
+          <textarea hidden aria-label="Úprava textu"></textarea>
+          <div class="volby">
+            <button class="tlacitko plne" data-krok="schvalit">Schválit</button>
+            <button class="tlacitko" data-krok="vratit">Vrátit k úpravě</button>
+            <button class="tlacitko" data-krok="zamitnout">Zamítnout</button>
+            <button class="tlacitko" data-krok="upravit">Upravit text</button>
+          </div>
+          <div class="email" hidden></div>
+        </div>
+      </div>`;
   }
 
   async function nacti() {
-    const r = await fetch('/sprava/data', { credentials: 'same-origin' });
-    if (!r.ok) { $('stav').textContent = 'Data se nepodařilo načíst.'; return; }
-    const { cekajici, vydane }: { cekajici: Cekajici[]; vydane: ZavesText[] } = await r.json();
-    $('stav').textContent = cekajici.length ? `Čeká ${cekajici.length}.` : 'Nic nečeká.';
-    $('cekajici').innerHTML = cekajici.map((t) => `
-      <div class="sprava-text" data-id="${esc(t.id)}">
-        <div class="stitky">${esc(stitky(t))}</div>
-        <h3>${esc(t.nazev)}</h3>
-        <div class="meta">${esc(t.autor)} · ${esc(t.email || 'bez e-mailu')} · ${t.slov ?? '?'} slov</div>
-        ${t.perex ? `<p><em>${esc(t.perex)}</em></p>` : ''}
-        ${t.upozorneni ? `<p>Upozornění: ${esc(t.upozorneni)}</p>` : ''}
-        <textarea>${esc(t.text)}</textarea>
-        <div class="volby">
-          <button class="tlacitko plne" data-akce="schvalit">Schválit a vydat</button>
-          <button class="tlacitko" data-akce="zamitnout">Zamítnout</button>
-        </div>
-      </div>`).join('');
+    const r = await fetch('/sprava/fronta', { credentials: 'same-origin' });
+    if (!r.ok) { $('stav').textContent = 'Frontu se nepodařilo načíst.'; return; }
+    const d: { polozky: Polozka[]; vracene: Polozka[]; chyby: string[]; email: { zapnuto: boolean; dnes: number; limit: number } } = await r.json();
+    emailZapnuto = d.email.zapnuto;
+    fronta.clear();
+    d.polozky.forEach((p) => fronta.set(klic(p), p));
+    $('chyby').hidden = !d.chyby.length;
+    $('chyby').textContent = d.chyby.join(' ');
+    $('stav').textContent = (d.polozky.length ? `Čeká ${d.polozky.length}.` : 'Nic nečeká. Hezký večer.')
+      + (d.email.zapnuto ? ` E-maily dnes: ${d.email.dnes}/${d.email.limit}.` : ' E-maily autorům zatím nejdou přímo odsud (chybí Resend), nabídnu ti je otevřít ve tvé poště.');
+    $('fronta').innerHTML = d.polozky.map(karta).join('');
+    $('vracene').innerHTML = d.vracene.length
+      ? d.vracene.map((p) => `<li>${esc(p.nazev)} · ${esc(p.autor)}<button data-vraceny="${esc(p.id)}">zkopírovat text</button></li>`).join('')
+      : '<li>Nic.</li>';
+    const v = await fetch('/sprava/data', { credentials: 'same-origin' });
+    const vydane: ZavesText[] = v.ok ? (await v.json()).vydane : [];
     $('vydane').innerHTML = vydane.length
       ? vydane.map((t) => `<li><a href="${odkaz(t.id)}">${esc(t.nazev)}</a> · ${esc(t.autor)}<button data-stahnout="${esc(t.id)}">stáhnout</button></li>`).join('')
       : '<li>Zatím nic.</li>';
   }
+
+  async function nactiText(p: Polozka) {
+    if (texty.has(klic(p))) return texty.get(klic(p))!;
+    const r = await fetch(`/sprava/fronta?zdroj=${p.zdroj}&id=${encodeURIComponent(p.id)}`, { credentials: 'same-origin' });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.chyba || String(r.status));
+    texty.set(klic(p), d.text);
+    return d.text as string;
+  }
+
+  function hodnoty(p: Polozka) {
+    return { jmeno: p.autor, nazev: p.nazev, odkaz: verejnyOdkaz(p), poslat: `${location.origin}/poslat/` };
+  }
+
+  // Krok 2: návrh e-mailu a potvrzení akce
+  function ukazEmail(blok: HTMLElement, p: Polozka, akce: Akce) {
+    const s = SABLONY[akce];
+    let telo = vypln(s.telo, hodnoty(p));
+    if (akce === 'vratit') telo += p.zdroj === 'zaves'
+      ? '\n\nP. S. Kdybys text neměl(a) uložený, odpověz mi a pošlu ti ho.'
+      : '\n\nTvůj text najdeš pod tímto e-mailem.';
+    const box = blok.querySelector<HTMLElement>('.email')!;
+    box.hidden = false;
+    box.dataset.akce = akce;
+    const muze = Boolean(p.email);
+    box.innerHTML = `
+      <p><strong>${NAZEV_AKCE[akce]}</strong>${muze ? ` a napsat autorovi na ${esc(p.email)}` : ' (autor nezadal e-mail, zprávu nepošleme)'}</p>
+      ${muze ? `
+        <label><input type="checkbox" data-pole="poslat" ${emailZapnuto ? 'checked' : 'disabled'} style="width:auto"> poslat e-mail rovnou odsud</label><br>
+        <label>Předmět <input data-pole="predmet" value="${esc(vypln(s.predmet, hodnoty(p)))}"></label>
+        <label>Zpráva <textarea data-pole="telo">${esc(telo)}</textarea></label>` : ''}
+      <div class="volby">
+        <button class="tlacitko plne" data-krok="potvrdit">${NAZEV_AKCE[akce]}${muze && emailZapnuto ? ' + poslat e-mail' : ''}</button>
+        <button class="tlacitko" data-krok="zrusit">Zpět</button>
+        ${muze ? '<a class="odkaz-mail" href="#" data-krok="mailto">otevřít zprávu v mé poště</a>' : ''}
+      </div>`;
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function poleEmailu(box: HTMLElement) {
+    const q = (n: string) => box.querySelector<HTMLInputElement>(`[data-pole="${n}"]`);
+    return { poslat: Boolean(q('poslat')?.checked), predmet: q('predmet')?.value || '', telo: q('telo')?.value || '' };
+  }
+
+  async function potvrd(blok: HTMLElement, p: Polozka) {
+    const box = blok.querySelector<HTMLElement>('.email')!;
+    const akce = box.dataset.akce as Akce;
+    const e = poleEmailu(box);
+    if (e.poslat && maZavorku(e.telo) && !confirm('Ve zprávě zůstal řádek [Sem napiš…]. Poslat i tak?')) return;
+    if (akce === 'zamitnout' && !confirm('Opravdu zamítnout? Text se smaže.')) return;
+    const ta = blok.querySelector('textarea[aria-label]') as HTMLTextAreaElement;
+    const tlacitko = box.querySelector<HTMLButtonElement>('[data-krok="potvrdit"]')!;
+    tlacitko.disabled = true; tlacitko.textContent = 'Pracuju…';
+    const r = await fetch('/sprava/fronta', {
+      method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        akce, zdroj: p.zdroj, id: p.id, pr: p.pr,
+        text: ta.hidden ? undefined : ta.value,
+        zprava: e.poslat ? { predmet: e.predmet, telo: e.telo } : null,
+      }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { alert('Nepovedlo se: ' + (d.chyba || r.status)); tlacitko.disabled = false; tlacitko.textContent = NAZEV_AKCE[akce]; return; }
+    const hlaska: Record<string, string> = {
+      odeslano: 'E-mail odešel.', limit: 'E-mail neodešel: dnešní limit je vyčerpaný. Použij odkaz do své pošty.',
+      chyba: 'E-mail neodešel (chyba Resendu).', vypnuto: 'E-maily nejsou zapnuté.',
+    };
+    if (d.email && hlaska[d.email] && d.email !== 'odeslano') alert(hlaska[d.email]);
+    await nacti();
+    $('stav').textContent = `Hotovo: ${p.nazev}. ${d.email === 'odeslano' ? hlaska.odeslano : ''} ` + $('stav').textContent;
+  }
+
+  document.addEventListener('click', async (ev) => {
+    const el = ev.target as HTMLElement;
+    const blok = el.closest<HTMLElement>('.sprava-text');
+    const krok = el.dataset.krok;
+    if (blok && krok) {
+      ev.preventDefault();
+      const p = fronta.get(blok.dataset.klic!)!;
+      const detail = blok.querySelector<HTMLElement>('.detail')!;
+      const ukazka = blok.querySelector<HTMLElement>('.ukazka')!;
+      const ta = blok.querySelector('textarea[aria-label]') as HTMLTextAreaElement;
+      if (krok === 'otevrit') {
+        detail.hidden = !detail.hidden;
+        el.textContent = detail.hidden ? 'Otevřít a číst' : 'Zavřít';
+        if (!detail.hidden) {
+          try { const t = await nactiText(p); ukazka.innerHTML = vykresli(t); ta.value = t; }
+          catch (chyba) { ukazka.textContent = `Text se nepodařilo načíst (${(chyba as Error).message}).`; }
+        }
+      }
+      if (krok === 'upravit') {
+        ta.hidden = !ta.hidden; ukazka.hidden = !ta.hidden;
+        el.textContent = ta.hidden ? 'Upravit text' : 'Zpět na náhled';
+        if (ta.hidden) ukazka.innerHTML = vykresli(ta.value);
+      }
+      if (krok === 'schvalit' || krok === 'vratit' || krok === 'zamitnout') ukazEmail(blok, p, krok);
+      if (krok === 'zrusit') blok.querySelector<HTMLElement>('.email')!.hidden = true;
+      if (krok === 'potvrdit') await potvrd(blok, p);
+      if (krok === 'mailto') {
+        const e = poleEmailu(blok.querySelector<HTMLElement>('.email')!);
+        location.href = `mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent(e.predmet)}&body=${encodeURIComponent(e.telo.slice(0, 1800))}`;
+      }
+      return;
+    }
+    if (el.dataset.vraceny) {
+      const r = await fetch(`/sprava/fronta?zdroj=zaves&id=${encodeURIComponent(el.dataset.vraceny)}`, { credentials: 'same-origin' });
+      const d = await r.json().catch(() => ({}));
+      if (d.text) { await navigator.clipboard.writeText(d.text); el.textContent = 'zkopírováno'; }
+    }
+  });
 
   const popisFrekvence: Record<string, string> = { denne: 'každý večer', tydne: 'neděle' };
   async function akceClena(akce: string, email: string) {
@@ -88,17 +243,14 @@ import Base from '../../layouts/Base.astro';
 
   document.addEventListener('click', (e) => {
     const el = e.target as HTMLElement;
-    const blok = el.closest<HTMLElement>('.sprava-text');
-    if (blok && el.dataset.akce) {
-      const id = blok.dataset.id!;
-      if (el.dataset.akce === 'zamitnout' && !confirm('Opravdu zamítnout? Text se smaže.')) return;
-      akce(el.dataset.akce, id, blok.querySelector('textarea')!.value);
-    }
     if (el.dataset.clen) {
       if (el.dataset.clen !== 'schvalit' && !confirm('Opravdu? Údaje člena se smažou.')) return;
       akceClena(el.dataset.clen, el.dataset.email!);
     }
-    if (el.dataset.stahnout && confirm('Stáhnout text z webu? Smaže se.')) akce('stahnout', el.dataset.stahnout);
+    if (el.dataset.stahnout && confirm('Stáhnout text z webu? Smaže se.')) {
+      fetch('/sprava/data', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ akce: 'stahnout', id: el.dataset.stahnout }) }).then(nacti);
+    }
   });
   nacti();
   nactiClenove();

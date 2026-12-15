@@ -50,7 +50,11 @@ test('text Za závěsem: formulář → schválení ve správě → čtení pod 
   await expect(page).toHaveURL(/\/sprava\/$/);
   const blok = page.locator('.sprava-text', { hasText: 'Hedvábná noc' });
   await expect(blok).toContainText('autorka@example.cz'); // e-mail vidí jen správa
-  await blok.locator('[data-akce=schvalit]').click();
+  await blok.locator('[data-krok=otevrit]').click();
+  await expect(blok.locator('.ukazka')).toContainText('První odstavec.'); // náhled textu
+  await blok.locator('[data-krok=schvalit]').click();
+  await expect(blok.locator('.email textarea')).toContainText('Hedvábná noc'); // návrh poděkování
+  await blok.locator('[data-krok=potvrdit]').click();
   await expect(page.locator('#vydane')).toContainText('Hedvábná noc');
 
   // 3) Člen ho čte pod heslem; e-mail autorky ani skript se nikde neobjeví

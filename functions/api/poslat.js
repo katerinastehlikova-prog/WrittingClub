@@ -112,7 +112,7 @@ export async function onRequestPost({ request, env }) {
       title: `Nový text: ${nazev}`,
       head: vetev,
       base: zaklad,
-      body: `**Autor:** ${autor}\n**Kontakt:** ${email || '(nevyplněn)'}\n**Žánr:** ${zanr} · **Forma:** ${forma}\n**Slov:** ${pocetSlov}\n**Série:** ${serie ? `${serie}${dil ? `, díl ${dil}` : ''}` : '(samostatný text)'}\n**Upozornění na obsah:** ${upozorneni || '(žádné)'}\n\nZkontroluj text v záložce *Files changed*. Schválení = **Merge**, zamítnutí = **Close**.`,
+      body: `**Autor:** ${autor}\n**Kontakt:** ${email || '(nevyplněn)'}\n**Žánr:** ${zanr} · **Forma:** ${forma}\n**Slov:** ${pocetSlov}\n**Série:** ${serie ? `${serie}${dil ? `, díl ${dil}` : ''}` : '(samostatný text)'}\n**Upozornění na obsah:** ${upozorneni || '(žádné)'}\n\nSchvaluj na webu v /sprava/ (náhled, úprava, e-mail autorovi). Na GitHubu nic klikat nemusíš.\n\n<!-- meta: ${JSON.stringify({ nazev, autor, email, zanr, forma, slov: pocetSlov, serie, dil, perex, upozorneni }).replace(/>/g, '\\u003e')} -->`,
     });
   } catch (e) {
     console.error('Odeslání textu na GitHub selhalo', e);
