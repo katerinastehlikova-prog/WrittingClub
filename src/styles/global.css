@@ -222,3 +222,9 @@ article.text .meta a:hover { color: var(--karmin); border-color: var(--karmin); 
 .volby-odberu { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; }
 .volby-odberu p { flex-basis: 100%; }
 .odkaz-tlacitko { background: none; border: 0; color: var(--karmin); text-decoration: underline; cursor: pointer; font: inherit; font-family: var(--kniha); font-size: 1.1rem; }
+
+.proc { max-width: 46rem; margin: 5rem auto 0; padding: 0 1.5rem; }
+.proc .duvody { list-style: none; counter-reset: duvod; padding: 0; margin: 2.5rem 0 0; display: grid; gap: 1.4rem; }
+.proc .duvody li { counter-increment: duvod; display: grid; grid-template-columns: 2.5rem 1fr; font-family: var(--kniha); font-size: 1.3rem; line-height: 1.55; }
+.proc .duvody li::before { content: counter(duvod); font-style: italic; font-size: 2rem; line-height: 1; color: var(--karmin); }
+.proc .duvody strong { font-weight: 700; }

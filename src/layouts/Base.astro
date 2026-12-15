@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 interface Props { titulek?: string; popis?: string; brana18?: boolean; }
-const { titulek, brana18 = false, popis = 'Český klub spisovatelů a čtenářů pro dospělé. Každý večer ve 20:00 nová výzva ke psaní. Příběh. Vášeň. Pokušení.' } = Astro.props;
+const { titulek, brana18 = false, popis = 'Český klub psaní pro dospělé. Každý večer ve 20:00 výzva na deset minut psaní: tady a teď, pro fantazii i lehčí hlavu.' } = Astro.props;
 const plnyTitulek = titulek ? `${titulek} | Krajka a chilli` : 'Krajka a chilli';
 ---
 <!doctype html>

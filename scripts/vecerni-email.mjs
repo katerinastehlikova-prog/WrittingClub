@@ -91,6 +91,7 @@ function sestav({ nove, pisou, zavesNove }, tydenni, odberUrl) {
   <div style="font-family:Georgia,serif;font-size:26px">Krajka <span style="color:#d7263d">&amp;</span> chilli</div>
   <div style="color:#7a6a70;font-size:14px;margin-bottom:24px">${tydenni ? 'Nedělní souhrn' : 'Večerní šálek'} · ${esc(datum)}</div>
   <div style="background:#fff;border-left:4px solid #d7263d;padding:18px 20px;border-radius:6px">
+    <div style="font-family:Georgia,serif;font-style:italic;color:#7a6a70;margin-bottom:10px">Zastav se. Deset minut, ty a jedna věta.</div>
     <div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#a51c2f">${tydenni ? 'Výzva na tento večer' : 'Výzva dne'}</div>
     <div style="font-family:Georgia,serif;font-size:20px;margin-top:6px">${esc(vyzva)}</div>
   </div>
