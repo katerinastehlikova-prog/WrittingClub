@@ -1,0 +1,99 @@
+// Celé toky přes formuláře: zapisují data, proto jen lokálně (Wrangler s falešným KV).
+import { test, expect } from '@playwright/test';
+import { HESLA } from '../../playwright.config.js';
+
+test.skip(Boolean(process.env.BASE_URL), 'Zapisuje data, proti ostrému webu se nespouští.');
+test.describe.configure({ mode: 'serial' });
+
+async function prihlasZaves(page, heslo = HESLA.zaves) {
+  await page.goto('/za-zavesem/');
+  await expect(page).toHaveURL(/\/vstup\//);
+  // 18+ brána je už na stránce s heslem (souhlas se pamatuje v prohlížeči)
+  if (await page.locator('#brana.otevrena').count()) await page.click('#brana-ano');
+  await page.fill('input[name=heslo]', heslo);
+  await page.click('button[type=submit]');
+}
+
+test('špatné heslo za závěs ukáže chybu', async ({ page }) => {
+  await prihlasZaves(page, 'spatne');
+  await expect(page.locator('#spatne')).toBeVisible();
+});
+
+test('18+ brána před heslem, pak prázdná sekce', async ({ page }) => {
+  await page.goto('/za-zavesem/');
+  await expect(page.locator('#brana')).toBeVisible();
+  await prihlasZaves(page);
+  await expect(page).toHaveURL(/\/za-zavesem\/$/);
+  await expect(page.locator('#brana')).toBeHidden(); // souhlas si prohlížeč pamatuje
+  await expect(page.locator('#stav')).toHaveText('Zatím prázdno.');
+});
+
+test('text Za závěsem: formulář → schválení ve správě → čtení pod heslem', async ({ page, context }) => {
+  // 1) Člen pošle text
+  await page.goto('/poslat/');
+  await page.fill('input[name=nazev]', 'Hedvábná noc');
+  await page.fill('input[name=autor]', 'Test Autorka');
+  await page.fill('input[name=email]', 'autorka@example.cz');
+  await page.selectOption('select[name=zanr]', 'za-zavesem');
+  await page.selectOption('select[name=forma]', 'povidka');
+  await page.fill('textarea[name=text]', 'První odstavec.\n\n<script>window.xss=1</script> *kurzíva*');
+  await expect(page.locator('#zaves-potvrzeni')).toBeVisible();
+  await page.getByLabel(/napsal\(a\) sám/).check();
+  await page.check('input[name=dospely]');
+  await page.click('form.formular button[type=submit]');
+  await expect(page).toHaveURL(/\/dekujeme\//);
+
+  // 2) Kurátorka ho schválí
+  await page.goto('/sprava-vstup/');
+  await page.fill('input[name=heslo]', HESLA.sprava);
+  await page.click('button[type=submit]');
+  await expect(page).toHaveURL(/\/sprava\/$/);
+  const blok = page.locator('.sprava-text', { hasText: 'Hedvábná noc' });
+  await expect(blok).toContainText('autorka@example.cz'); // e-mail vidí jen správa
+  await blok.locator('[data-akce=schvalit]').click();
+  await expect(page.locator('#vydane')).toContainText('Hedvábná noc');
+
+  // 3) Člen ho čte pod heslem; e-mail autorky ani skript se nikde neobjeví
+  await prihlasZaves(page);
+  await page.click('a.karta:has-text("Hedvábná noc")');
+  await expect(page.locator('#telo')).toContainText('První odstavec.');
+  await expect(page.locator('#telo em')).toHaveText('kurzíva');
+  expect(await page.evaluate(() => window.xss)).toBeUndefined();
+  expect(await page.content()).not.toContain('autorka@example.cz');
+
+  // 4) Po odhlášení se k textu nedostane
+  await page.goto('/api/odejit');
+  await context.clearCookies();
+  await page.goto('/za-zavesem/');
+  await expect(page).toHaveURL(/\/vstup\//);
+});
+
+test('registrace → schválení → člen je v seznamu pro večerní e-mail', async ({ page, request }) => {
+  await page.goto('/pridej-se/');
+  await page.fill('input[name=jmeno]', 'Eva Testová');
+  await page.fill('input[name=email]', 'eva@example.cz');
+  await page.check('input[name=vek]');
+  await page.check('input[name=souhlas]');
+  await page.click('#formular button[type=submit]');
+  await expect(page.locator('#ok')).toBeVisible();
+
+  await page.goto('/sprava-vstup/');
+  await page.fill('input[name=heslo]', HESLA.sprava);
+  await page.click('button[type=submit]');
+  const radek = page.locator('#registrace li', { hasText: 'eva@example.cz' });
+  await radek.locator('[data-clen=schvalit]').click();
+  await expect(page.locator('#clenove')).toContainText('Eva Testová');
+
+  const prijemci = await (await request.get(`/api/odber?klic=${HESLA.email}`)).json();
+  expect(prijemci.map((p) => p.email)).toContain('eva@example.cz');
+});
+
+test('Dnes píšu: zápis se objeví v datech pro e-mail', async ({ page, request }) => {
+  await page.goto('/dnes-pisu/');
+  await page.fill('input[name=jmeno]', 'Jana');
+  await page.fill('input[name=co]', 'druhý díl');
+  await page.click('form.formular button[type=submit]');
+  await expect(page.locator('#ok')).toBeVisible();
+  const seznam = await (await request.get(`/api/dnes-pisu?klic=${HESLA.email}`)).json();
+  expect(seznam.map((z) => z.jmeno)).toContain('Jana');
+});

@@ -6,4 +6,4 @@ Disallow: /sprava-vstup/
 Disallow: /odber/
 Disallow: /api/
 
-Sitemap: https://krajkaachilli.cz/sitemap-index.xml
+Sitemap: https://krajkachilli.cz/sitemap-index.xml

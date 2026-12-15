@@ -5,7 +5,7 @@ import sitemap from '@astrojs/sitemap';
 const SKRYTE = ['/za-zavesem', '/vstup', '/sprava', '/odber', '/dekujeme', '/muj-profil', '/404'];
 
 export default defineConfig({
-  site: 'https://krajkaachilli.cz',
+  site: 'https://krajkachilli.cz',
   trailingSlash: 'ignore',
   integrations: [
     sitemap({ filter: (url) => !SKRYTE.some((s) => new URL(url).pathname.startsWith(s)) }),

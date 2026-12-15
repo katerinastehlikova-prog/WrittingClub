@@ -1,0 +1,44 @@
+name: Testy
+
+# Každý PR (i text poslaný formulářem) a každý push do main:
+# build (hlídá i schéma textů: Za závěsem se do repa nesmí dostat), unit testy funkcí, kontrola buildu.
+# E2E testy v prohlížeči jen když se mění kód, ne u nových textů a profilů (šetří minuty GitHub Actions).
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: testy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rychle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx vitest run
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: ${{ !startsWith(github.head_ref, 'text/') && !startsWith(github.head_ref, 'profil/') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npx playwright test --trace off
+        env:
+          WRANGLER_SEND_METRICS: 'false'

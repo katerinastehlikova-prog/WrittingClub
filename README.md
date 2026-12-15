@@ -43,6 +43,13 @@ Web klubu spisovatelů a čtenářů. Každý večer kousek příběhu. Sekce Za
 
 Nový člen se registruje na `/pridej-se/` a ty ho schválíš na `/sprava/`. Heslo za závěs mu po schválení pošli sama.
 
+## Testy
+
+- `npm test` – unit testy serverových funkcí (heslo, správa, formuláře, registrace, odběr) a kontrola buildu (doména, sitemap, noindex, 18+ brána). Před tím `npm run build`.
+- `npm run test:e2e` – testy v prohlížeči proti lokálnímu webu (Wrangler s falešným KV a testovacími hesly). Celé toky: text Za závěsem → schválení → čtení, registrace → schválení, Dnes píšu.
+- `npm run test:zive` – jen čtecí kontrola ostrého webu (nic nezapisuje).
+- GitHub Actions: *Testy* u každého PR a pushe (u textů a profilů jen rychlá část), *Kontrola ostrého webu* každé ráno.
+
 ## Lokální vývoj
 
 ```
