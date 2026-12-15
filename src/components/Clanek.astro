@@ -13,6 +13,7 @@ const { Content } = await render(text);
     <h1>{text.data.nazev}</h1>
     <div class="meta">{text.data.autor} · {datum(text.data.datum)}</div>
   </div>
+  {text.data.upozorneni && <p class="upozorneni"><span>Upozornění na obsah</span>{text.data.upozorneni}</p>}
   <div class="telo"><Content /></div>
   <div class="konec"><div class="carka"></div></div>
 </article>

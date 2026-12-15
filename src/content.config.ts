@@ -12,6 +12,7 @@ const texty = defineCollection({
     datum: z.coerce.date(),
     vyzvaDne: z.boolean().default(false),
     perex: z.string().optional(),
+    upozorneni: z.string().optional(),
   }),
 });
 

@@ -112,6 +112,10 @@ form.formular textarea { border: 1px solid #bdb5ad; padding: 1rem; min-height: 2
 form.formular input:focus, form.formular select:focus, form.formular textarea:focus { outline: none; border-color: var(--karmin); }
 form.formular .tlacitko { justify-self: center; margin-top: 0.8rem; background: var(--karmin); border-color: var(--karmin); color: #fff; }
 form.formular .tlacitko:hover { background: var(--karmin-tmava); }
+.pocitadlo { margin: -1rem 0 0; text-align: right; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--svetla); }
+.pocitadlo.varovani { color: var(--karmin); }
+article.text .upozorneni { max-width: 36rem; margin: 0 auto 2.5rem; padding: 0.9rem 1.2rem; border-left: 2px solid var(--karmin); background: var(--papir); font-family: var(--kniha); font-style: italic; font-size: 1.15rem; color: var(--inkoust); }
+article.text .upozorneni span { display: block; font-family: inherit; font-style: normal; font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--karmin); margin-bottom: 0.2rem; }
 .medovy-hrnec { position: absolute !important; left: -9999px; }
 .chyba { color: var(--karmin); text-align: center; }
 .prazdno { text-align: center; font-family: var(--kniha); font-style: italic; font-size: 1.3rem; color: var(--sediva); }
