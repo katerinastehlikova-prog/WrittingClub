@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
-interface Props { titulek?: string; popis?: string; }
-const { titulek, popis = 'Příběh. Vášeň. Pokušení. Klub spisovatelů a čtenářů pro dospělé.' } = Astro.props;
+interface Props { titulek?: string; popis?: string; brana18?: boolean; }
+const { titulek, brana18 = false, popis = 'Příběh. Vášeň. Pokušení. Klub spisovatelů a čtenářů pro dospělé.' } = Astro.props;
 const plnyTitulek = titulek ? `${titulek} | Krajka a chilli` : 'Krajka a chilli';
 ---
 <!doctype html>
@@ -33,10 +33,11 @@ const plnyTitulek = titulek ? `${titulek} | Krajka a chilli` : 'Krajka a chilli'
     </main>
     <footer class="pata">Krajka &amp; Chilli · Příběh · Vášeň · Pokušení · jen pro dospělé 18+</footer>
 
+    {brana18 && (<>
     <div id="brana" role="dialog" aria-modal="true" aria-labelledby="brana-nadpis">
       <div class="okno">
         <h2 id="brana-nadpis">Je ti 18?</h2>
-        <p>Krajka a chilli je klub pro dospělé. Texty mohou obsahovat smyslné a erotické scény.</p>
+        <p>Za závěsem jsou texty pro dospělé s erotickými scénami.</p>
         <div class="volby">
           <button class="tlacitko plne" id="brana-ano" type="button">Ano, je mi 18</button>
           <a class="tlacitko" href="https://www.google.com">Odejít</a>
@@ -54,5 +55,6 @@ const plnyTitulek = titulek ? `${titulek} | Krajka a chilli` : 'Krajka a chilli'
         });
       })();
     </script>
+    </>)}
   </body>
 </html>
