@@ -5,6 +5,7 @@
 // volitelně ODPOVEDI_NA, DRY_RUN=1 (jen vypíše e-mail), VYNUTIT=1 (ignoruje kontrolu hodiny).
 import { readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
+import { vyzvaDne, datumPraha } from '../data/vyzva-dne.js';
 
 const env = process.env;
 const ted = new Date();
@@ -17,10 +18,9 @@ if (!env.VYNUTIT && hodinaPraha !== 20) {
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const web = (env.SITE_URL || '').replace(/\/$/, '');
 
-// 1) Výzva dne: rotuje podle dne v roce
+// 1) Výzva dne: stejná jako na webu (rotace podle data v Praze, viz data/vyzva-dne.js)
 const vyzvy = JSON.parse(readFileSync('data/vyzvy.json', 'utf8'));
-const denVRoce = Math.floor((ted - new Date(ted.getFullYear(), 0, 0)) / 864e5);
-const vyzva = vyzvy[denVRoce % vyzvy.length];
+const vyzva = vyzvaDne(vyzvy, datumPraha(ted));
 
 const nedele = ted.toLocaleDateString('en-GB', { timeZone: 'Europe/Prague', weekday: 'long' }) === 'Sunday';
 

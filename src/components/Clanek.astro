@@ -22,7 +22,10 @@ const minut = Math.max(1, Math.round(((text.body ?? '').match(/\S+/g) || []).len
   </div>
   {text.data.upozorneni && <p class="upozorneni"><span>Upozornění na obsah</span>{text.data.upozorneni}</p>}
   <div class="telo"><Content /></div>
-  <div class="konec"><div class="carka"></div></div>
+  <div class="konec">
+    <div class="carka"></div>
+    <button class="lajk" type="button" data-id={text.id} aria-pressed="false" hidden><span class="srdce" aria-hidden="true">♡</span><span class="popis">Líbí se mi</span><span class="pocet"></span></button>
+  </div>
   {dily.length > 1 && (
     <nav class="serie" aria-label="Díly série">
       <div class="serie-nadpis">Série · {text.data.serie} · díl {poradi + 1} z {dily.length}</div>
@@ -38,3 +41,8 @@ const minut = Math.max(1, Math.round(((text.body ?? '').match(/\S+/g) || []).len
     </nav>
   )}
 </article>
+<script>
+  import { zapojLajk } from '../lib/lajky';
+  const b = document.querySelector<HTMLButtonElement>('article.text .lajk');
+  if (b?.dataset.id) zapojLajk(b, b.dataset.id);
+</script>

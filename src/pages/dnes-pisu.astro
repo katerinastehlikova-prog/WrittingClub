@@ -1,10 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
+import vyzvy from '../../data/vyzvy.json';
+import { indexVyzvy } from '../../data/vyzva-dne.js';
+import { vsechnyVyzvy } from '../lib/vyzvy';
+const odkazy = vsechnyVyzvy().map((v) => `/vyzvy/${v.slug}/`);
+const dnes = vsechnyVyzvy()[indexVyzvy(vyzvy)];
 ---
 <Base titulek="Dnes píšu" popis="Přidej se k večernímu psaní. Dej ostatním vědět, že dnes píšeš, a zítra tě uvidí ve večerním e-mailu klubu.">
   <section class="list">
     <h2>Dnes večer píšu</h2>
     <p class="poznamka">Dnes si dáš deset minut tady a teď. Dej ostatním vědět, že se přidáváš. Zítra tě uvidí ve večerním e-mailu a bude se jim psát líp.</p>
+    <p class="dnesni-vyzva">Dnešní výzva: <a href={`/vyzvy/${dnes.slug}/`} id="dnesni-vyzva">„{dnes.text}“</a></p>
     <p id="ok" hidden><strong>Zapsáno.</strong> Ať se ti píše lehce.</p>
     <p class="chyba" id="chyba" hidden>Vyplň prosím aspoň jméno.</p>
     <form class="formular" method="post" action="/api/dnes-pisu">
@@ -14,6 +20,14 @@ import Base from '../layouts/Base.astro';
       <button class="tlacitko" type="submit">Dnes píšu</button>
     </form>
   </section>
+  <script is:inline define:vars={{ odkazy }}>window.__odkazyVyzev = odkazy;</script>
+  <script>
+    import vyzvy from '../../data/vyzvy.json';
+    import { indexVyzvy } from '../../data/vyzva-dne.js';
+    const i = indexVyzvy(vyzvy), a = document.getElementById('dnesni-vyzva') as HTMLAnchorElement;
+    a.textContent = '„' + vyzvy[i] + '“';
+    a.href = (window as any).__odkazyVyzev[i];
+  </script>
   <script is:inline>
     var q = new URLSearchParams(location.search);
     if (q.get('ok')) document.getElementById('ok').hidden = false;

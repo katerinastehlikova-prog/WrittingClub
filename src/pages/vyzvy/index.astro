@@ -8,10 +8,17 @@ const vse = vsechnyVyzvy();
   <section class="sekce">
     <NadpisSekce titulek="Výzvy ke psaní" podtitul={`${vse.length} nápadů na povídku, báseň i scénu. Vyber si jednu a dej jí deset minut.`} />
     <ol class="vyzvy-seznam">
-      {vse.map((v) => <li><a href={`/vyzvy/${v.slug}/`}>{v.text}</a></li>)}
+      {vse.map((v) => <li data-i={v.cislo - 1}><a href={`/vyzvy/${v.slug}/`}>{v.text}</a></li>)}
     </ol>
     <p class="tlacitka" style="margin-top:3.5rem;justify-content:center">
       <a class="tlacitko plne" href="/pridej-se/">Posílat mi výzvu každý večer</a>
     </p>
   </section>
+  <script>
+    import vyzvy from '../../../data/vyzvy.json';
+    import { indexVyzvy } from '../../../data/vyzva-dne.js';
+    const li = document.querySelector(`.vyzvy-seznam li[data-i="${indexVyzvy(vyzvy)}"]`);
+    li?.classList.add('dnes');
+    li?.setAttribute('aria-current', 'date');
+  </script>
 </Base>
