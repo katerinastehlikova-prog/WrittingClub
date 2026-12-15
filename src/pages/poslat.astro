@@ -1,17 +1,21 @@
 ---
 import Base from '../layouts/Base.astro';
 import { ZANRY, FORMY } from '../lib/kategorie';
-import { nazvySerii } from '../lib/texty';
+import { nazvySerii, verejneTexty } from '../lib/texty';
+import { autori } from '../lib/autori';
 const serie = await nazvySerii();
+// Našeptávač drží stejné jméno napříč texty, aby se spárovaly s profilem. Jen veřejná jména.
+const jmena = (await autori(await verejneTexty())).map((a) => a.jmeno);
 ---
 <Base titulek="Poslat text">
   <section class="list">
     <h2>Pošli svůj text</h2>
-    <p class="poznamka">Text si přečte Kateřina a po schválení vyjde na webu, obvykle do pár dní. Nepotřebuješ žádný účet.</p>
+    <p class="poznamka">Text si přečte Kateřina a po schválení vyjde na webu, obvykle do pár dní. Nepotřebuješ žádný účet a práva k textu ti zůstávají.</p>
     <p class="chyba" id="chyba" hidden>Něco se nepovedlo. Zkontroluj povinná pole a zkus to znovu.</p>
     <form class="formular" method="post" action="/api/poslat">
       <label>Název textu <input name="nazev" required maxlength="120" /></label>
-      <label>Jméno nebo pseudonym <input name="autor" required maxlength="60" /></label>
+      <label>Jméno nebo pseudonym <input name="autor" required maxlength="60" list="jmena" autocomplete="off" /></label>
+      <datalist id="jmena">{jmena.map((j) => <option value={j}></option>)}</datalist>
       <label>E-mail (nepovinný, nezveřejníme ho) <input name="email" type="email" maxlength="120" /></label>
       <label>Žánr
         <select name="zanr" required>
@@ -45,7 +49,8 @@ const serie = await nazvySerii();
       <label>Text <textarea name="text" id="text" required maxlength="300000" placeholder="Odstavce odděl prázdným řádkem. Kapitoly můžeš oddělit nadpisem: ## Kapitola 1" aria-describedby="pocitadlo"></textarea></label>
       <p class="pocitadlo" id="pocitadlo" aria-live="polite">0 slov</p>
       <label class="medovy-hrnec" aria-hidden="true">Nevyplňuj <input name="web" tabindex="-1" autocomplete="off" /></label>
-      <label><span><input type="checkbox" required /> Text je můj a souhlasím s <a href="/pravidla/">pravidly klubu</a>.</span></label>
+      <label><span><input type="checkbox" required /> Text jsem napsal(a) sám/sama, ne umělá inteligence, a souhlasím s <a href="/pravidla/">pravidly klubu</a>. Práva zůstávají mně.</span></label>
+      <label id="zaves-potvrzeni" hidden><span><input type="checkbox" name="dospely" value="ano" /> Je mi 18 let a všechny postavy v textu jsou dospělé.</span></label>
       <button class="tlacitko" type="submit">Odeslat ke schválení</button>
     </form>
   </section>
@@ -64,6 +69,9 @@ const serie = await nazvySerii();
       }
       var sp = document.getElementById('serie-pole');
       function serie() { sp.hidden = ['na-pokracovani', 'novela'].indexOf(forma.value) < 0 && !sp.querySelector('input').value; }
+      var zanr = document.querySelector('select[name=zanr]'), zp = document.getElementById('zaves-potvrzeni');
+      function zaves() { var z = zanr.value === 'za-zavesem'; zp.hidden = !z; zp.querySelector('input').required = z; }
+      zanr.addEventListener('change', zaves); zaves();
       t.addEventListener('input', obnov); forma.addEventListener('change', function () { obnov(); serie(); }); obnov(); serie();
     })();
   </script>

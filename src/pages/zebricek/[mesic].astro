@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import Zebricek from '../../components/Zebricek.astro';
+import { verejneTexty } from '../../lib/texty';
+import { mesice } from '../../lib/autori';
+export async function getStaticPaths() {
+  const archiv = await mesice(await verejneTexty());
+  return archiv.map((m) => ({ params: { mesic: m.klic }, props: { mesic: m, archiv } }));
+}
+const { mesic, archiv } = Astro.props;
+---
+<Base titulek={`Žebříček ${mesic.nazev}`}><Zebricek mesic={mesic} archiv={archiv} zaklad="/zebricek/" /></Base>

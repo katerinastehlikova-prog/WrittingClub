@@ -4,17 +4,12 @@ import { ZANRY, FORMY } from './kategorie';
 export type Text = CollectionEntry<'texty'>;
 
 export async function verejneTexty(): Promise<Text[]> {
-  const vse = await getCollection('texty', (t) => t.data.zanr !== 'za-zavesem');
-  return vse.sort((a, b) => b.data.datum.getTime() - a.data.datum.getTime());
-}
-
-export async function textyZaZavesem(): Promise<Text[]> {
-  const vse = await getCollection('texty', (t) => t.data.zanr === 'za-zavesem');
+  const vse = await getCollection('texty');
   return vse.sort((a, b) => b.data.datum.getTime() - a.data.datum.getTime());
 }
 
 export function odkaz(t: Text): string {
-  return t.data.zanr === 'za-zavesem' ? `/za-zavesem/${t.id}/` : `/texty/${t.id}/`;
+  return `/texty/${t.id}/`;
 }
 
 export function stitky(t: Text): string {
@@ -25,7 +20,7 @@ export function stitky(t: Text): string {
 }
 
 // Série = texty se stejným názvem série (bez ohledu na velikost písmen a diakritiku),
-// jen v rámci stejné části webu (veřejné texty zvlášť, Za závěsem zvlášť).
+// Texty Za závěsem mají vlastní série v Cloudflare KV.
 export function klicSerie(nazev: string): string {
   return nazev.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 }
@@ -33,9 +28,7 @@ export function klicSerie(nazev: string): string {
 export async function dilySerie(t: Text): Promise<Text[]> {
   if (!t.data.serie) return [];
   const klic = klicSerie(t.data.serie);
-  const zaves = t.data.zanr === 'za-zavesem';
-  const vse = await getCollection('texty', (x) =>
-    !!x.data.serie && klicSerie(x.data.serie) === klic && (x.data.zanr === 'za-zavesem') === zaves);
+  const vse = await getCollection('texty', (x) => !!x.data.serie && klicSerie(x.data.serie) === klic);
   return vse.sort((a, b) =>
     (a.data.dil ?? Infinity) - (b.data.dil ?? Infinity) || a.data.datum.getTime() - b.data.datum.getTime());
 }

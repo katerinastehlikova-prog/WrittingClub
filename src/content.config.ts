@@ -7,7 +7,9 @@ const texty = defineCollection({
   schema: z.object({
     nazev: z.string(),
     autor: z.string(),
-    zanr: z.enum(['fantasy-a-scifi', 'detektivka-a-napeti', 'romantika', 'humor', 'za-zavesem']),
+    // Za závěsem tu záměrně chybí: ty texty leží jen v Cloudflare KV, ne v repozitáři.
+    // Kdyby se sem omylem dostal, build selže.
+    zanr: z.enum(['fantasy-a-scifi', 'detektivka-a-napeti', 'romantika', 'humor']),
     forma: z.enum(['mikropovidka', 'povidka', 'novela', 'na-pokracovani', 'poezie', 'denik-a-eseje']),
     datum: z.coerce.date(),
     vyzvaDne: z.boolean().default(false),
@@ -18,4 +20,14 @@ const texty = defineCollection({
   }),
 });
 
-export const collections = { texty };
+// Profily autorů: src/content/autori/<klíč>.md, klíč = jméno bez diakritiky a mezer (viz lib/autori.ts).
+const autori = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/autori' }),
+  schema: z.object({
+    jmeno: z.string(),
+    foto: z.string().optional(),
+    web: z.string().url().optional(),
+  }),
+});
+
+export const collections = { texty, autori };

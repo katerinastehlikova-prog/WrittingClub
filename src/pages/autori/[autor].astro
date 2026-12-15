@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProfilAutora from '../../components/ProfilAutora.astro';
+import { verejneTexty } from '../../lib/texty';
+import { autori } from '../../lib/autori';
+// Veřejný profil ukazuje jen veřejné texty. Texty Za závěsem jsou na /za-zavesem/?autor=<klíč> (leží v Cloudflare KV).
+export async function getStaticPaths() {
+  return (await autori(await verejneTexty())).map((a) => ({ params: { autor: a.klic }, props: { autor: a } }));
+}
+const { autor } = Astro.props;
+---
+<Base titulek={autor.jmeno}><ProfilAutora autor={autor} /></Base>

@@ -26,6 +26,28 @@ const vyzva = vyzvy[denVRoce % vyzvy.length];
     </div>
   </section>
 
+  <section class="vyzva">
+    <blockquote id="vyzva-dne">„{vyzva}“</blockquote>
+    <div class="popisek">Večerní výzva · každý den ve 20:00 · nebo nedělní souhrn</div>
+    <a class="tlacitko plne" href="/pridej-se/">Posílat mi výzvy</a>
+    <a class="tlacitko" href="/dnes-pisu/">Dnes píšu</a>
+  </section>
+
+  <section class="pilire" aria-label="Jak klub funguje">
+    <div>
+      <h3>Každý večer ve 20:00</h3>
+      <p>Jedna výzva, deset minut psaní. Malý rituál, ne povinnost. Kdo se dnes přidá, toho zítra uvidí ostatní v e-mailu.</p>
+    </div>
+    <div>
+      <h3>Každý text čte člověk</h3>
+      <p>Žádný algoritmus. Texty schvaluje Kateřina a zpětná vazba je tu laskavá a konkrétní.</p>
+    </div>
+    <div>
+      <h3>Tvoje slova zůstávají tvoje</h3>
+      <p>Klub si nebere žádná práva. Svůj text můžeš kdykoli stáhnout. Píšeš vlastní slova, bez AI.</p>
+    </div>
+  </section>
+
   <section class="sekce">
     <NadpisSekce titulek="Nejnovější texty" podtitul="Čerstvě z pera členů klubu" />
     {nejnovejsi.length === 0
@@ -38,11 +60,6 @@ const vyzva = vyzvy[denVRoce % vyzvy.length];
     <a class="zanr zaves" href="/za-zavesem/">Za závěsem</a>
   </nav>
 
-  <section class="vyzva">
-    <blockquote id="vyzva-dne">„{vyzva}“</blockquote>
-    <div class="popisek">Večerní výzva · každý den ve 20:00</div>
-    <a class="tlacitko" href="/dnes-pisu/">Dnes píšu</a>
-  </section>
   <script is:inline define:vars={{ vyzvy }}>
     var d = new Date(), den = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
     document.getElementById('vyzva-dne').textContent = '„' + vyzvy[den % vyzvy.length] + '“';

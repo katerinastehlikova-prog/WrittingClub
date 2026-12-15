@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import NadpisSekce from '../../components/NadpisSekce.astro';
+import Portret from '../../components/Portret.astro';
+import { verejneTexty } from '../../lib/texty';
+import { autori, sklonuj } from '../../lib/autori';
+const seznam = await autori(await verejneTexty());
+---
+<Base titulek="Autoři">
+  <section class="sekce">
+    <NadpisSekce titulek="Autoři" podtitul="Kdo v klubu píše" />
+    {seznam.length === 0 ? <p class="prazdno">Zatím nikdo.</p> : (
+      <div class="autori">
+        {seznam.map((a) => (
+          <a class="autor" href={`/autori/${a.klic}/`}>
+            <Portret autor={a} />
+            <h3>{a.jmeno}</h3>
+            <div class="podpis">{sklonuj(a.texty.length, 'text', 'texty', 'textů')}</div>
+          </a>
+        ))}
+      </div>
+    )}
+    <p style="margin-top:4rem;text-align:center"><span class="tlacitka" style="justify-content:center"><a class="tlacitko plne" href="/muj-profil/">Upravit můj profil</a><a class="tlacitko" href="/zebricek/">Žebříček měsíce</a></span></p>
+  </section>
+</Base>
