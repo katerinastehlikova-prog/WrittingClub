@@ -2,7 +2,8 @@
 // Příjemci: členové registrovaní na webu (/pridej-se/, schválení na /sprava/) + případně secret CLENOVE (ti dostávají denně).
 // Členové s frekvencí „týdně“ dostanou jen v neděli souhrn za 7 dní.
 // Proměnné: RESEND_API_KEY, CLENOVE (nepovinné, e-maily oddělené čárkou), ODESILATEL, SITE_URL, EMAIL_KLIC,
-// volitelně ODPOVEDI_NA, DRY_RUN=1 (jen vypíše e-mail), VYNUTIT=1 (ignoruje kontrolu hodiny).
+// volitelně ODPOVEDI_NA, DRY_RUN=1 (jen vypíše e-mail), VYNUTIT=1 (ignoruje kontrolu hodiny),
+// TEST=1 (pošle jen adresám ze secretu CLENOVE, obrázky přibalí do e-mailu – jde to i před nasazením webu).
 import { readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { vyzvaDne, datumPraha } from '../data/vyzva-dne.js';
@@ -76,11 +77,11 @@ function sestav(obsahOkna, tydenni, odberUrl) {
 }
 
 // 5) Příjemci
-const registrovani = await api('/api/odber', []);
+const registrovani = env.TEST ? [] : await api('/api/odber', []);
 const zSecretu = (env.CLENOVE || '').split(/[,\s]+/).map((s) => s.trim().toLowerCase()).filter(Boolean)
   .filter((e) => !registrovani.some((r) => r.email === e))
   .map((email) => ({ email, frekvence: 'denne' }));
-const prijemci = [...registrovani, ...zSecretu].filter((c) => c.frekvence === 'denne' || (c.frekvence === 'tydne' && nedele));
+const prijemci = [...registrovani, ...zSecretu].filter((c) => env.TEST || c.frekvence === 'denne' || (c.frekvence === 'tydne' && nedele));
 const denni = prijemci.some((c) => c.frekvence === 'denne') ? await obsah(24) : null;
 const tydenni = prijemci.some((c) => c.frekvence === 'tydne') ? await obsah(168) : null;
 
@@ -107,6 +108,24 @@ if (zpravy.length === 0) { console.log('Dnes nikomu nic nejde.'); process.exit(0
 if (!env.RESEND_API_KEY || !env.ODESILATEL) {
   console.error('Chybí RESEND_API_KEY nebo ODESILATEL.');
   process.exit(1);
+}
+
+// Zkouška: obrázky jako přílohy (cid), takže je vidět i to, co ještě není na webu. Batch přílohy neumí.
+if (env.TEST) {
+  const obrazky = ['hlavicka.jpg', 'dnes-pisu.png', 'poslat-text.png'];
+  for (const z of zpravy) {
+    for (const o of obrazky) z.html = z.html.replaceAll(`${web}/email/${o}`, `cid:${o}`);
+    z.subject = `[Zkouška] ${z.subject}`;
+    z.attachments = obrazky.map((o) => ({ filename: o, content: readFileSync(`public/email/${o}`).toString('base64'), content_id: o }));
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(z),
+    });
+    if (!r.ok) { console.error('Resend chyba', r.status, await r.text()); process.exit(1); }
+  }
+  console.log('Zkouška odeslána.');
+  process.exit(0);
 }
 
 // Každý člen dostane vlastní e-mail (adresy ostatních neuvidí). Resend batch = max 100 na dávku.

@@ -11,6 +11,10 @@ on:
         description: 'Jen vypsat e-mail, nic neposílat'
         type: boolean
         default: true
+      jen_mne:
+        description: 'Zkouška nanečisto: poslat jen adresám ze secretu CLENOVE (obrázky přibalené)'
+        type: boolean
+        default: false
 
 jobs:
   poslat:
@@ -32,3 +36,4 @@ jobs:
           EMAIL_KLIC: ${{ secrets.EMAIL_KLIC }}
           VYNUTIT: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.zkouska && '1' || '' }}
+          TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.jen_mne && '1' || '' }}
