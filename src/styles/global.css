@@ -91,6 +91,10 @@ article.text .hlava-textu .stitky { font-family: var(--kniha); font-style: itali
 article.text h1 { font-family: var(--kniha); font-weight: 700; font-size: clamp(2.4rem, 6vw, 3.6rem); line-height: 1.08; margin: 0.4rem 0 0.6rem; }
 article.text .meta { font-size: 0.72rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--svetla); }
 article.text .telo { font-family: var(--kniha); font-size: 1.35rem; line-height: 1.75; }
+article.text .telo h2 { font-family: var(--kniha); font-weight: 500; font-style: italic; font-size: 1.9rem; text-align: center; margin: 3.5rem 0 1.5rem; color: var(--karmin); }
+article.text .telo h3 { font-size: 0.75rem; letter-spacing: 0.3em; text-transform: uppercase; text-align: center; margin: 2.5rem 0 1rem; }
+article.text .telo hr { border: 0; text-align: center; margin: 2.5rem 0; }
+article.text .telo hr::after { content: '✦'; color: var(--karmin); font-size: 1rem; }
 article.text .telo p:first-of-type::first-letter { font-size: 4.6rem; float: left; line-height: 0.85; padding: 0.35rem 0.55rem 0 0; color: var(--karmin); font-weight: 500; }
 article.text .konec { text-align: center; margin-top: 3rem; }
 article.text .konec .carka { margin: 0 auto; }

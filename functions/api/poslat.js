@@ -1,7 +1,7 @@
 import { presmeruj } from '../_lib.js';
 
 const ZANRY = ['fantasy-a-scifi', 'detektivka-a-napeti', 'romantika', 'humor', 'za-zavesem'];
-const FORMY = ['mikropovidka', 'povidka', 'na-pokracovani', 'poezie', 'denik-a-eseje'];
+const FORMY = ['mikropovidka', 'povidka', 'novela', 'na-pokracovani', 'poezie', 'denik-a-eseje'];
 
 function slug(s) {
   return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -42,7 +42,7 @@ export async function onRequestPost({ request, env }) {
   const upozorneni = String(f.get('upozorneni') || '').replace(/\s+/g, ' ').trim().slice(0, 200);
   const zanr = String(f.get('zanr') || '');
   const forma = String(f.get('forma') || '');
-  const text = String(f.get('text') || '').replace(/\r\n/g, '\n').trim().slice(0, 60000);
+  const text = String(f.get('text') || '').replace(/\r\n/g, '\n').trim().slice(0, 300000);
   const vyzvaDne = f.get('vyzvaDne') === 'ano';
 
   if (!nazev || !autor || !text || !ZANRY.includes(zanr) || !FORMY.includes(forma)) {

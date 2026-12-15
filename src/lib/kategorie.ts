@@ -9,6 +9,7 @@ export const ZANRY = {
 export const FORMY = {
   'mikropovidka': 'Mikropovídka (do 300 slov)',
   'povidka': 'Povídka',
+  'novela': 'Novela a delší próza',
   'na-pokracovani': 'Na pokračování',
   'poezie': 'Poezie',
   'denik-a-eseje': 'Deník a eseje',

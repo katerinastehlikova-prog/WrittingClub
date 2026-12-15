@@ -31,7 +31,7 @@ import { ZANRY, FORMY } from '../lib/kategorie';
           <option value="BDSM"></option><option value="nesouhlas (fikce)"></option>
         </datalist>
       </label>
-      <label>Text <textarea name="text" id="text" required maxlength="60000" placeholder="Odstavce odděl prázdným řádkem." aria-describedby="pocitadlo"></textarea></label>
+      <label>Text <textarea name="text" id="text" required maxlength="300000" placeholder="Odstavce odděl prázdným řádkem. Kapitoly můžeš oddělit nadpisem: ## Kapitola 1" aria-describedby="pocitadlo"></textarea></label>
       <p class="pocitadlo" id="pocitadlo" aria-live="polite">0 slov</p>
       <label class="medovy-hrnec" aria-hidden="true">Nevyplňuj <input name="web" tabindex="-1" autocomplete="off" /></label>
       <label><span><input type="checkbox" required /> Text je můj a souhlasím s <a href="/pravidla/">pravidly klubu</a>.</span></label>
@@ -47,9 +47,9 @@ import { ZANRY, FORMY } from '../lib/kategorie';
         var s = n + ' ' + slova(n) + (n ? ' · cca ' + min + ' min čtení' : '');
         var dlouha = forma.value === 'mikropovidka' && n > 300;
         if (dlouha) s += ' · přes limit mikropovídky (300), zvol Povídku';
-        if (t.value.length > 55000) s += ' · blížíš se limitu (' + t.value.length + ' / 60 000 znaků)';
+        if (t.value.length > 280000) s += ' · blížíš se limitu (' + t.value.length.toLocaleString('cs') + ' / 300 000 znaků), zbytek pošli jako další díl';
         p.textContent = s;
-        p.classList.toggle('varovani', dlouha || t.value.length > 55000);
+        p.classList.toggle('varovani', dlouha || t.value.length > 280000);
       }
       t.addEventListener('input', obnov); forma.addEventListener('change', obnov); obnov();
     })();
