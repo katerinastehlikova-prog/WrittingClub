@@ -1,18 +1,38 @@
 ---
 import { render } from 'astro:content';
-import { stitky, datum, type Text } from '../lib/texty';
+import { stitky, datum, dilySerie, odkaz, type Text } from '../lib/texty';
 import Paprsky from './Paprsky.astro';
 interface Props { text: Text; }
 const { text } = Astro.props;
 const { Content } = await render(text);
+const dily = await dilySerie(text);
+const poradi = dily.findIndex((d) => d.id === text.id);
+const predchozi = poradi > 0 ? dily[poradi - 1] : undefined;
+const dalsi = poradi >= 0 && poradi < dily.length - 1 ? dily[poradi + 1] : undefined;
+const minut = Math.max(1, Math.round(((text.body ?? '').match(/\S+/g) || []).length / 200));
 ---
 <article class="text">
   <div class="hlava-textu">
     <Paprsky />
     <div class="stitky">{stitky(text)}</div>
     <h1>{text.data.nazev}</h1>
-    <div class="meta">{text.data.autor} · {datum(text.data.datum)}</div>
+    <div class="meta">{text.data.autor} · {datum(text.data.datum)} · {minut} min čtení</div>
   </div>
+  {text.data.upozorneni && <p class="upozorneni"><span>Upozornění na obsah</span>{text.data.upozorneni}</p>}
   <div class="telo"><Content /></div>
   <div class="konec"><div class="carka"></div></div>
+  {dily.length > 1 && (
+    <nav class="serie" aria-label="Díly série">
+      <div class="serie-nadpis">Série · {text.data.serie} · díl {poradi + 1} z {dily.length}</div>
+      <div class="serie-sipky">
+        {predchozi ? <a href={odkaz(predchozi)} rel="prev"><span>← Předchozí díl</span>{predchozi.data.nazev}</a> : <span></span>}
+        {dalsi ? <a href={odkaz(dalsi)} rel="next" class="dalsi"><span>Další díl →</span>{dalsi.data.nazev}</a> : <p class="pokracovani">Další díl se teprve píše…</p>}
+      </div>
+      {dily.length > 2 && (
+        <ol class="serie-obsah">
+          {dily.map((d) => <li>{d.id === text.id ? <strong>{d.data.nazev}</strong> : <a href={odkaz(d)}>{d.data.nazev}</a>}</li>)}
+        </ol>
+      )}
+    </nav>
+  )}
 </article>

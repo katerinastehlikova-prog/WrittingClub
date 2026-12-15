@@ -1,6 +1,6 @@
 # Krajka a chilli
 
-Web klubu spisovatelů a čtenářů. Každý večer kousek příběhu. Jen pro dospělé (18+).
+Web klubu spisovatelů a čtenářů. Každý večer kousek příběhu. Sekce Za závěsem je jen pro dospělé (18+), pod heslem.
 
 ## Jak to funguje
 

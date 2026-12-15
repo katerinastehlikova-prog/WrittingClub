@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import { ZANRY, FORMY } from '../lib/kategorie';
+import { nazvySerii } from '../lib/texty';
+const serie = await nazvySerii();
 ---
 <Base titulek="Poslat text">
   <section class="list">
@@ -21,13 +23,49 @@ import { ZANRY, FORMY } from '../lib/kategorie';
           {Object.entries(FORMY).map(([k, v]) => <option value={k}>{v}</option>)}
         </select>
       </label>
+      <div class="serie-pole" id="serie-pole">
+        <label>Série (nepovinné, pro texty na pokračování)
+          <input name="serie" maxlength="100" list="serie-tipy" placeholder="Název série, stejný u všech dílů" />
+          <datalist id="serie-tipy">{serie.map((s) => <option value={s}></option>)}</datalist>
+        </label>
+        <label>Díl č.
+          <input name="dil" type="number" min="1" max="999" inputmode="numeric" placeholder="1" />
+        </label>
+      </div>
       <label>Krátký perex (1–2 věty, nepovinný) <input name="perex" maxlength="240" /></label>
       <label><span><input type="checkbox" name="vyzvaDne" value="ano" /> Vzniklo podle večerní výzvy</span></label>
-      <label>Text <textarea name="text" required maxlength="60000" placeholder="Odstavce odděl prázdným řádkem."></textarea></label>
+      <label>Upozornění na obsah (nepovinné)
+        <input name="upozorneni" maxlength="200" list="upozorneni-tipy" placeholder="např. násilí, ztráta blízkého, alkohol" />
+        <datalist id="upozorneni-tipy">
+          <option value="násilí"></option><option value="ztráta blízkého"></option><option value="nemoc"></option>
+          <option value="alkohol a drogy"></option><option value="sebepoškozování"></option><option value="nevěra"></option>
+          <option value="BDSM"></option><option value="nesouhlas (fikce)"></option>
+        </datalist>
+      </label>
+      <label>Text <textarea name="text" id="text" required maxlength="300000" placeholder="Odstavce odděl prázdným řádkem. Kapitoly můžeš oddělit nadpisem: ## Kapitola 1" aria-describedby="pocitadlo"></textarea></label>
+      <p class="pocitadlo" id="pocitadlo" aria-live="polite">0 slov</p>
       <label class="medovy-hrnec" aria-hidden="true">Nevyplňuj <input name="web" tabindex="-1" autocomplete="off" /></label>
       <label><span><input type="checkbox" required /> Text je můj a souhlasím s <a href="/pravidla/">pravidly klubu</a>.</span></label>
       <button class="tlacitko" type="submit">Odeslat ke schválení</button>
     </form>
   </section>
+  <script is:inline>
+    (function () {
+      var t = document.getElementById('text'), p = document.getElementById('pocitadlo'), forma = document.querySelector('select[name=forma]');
+      function slova(n) { return n === 1 ? 'slovo' : (n >= 2 && n <= 4) ? 'slova' : 'slov'; }
+      function obnov() {
+        var n = (t.value.match(/\S+/g) || []).length, min = Math.max(1, Math.round(n / 200));
+        var s = n + ' ' + slova(n) + (n ? ' · cca ' + min + ' min čtení' : '');
+        var dlouha = forma.value === 'mikropovidka' && n > 300;
+        if (dlouha) s += ' · přes limit mikropovídky (300), zvol Povídku';
+        if (t.value.length > 280000) s += ' · blížíš se limitu (' + t.value.length.toLocaleString('cs') + ' / 300 000 znaků), zbytek pošli jako další díl';
+        p.textContent = s;
+        p.classList.toggle('varovani', dlouha || t.value.length > 280000);
+      }
+      var sp = document.getElementById('serie-pole');
+      function serie() { sp.hidden = ['na-pokracovani', 'novela'].indexOf(forma.value) < 0 && !sp.querySelector('input').value; }
+      t.addEventListener('input', obnov); forma.addEventListener('change', function () { obnov(); serie(); }); obnov(); serie();
+    })();
+  </script>
   <script is:inline>if (new URLSearchParams(location.search).get('chyba')) document.getElementById('chyba').hidden = false;</script>
 </Base>

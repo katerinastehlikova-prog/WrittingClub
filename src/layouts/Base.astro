@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 interface Props { titulek?: string; popis?: string; brana18?: boolean; }
-const { titulek, brana18 = false, popis = 'Příběh. Vášeň. Pokušení. Klub spisovatelů a čtenářů pro dospělé.' } = Astro.props;
+const { titulek, brana18 = false, popis = 'Příběh. Vášeň. Pokušení. Klub spisovatelů a čtenářů. Denní únik ke slovům a příběhům.' } = Astro.props;
 const plnyTitulek = titulek ? `${titulek} | Krajka a chilli` : 'Krajka a chilli';
 ---
 <!doctype html>
@@ -31,7 +31,7 @@ const plnyTitulek = titulek ? `${titulek} | Krajka a chilli` : 'Krajka a chilli'
     <main class="obal">
       <slot />
     </main>
-    <footer class="pata">Krajka &amp; Chilli · Příběh · Vášeň · Pokušení · jen pro dospělé 18+</footer>
+    <footer class="pata">Krajka &amp; Chilli · Příběh · Vášeň · Pokušení · Za závěsem jen pro dospělé 18+</footer>
 
     {brana18 && (<>
     <div id="brana" role="dialog" aria-modal="true" aria-labelledby="brana-nadpis">

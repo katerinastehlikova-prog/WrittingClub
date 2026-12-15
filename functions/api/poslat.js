@@ -1,7 +1,7 @@
 import { presmeruj } from '../_lib.js';
 
 const ZANRY = ['fantasy-a-scifi', 'detektivka-a-napeti', 'romantika', 'humor', 'za-zavesem'];
-const FORMY = ['mikropovidka', 'povidka', 'na-pokracovani', 'poezie', 'denik-a-eseje'];
+const FORMY = ['mikropovidka', 'povidka', 'novela', 'na-pokracovani', 'poezie', 'denik-a-eseje'];
 
 function slug(s) {
   return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -39,15 +39,20 @@ export async function onRequestPost({ request, env }) {
   const autor = String(f.get('autor') || '').trim().slice(0, 60);
   const email = String(f.get('email') || '').trim().slice(0, 120);
   const perex = String(f.get('perex') || '').trim().slice(0, 240);
+  const upozorneni = String(f.get('upozorneni') || '').replace(/\s+/g, ' ').trim().slice(0, 200);
   const zanr = String(f.get('zanr') || '');
   const forma = String(f.get('forma') || '');
-  const text = String(f.get('text') || '').replace(/\r\n/g, '\n').trim().slice(0, 60000);
+  const text = String(f.get('text') || '').replace(/\r\n/g, '\n').trim().slice(0, 300000);
+  const serie = String(f.get('serie') || '').replace(/\s+/g, ' ').trim().slice(0, 100);
+  const dilCislo = parseInt(String(f.get('dil') || ''), 10);
+  const dil = serie && dilCislo >= 1 && dilCislo <= 999 ? dilCislo : null;
   const vyzvaDne = f.get('vyzvaDne') === 'ano';
 
   if (!nazev || !autor || !text || !ZANRY.includes(zanr) || !FORMY.includes(forma)) {
     return presmeruj('/poslat/?chyba=1');
   }
 
+  const pocetSlov = (text.match(/\S+/g) || []).length;
   const datum = new Date().toISOString().slice(0, 10);
   const id = `${datum}-${slug(nazev)}-${Math.random().toString(36).slice(2, 6)}`;
   const obsah = [
@@ -59,6 +64,9 @@ export async function onRequestPost({ request, env }) {
     `datum: ${datum}`,
     `vyzvaDne: ${vyzvaDne}`,
     ...(perex ? [`perex: ${JSON.stringify(perex)}`] : []),
+    ...(serie ? [`serie: ${JSON.stringify(serie)}`] : []),
+    ...(dil ? [`dil: ${dil}`] : []),
+    ...(upozorneni ? [`upozorneni: ${JSON.stringify(upozorneni)}`] : []),
     '---',
     '',
     text,
@@ -80,7 +88,7 @@ export async function onRequestPost({ request, env }) {
       title: `Nový text: ${nazev}`,
       head: vetev,
       base: zaklad,
-      body: `**Autor:** ${autor}\n**Kontakt:** ${email || '(nevyplněn)'}\n**Žánr:** ${zanr} · **Forma:** ${forma}\n\nZkontroluj text v záložce *Files changed*. Schválení = **Merge**, zamítnutí = **Close**.`,
+      body: `**Autor:** ${autor}\n**Kontakt:** ${email || '(nevyplněn)'}\n**Žánr:** ${zanr} · **Forma:** ${forma}\n**Slov:** ${pocetSlov}\n**Série:** ${serie ? `${serie}${dil ? `, díl ${dil}` : ''}` : '(samostatný text)'}\n**Upozornění na obsah:** ${upozorneni || '(žádné)'}\n\nZkontroluj text v záložce *Files changed*. Schválení = **Merge**, zamítnutí = **Close**.`,
     });
   } catch (e) {
     console.error(e);
