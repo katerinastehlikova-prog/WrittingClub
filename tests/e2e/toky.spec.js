@@ -101,7 +101,7 @@ test('registrace → schválení → člen je v seznamu pro večerní e-mail', a
   expect(prijemci.map((p) => p.email)).toContain('eva@example.cz');
 });
 
-test('pozvánka Přiveď múzu: odkaz → registrace → Múza měsíce', async ({ page, request }) => {
+test('pozvánka Přiveď múzu: odkaz → registrace → ve správě je vidět, kdo koho přivedl', async ({ page, request }) => {
   const eva = (await (await request.get(`/api/odber?klic=${HESLA.email}`)).json()).find((p) => p.email === 'eva@example.cz');
   expect(eva.kod).toMatch(/^[a-z2-9]{6}$/);
   // Kód se zapamatuje, i když pozvaný nejdřív projde jinou stránku
@@ -123,9 +123,7 @@ test('pozvánka Přiveď múzu: odkaz → registrace → Múza měsíce', async 
   await radek.locator('[data-clen=schvalit]').click();
   await expect(page.locator('#clenove')).toContainText('Jana Pozvaná');
 
-  expect(await (await request.get('/api/muzy')).json()).toEqual([{ jmeno: 'Eva Testová', pocet: 1 }]);
-  await page.goto('/zebricek/');
-  await expect(page.locator('#muza-mesice')).toContainText('Eva Testová');
+  await expect(page.locator('#clenove tr', { hasText: 'Jana Pozvaná' })).toContainText('od Eva Testová');
 });
 
 test('karta Moje věta: označená věta se vykreslí do obrázku', async ({ page }) => {

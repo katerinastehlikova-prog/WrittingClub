@@ -6,5 +6,5 @@ import { mesice } from '../../lib/autori';
 const archiv = await mesice(await verejneTexty());
 ---
 <Base titulek="Žebříček měsíce" popis="Měsíční žebříček klubu psaní: nejpilnější pero, maratonec, večerní rituál a nejdelší řada dní s textem.">
-  {archiv.length === 0 ? <p class="prazdno" style="margin-top:4rem">Zatím žádné texty.</p> : <Zebricek mesic={archiv[0]} archiv={archiv} zaklad="/zebricek/" muza />}
+  {archiv.length === 0 ? <p class="prazdno" style="margin-top:4rem">Zatím žádné texty.</p> : <Zebricek mesic={archiv[0]} archiv={archiv} zaklad="/zebricek/" />}
 </Base>

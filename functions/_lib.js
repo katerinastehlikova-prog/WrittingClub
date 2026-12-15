@@ -111,7 +111,7 @@ export async function clenPodleTokenu(env, t) {
 // Každý člen má krátký kód (clen.kod) a odkaz /pridej-se/?muza=<kod>. KV klíč muza:<kod> → e-mail.
 // Nový člen si pamatuje kód toho, kdo ho přivedl (clen.priselOd).
 export const ODKUD = {
-  instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', doporuceni: 'Doporučení od člena',
+  doporuceni: 'Doporučení od člena', instagram: 'Instagram', facebook: 'Facebook',
   knihovna: 'Knihovna nebo kurz psaní', vyhledavac: 'Vyhledávač', jinde: 'Jinde',
 };
 const ABECEDA = 'abcdefghjkmnpqrstuvwxyz23456789'; // bez 0/o, 1/l/i
