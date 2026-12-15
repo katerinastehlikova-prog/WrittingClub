@@ -76,6 +76,7 @@ export async function onRequestPost({ request, env }) {
   // Za závěsem nejde do GitHubu (jeho pravidla zakazují explicitní obsah): uloží se do Cloudflare KV
   // a Kateřina ho schválí na /sprava/.
   if (zanr === 'za-zavesem') {
+    if (f.get('dospely') !== 'ano') return presmeruj('/poslat/?chyba=1');
     try {
       await ulozZaZavesem(env, {
         id, nazev, autor, email, perex, upozorneni, forma, serie, dil, vyzvaDne, datum, slov: pocetSlov, text,
