@@ -75,5 +75,34 @@ const jmena = (await autori(await verejneTexty())).map((a) => a.jmeno);
       t.addEventListener('input', obnov); forma.addEventListener('change', function () { obnov(); serie(); }); obnov(); serie();
     })();
   </script>
-  <script is:inline>if (new URLSearchParams(location.search).get('chyba')) document.getElementById('chyba').hidden = false;</script>
+  <script is:inline>
+    (function () {
+      var KLIC = 'krajka-koncept-textu', f = document.querySelector('form.formular'), q = new URLSearchParams(location.search), c = q.get('chyba');
+      // Koncept se průběžně ukládá v prohlížeči, aby se text při chybě odeslání neztratil.
+      function uloz() {
+        var d = {};
+        Array.prototype.forEach.call(f.elements, function (el) { if (el.name && el.name !== 'web' && el.type !== 'checkbox') d[el.name] = el.value; });
+        try { localStorage.setItem(KLIC, JSON.stringify(d)); } catch (e) {}
+      }
+      try {
+        var d = JSON.parse(localStorage.getItem(KLIC) || 'null');
+        if (d && c) {
+          Object.keys(d).forEach(function (k) { if (f.elements[k] && f.elements[k].type !== 'checkbox') f.elements[k].value = d[k]; });
+          ['zanr', 'forma', 'text'].forEach(function (n) { f.elements[n].dispatchEvent(new Event(n === 'text' ? 'input' : 'change')); });
+        }
+      } catch (e) {}
+      f.addEventListener('input', uloz); f.addEventListener('change', uloz); f.addEventListener('submit', uloz);
+      if (!c) return;
+      var zpravy = {
+        pole: 'Chybí název, jméno nebo text, nebo je neplatný žánr či forma. Doplň je a pošli znovu.',
+        vek: 'U textu Za závěsem je potřeba potvrdit, že je ti 18 a všechny postavy jsou dospělé.',
+        ulozeni: 'Text Za závěsem se nepodařilo uložit. Chyba je na naší straně, zkus to prosím za chvíli.',
+        nastaveni: 'Odesílání textů teď nefunguje, na webu chybí nastavení. Chyba je na naší straně, ne u tebe.',
+        github: 'Text se nepodařilo předat ke schválení. Chyba je na naší straně, ne u tebe. Zkus to prosím později.'
+      };
+      var el = document.getElementById('chyba');
+      el.textContent = (zpravy[c] || 'Něco se nepovedlo. Zkontroluj povinná pole a zkus to znovu.') + (q.get('kod') ? ' (kód ' + q.get('kod') + ')' : '') + ' Tvůj text zůstal ve formuláři.';
+      el.hidden = false;
+    })();
+  </script>
 </Base>
