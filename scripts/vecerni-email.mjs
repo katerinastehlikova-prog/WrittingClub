@@ -2,10 +2,12 @@
 // Příjemci: členové registrovaní na webu (/pridej-se/, schválení na /sprava/) + případně secret CLENOVE (ti dostávají denně).
 // Členové s frekvencí „týdně“ dostanou jen v neděli souhrn za 7 dní.
 // Proměnné: RESEND_API_KEY, CLENOVE (nepovinné, e-maily oddělené čárkou), ODESILATEL, SITE_URL, EMAIL_KLIC,
-// volitelně ODPOVEDI_NA, DRY_RUN=1 (jen vypíše e-mail), VYNUTIT=1 (ignoruje kontrolu hodiny).
+// volitelně ODPOVEDI_NA, DRY_RUN=1 (jen vypíše e-mail), VYNUTIT=1 (ignoruje kontrolu hodiny),
+// TEST=1 (pošle jen adresám ze secretu CLENOVE, obrázky přibalí do e-mailu – jde to i před nasazením webu).
 import { readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { vyzvaDne, datumPraha } from '../data/vyzva-dne.js';
+import { vecerniEmail } from '../src/lib/email-ramec.js';
 
 const env = process.env;
 const ted = new Date();
@@ -15,7 +17,6 @@ if (!env.VYNUTIT && hodinaPraha !== 20) {
   process.exit(0);
 }
 
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const web = (env.SITE_URL || '').replace(/\/$/, '');
 
 // 1) Výzva dne: stejná jako na webu (rotace podle data v Praze, viz data/vyzva-dne.js)
@@ -68,50 +69,19 @@ async function obsah(hodin) {
 }
 
 // 4) Sestavení e-mailu (Za závěsem jen počet a odkaz: Resend explicitní obsah zakazuje)
-const tvar = (n) => (n === 1 ? 'nový text' : n < 5 ? 'nové texty' : 'nových textů');
 const datum = ted.toLocaleDateString('cs-CZ', { timeZone: 'Europe/Prague', weekday: 'long', day: 'numeric', month: 'long' });
-function sestav({ nove, pisou, zavesNove }, tydenni, odberUrl) {
-  const h2 = 'font-family:Georgia,serif;font-size:20px;margin:28px 0 8px';
-  const sekceNove = nove.length
-    ? `<h2 style="${h2}">${tydenni ? 'Tento týden na webu' : 'Nově na webu'}</h2><ul style="padding-left:18px;margin:0">${nove.map((t) =>
-        `<li style="margin:6px 0"><a href="${esc(t.url)}" style="color:#d7263d">${esc(t.nazev || 'Bez názvu')}</a> · ${esc(t.autor || '')}</li>`).join('')}</ul>`
-    : '';
-  const sekceZaves = zavesNove
-    ? `<p style="margin:16px 0 0">Za závěsem ${zavesNove === 1 ? 'přibyl' : zavesNove < 5 ? 'přibyly' : 'přibylo'} ${zavesNove} ${tvar(zavesNove)}. <a href="${esc(web)}/za-zavesem/" style="color:#d7263d">Nahlédnout</a></p>`
-    : '';
-  const sekcePisou = pisou.length
-    ? `<h2 style="${h2}">${tydenni ? 'Tento týden psali' : 'Včera večer psali'}</h2><ul style="padding-left:18px;margin:0">${pisou.map((p) =>
-        `<li style="margin:6px 0"><strong>${esc(p.jmeno)}</strong>${p.co ? ` · ${esc(p.co)}` : ''}</li>`).join('')}</ul>`
-    : '';
-  const paticka = odberUrl
-    ? `<a href="${esc(odberUrl)}" style="color:#7a6a70">Změnit frekvenci nebo se odhlásit</a>`
-    : 'Nechceš už? Odpověz na tenhle e-mail slovem „odhlásit“.';
-  const html = `<!doctype html><html lang="cs"><body style="margin:0;background:#f6efe9">
-<div style="max-width:560px;margin:0 auto;padding:32px 24px;font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#24161c;line-height:1.6">
-  <div style="font-family:Georgia,serif;font-size:26px">Krajka <span style="color:#d7263d">&amp;</span> chilli</div>
-  <div style="color:#7a6a70;font-size:14px;margin-bottom:24px">${tydenni ? 'Nedělní souhrn' : 'Večerní šálek'} · ${esc(datum)}</div>
-  <div style="background:#fff;border-left:4px solid #d7263d;padding:18px 20px;border-radius:6px">
-    <div style="font-family:Georgia,serif;font-style:italic;color:#7a6a70;margin-bottom:10px">Zastav se. Deset minut, ty a jedna věta.</div>
-    <div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#a51c2f">${tydenni ? 'Výzva na tento večer' : 'Výzva dne'}</div>
-    <div style="font-family:Georgia,serif;font-size:20px;margin-top:6px">${esc(vyzva)}</div>
-  </div>
-  ${sekceNove}${sekceZaves}${sekcePisou}
-  <div style="margin:32px 0 8px">
-    <a href="${esc(web)}/dnes-pisu/" style="background:#d7263d;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:600">Dnes píšu</a>
-    <a href="${esc(web)}/poslat/" style="color:#a51c2f;margin-left:16px">Poslat text</a>
-  </div>
-  <p style="color:#7a6a70;font-size:12px;margin-top:32px">Dostáváš to jako člen klubu Krajka a chilli. ${paticka}</p>
-</div></body></html>`;
+function sestav(obsahOkna, tydenni, odberUrl) {
+  const html = vecerniEmail({ web, vyzva, datum, tydenni, odberUrl, ...obsahOkna });
   const kratka = vyzva.length > 50 ? vyzva.slice(0, 47) + '…' : vyzva;
-  return { predmet: `${tydenni ? 'Nedělní souhrn' : 'Večerní šálek'}: ${kratka}`, html };
+  return { predmet: `${tydenni ? 'Nedělní souhrn' : 'Večerní šálek čaje'}: ${kratka}`, html };
 }
 
 // 5) Příjemci
-const registrovani = await api('/api/odber', []);
+const registrovani = env.TEST ? [] : await api('/api/odber', []);
 const zSecretu = (env.CLENOVE || '').split(/[,\s]+/).map((s) => s.trim().toLowerCase()).filter(Boolean)
   .filter((e) => !registrovani.some((r) => r.email === e))
   .map((email) => ({ email, frekvence: 'denne' }));
-const prijemci = [...registrovani, ...zSecretu].filter((c) => c.frekvence === 'denne' || (c.frekvence === 'tydne' && nedele));
+const prijemci = [...registrovani, ...zSecretu].filter((c) => env.TEST || c.frekvence === 'denne' || (c.frekvence === 'tydne' && nedele));
 const denni = prijemci.some((c) => c.frekvence === 'denne') ? await obsah(24) : null;
 const tydenni = prijemci.some((c) => c.frekvence === 'tydne') ? await obsah(168) : null;
 
@@ -138,6 +108,24 @@ if (zpravy.length === 0) { console.log('Dnes nikomu nic nejde.'); process.exit(0
 if (!env.RESEND_API_KEY || !env.ODESILATEL) {
   console.error('Chybí RESEND_API_KEY nebo ODESILATEL.');
   process.exit(1);
+}
+
+// Zkouška: obrázky jako přílohy (cid), takže je vidět i to, co ještě není na webu. Batch přílohy neumí.
+if (env.TEST) {
+  const obrazky = ['hlavicka.jpg', 'dnes-pisu.png', 'poslat-text.png'];
+  for (const z of zpravy) {
+    for (const o of obrazky) z.html = z.html.replaceAll(`${web}/email/${o}`, `cid:${o}`);
+    z.subject = `[Zkouška] ${z.subject}`;
+    z.attachments = obrazky.map((o) => ({ filename: o, content: readFileSync(`public/email/${o}`).toString('base64'), content_id: o }));
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(z),
+    });
+    if (!r.ok) { console.error('Resend chyba', r.status, await r.text()); process.exit(1); }
+  }
+  console.log('Zkouška odeslána.');
+  process.exit(0);
 }
 
 // Každý člen dostane vlastní e-mail (adresy ostatních neuvidí). Resend batch = max 100 na dávku.
