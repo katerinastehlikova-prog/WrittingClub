@@ -1,4 +1,4 @@
-import { klicClena, seznamClenu } from '../_lib.js';
+import { klicClena, seznamClenu, FREKVENCE } from '../_lib.js';
 
 // Evidence registrací a členů. Chráněno middlewarem (SPRAVA_HESLO).
 export async function onRequestGet({ env }) {
@@ -7,7 +7,8 @@ export async function onRequestGet({ env }) {
   return Response.json(clenove);
 }
 
-// {akce: 'schvalit' | 'zamitnout' | 'odebrat', email}
+// {akce: 'schvalit' | 'zamitnout' | 'odebrat' | 'pozastavit' | 'obnovit' | 'denne' | 'tydne', email}
+// Pozastavený člen zůstává v evidenci, ale večerní e-mail mu nechodí (odber posílá jen stav 'aktivni').
 export async function onRequestPost({ request, env }) {
   if (!env.PISU) return Response.json({ chyba: 'Chybí KV úložiště PISU.' }, { status: 503 });
   const { akce, email } = await request.json().catch(() => ({}));
@@ -19,6 +20,17 @@ export async function onRequestPost({ request, env }) {
     c.schvaleno = Date.now();
     await env.PISU.put(klicClena(email), JSON.stringify(c));
     return Response.json({ ok: true });
+  }
+  if (akce === 'pozastavit' || akce === 'obnovit') {
+    if (c.stav === 'ceka') return Response.json({ chyba: 'Člena nejdřív schval.' }, { status: 400 });
+    c.stav = akce === 'pozastavit' ? 'pozastaveno' : 'aktivni';
+    await env.PISU.put(klicClena(email), JSON.stringify(c));
+    return Response.json({ ok: true, stav: c.stav });
+  }
+  if (FREKVENCE.includes(akce)) {
+    c.frekvence = akce;
+    await env.PISU.put(klicClena(email), JSON.stringify(c));
+    return Response.json({ ok: true, frekvence: c.frekvence });
   }
   if (akce === 'zamitnout' || akce === 'odebrat') {
     await env.PISU.delete(klicClena(email));
