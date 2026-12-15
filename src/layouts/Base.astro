@@ -1,8 +1,13 @@
 ---
 import '../styles/global.css';
-interface Props { titulek?: string; popis?: string; brana18?: boolean; }
-const { titulek, brana18 = false, popis = 'Český klub psaní pro dospělé. Každý večer ve 20:00 výzva na deset minut psaní: tady a teď, pro fantazii i lehčí hlavu.' } = Astro.props;
-const plnyTitulek = titulek ? `${titulek} | Krajka a chilli` : 'Krajka a chilli';
+// skryt = noindex (soukromé a pomocné stránky). brana18 = sekce Za závěsem: noindex + označení 18+ jen tam,
+// aby SafeSearch nefiltroval celý web. celyTitulek = titulek bez přípony „| Krajka a chilli“.
+interface Props { titulek?: string; celyTitulek?: string; popis?: string; brana18?: boolean; skryt?: boolean; jsonld?: object; obrazek?: string; }
+const { titulek, celyTitulek, skryt = false, jsonld, obrazek = '/hero.jpg', brana18 = false, popis = 'Český klub psaní pro dospělé. Každý večer ve 20:00 výzva na deset minut psaní: tady a teď, pro fantazii i lehčí hlavu.' } = Astro.props;
+const plnyTitulek = celyTitulek ?? (titulek ? `${titulek} | Krajka a chilli` : 'Krajka a chilli · Klub psaní a výzvy ke psaní každý večer');
+const kanonicka = new URL(Astro.url.pathname, Astro.site).href;
+const obrazekUrl = new URL(obrazek, Astro.site).href;
+const neindexovat = skryt || brana18;
 ---
 <!doctype html>
 <html lang="cs">
@@ -10,8 +15,19 @@ const plnyTitulek = titulek ? `${titulek} | Krajka a chilli` : 'Krajka a chilli'
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={popis} />
-    <meta name="rating" content="adult" />
-    <meta name="robots" content="noindex" />
+    {brana18 && <meta name="rating" content="adult" />}
+    {neindexovat && <meta name="robots" content="noindex" />}
+    {!neindexovat && <link rel="canonical" href={kanonicka} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Krajka a chilli" />
+    <meta property="og:locale" content="cs_CZ" />
+    <meta property="og:title" content={plnyTitulek} />
+    <meta property="og:description" content={popis} />
+    <meta property="og:url" content={kanonicka} />
+    <meta property="og:image" content={obrazekUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{plnyTitulek}</title>
   </head>
@@ -34,6 +50,7 @@ const plnyTitulek = titulek ? `${titulek} | Krajka a chilli` : 'Krajka a chilli'
     <main class="obal">
       <slot />
     </main>
+    <nav class="pata-odkazy" aria-label="Další odkazy"><a href="/vyzvy/">Výzvy ke psaní</a> · <a href="/zebricek/">Žebříček</a> · <a href="/pravidla/">Pravidla</a> · <a href="/pridej-se/">Přidej se</a></nav>
     <footer class="pata">Krajka &amp; Chilli · Příběh · Vášeň · Pokušení · Za závěsem jen pro dospělé 18+</footer>
 
     {brana18 && (<>

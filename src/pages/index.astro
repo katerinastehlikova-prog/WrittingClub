@@ -11,7 +11,7 @@ const dnes = new Date();
 const denVRoce = Math.floor((dnes.getTime() - new Date(dnes.getFullYear(), 0, 0).getTime()) / 864e5);
 const vyzva = vyzvy[denVRoce % vyzvy.length];
 ---
-<Base>
+<Base jsonld={{ "@context": "https://schema.org", "@type": "Organization", name: "Krajka a chilli", url: "https://krajkaachilli.cz/", description: "Český klub tvůrčího psaní pro dospělé s výzvou ke psaní každý večer ve 20:00.", logo: "https://krajkaachilli.cz/favicon.svg" }}>
   <section class="hero">
     <img src="/hero.jpg" alt="Krajková maska, otevřená kniha a chilli na bílé kožešině" width="1200" height="1500" />
     <div class="ramecek">
@@ -19,6 +19,7 @@ const vyzva = vyzvy[denVRoce % vyzvy.length];
       <h1>Krajka <i>&amp;</i><br />Chilli</h1>
       <div class="carka"></div>
       <div class="heslo">Příběh. Vášeň. Pokušení.</div>
+      <h2 class="podnadpis">Klub tvůrčího psaní · výzva ke psaní každý večer</h2>
       <div class="tlacitka">
         <a class="tlacitko plne" href="/poslat/">Poslat text</a>
         <a class="tlacitko" href="/texty/">Číst</a>
@@ -31,6 +32,7 @@ const vyzva = vyzvy[denVRoce % vyzvy.length];
     <div class="popisek">Večerní výzva · deset minut tady a teď · každý den ve 20:00</div>
     <a class="tlacitko plne" href="/pridej-se/">Posílat mi výzvy</a>
     <a class="tlacitko" href="/dnes-pisu/">Dnes píšu</a>
+    <p style="margin-top:1.4rem"><a href="/vyzvy/" style="color:var(--karmin)">Všechny výzvy ke psaní</a></p>
   </section>
 
   <section class="proc">

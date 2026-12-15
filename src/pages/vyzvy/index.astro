@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import NadpisSekce from '../../components/NadpisSekce.astro';
+import { vsechnyVyzvy } from '../../lib/vyzvy';
+const vse = vsechnyVyzvy();
+---
+<Base celyTitulek="Výzvy ke psaní: nápady na povídku na každý den | Krajka a chilli" popis={`${vse.length} nápadů na psaní: témata na povídku, báseň i scénu. Každý večer ve 20:00 jedna nová výzva ke psaní na deset minut.`}>
+  <section class="sekce">
+    <NadpisSekce titulek="Výzvy ke psaní" podtitul={`${vse.length} nápadů na povídku, báseň i scénu. Vyber si jednu a dej jí deset minut.`} />
+    <ol class="vyzvy-seznam">
+      {vse.map((v) => <li><a href={`/vyzvy/${v.slug}/`}>{v.text}</a></li>)}
+    </ol>
+    <p class="tlacitka" style="margin-top:3.5rem;justify-content:center">
+      <a class="tlacitko plne" href="/pridej-se/">Posílat mi výzvu každý večer</a>
+    </p>
+  </section>
+</Base>
