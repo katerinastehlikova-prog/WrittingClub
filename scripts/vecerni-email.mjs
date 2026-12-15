@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { vyzvaDne, datumPraha } from '../data/vyzva-dne.js';
+import { vecerniEmail } from '../src/lib/email-ramec.js';
 
 const env = process.env;
 const ted = new Date();
@@ -15,7 +16,6 @@ if (!env.VYNUTIT && hodinaPraha !== 20) {
   process.exit(0);
 }
 
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const web = (env.SITE_URL || '').replace(/\/$/, '');
 
 // 1) Výzva dne: stejná jako na webu (rotace podle data v Praze, viz data/vyzva-dne.js)
@@ -68,40 +68,9 @@ async function obsah(hodin) {
 }
 
 // 4) Sestavení e-mailu (Za závěsem jen počet a odkaz: Resend explicitní obsah zakazuje)
-const tvar = (n) => (n === 1 ? 'nový text' : n < 5 ? 'nové texty' : 'nových textů');
 const datum = ted.toLocaleDateString('cs-CZ', { timeZone: 'Europe/Prague', weekday: 'long', day: 'numeric', month: 'long' });
-function sestav({ nove, pisou, zavesNove }, tydenni, odberUrl) {
-  const h2 = 'font-family:Georgia,serif;font-size:20px;margin:28px 0 8px';
-  const sekceNove = nove.length
-    ? `<h2 style="${h2}">${tydenni ? 'Tento týden na webu' : 'Nově na webu'}</h2><ul style="padding-left:18px;margin:0">${nove.map((t) =>
-        `<li style="margin:6px 0"><a href="${esc(t.url)}" style="color:#d7263d">${esc(t.nazev || 'Bez názvu')}</a> · ${esc(t.autor || '')}</li>`).join('')}</ul>`
-    : '';
-  const sekceZaves = zavesNove
-    ? `<p style="margin:16px 0 0">Za závěsem ${zavesNove === 1 ? 'přibyl' : zavesNove < 5 ? 'přibyly' : 'přibylo'} ${zavesNove} ${tvar(zavesNove)}. <a href="${esc(web)}/za-zavesem/" style="color:#d7263d">Nahlédnout</a></p>`
-    : '';
-  const sekcePisou = pisou.length
-    ? `<h2 style="${h2}">${tydenni ? 'Tento týden psali' : 'Včera večer psali'}</h2><ul style="padding-left:18px;margin:0">${pisou.map((p) =>
-        `<li style="margin:6px 0"><strong>${esc(p.jmeno)}</strong>${p.co ? ` · ${esc(p.co)}` : ''}</li>`).join('')}</ul>`
-    : '';
-  const paticka = odberUrl
-    ? `<a href="${esc(odberUrl)}" style="color:#7a6a70">Změnit frekvenci nebo se odhlásit</a>`
-    : 'Nechceš už? Odpověz na tenhle e-mail slovem „odhlásit“.';
-  const html = `<!doctype html><html lang="cs"><body style="margin:0;background:#f6efe9">
-<div style="max-width:560px;margin:0 auto;padding:32px 24px;font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#24161c;line-height:1.6">
-  <div style="font-family:Georgia,serif;font-size:26px">Krajka <span style="color:#d7263d">&amp;</span> chilli</div>
-  <div style="color:#7a6a70;font-size:14px;margin-bottom:24px">${tydenni ? 'Nedělní souhrn' : 'Večerní šálek'} · ${esc(datum)}</div>
-  <div style="background:#fff;border-left:4px solid #d7263d;padding:18px 20px;border-radius:6px">
-    <div style="font-family:Georgia,serif;font-style:italic;color:#7a6a70;margin-bottom:10px">Zastav se. Deset minut, ty a jedna věta.</div>
-    <div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#a51c2f">${tydenni ? 'Výzva na tento večer' : 'Výzva dne'}</div>
-    <div style="font-family:Georgia,serif;font-size:20px;margin-top:6px">${esc(vyzva)}</div>
-  </div>
-  ${sekceNove}${sekceZaves}${sekcePisou}
-  <div style="margin:32px 0 8px">
-    <a href="${esc(web)}/dnes-pisu/" style="background:#d7263d;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:600">Dnes píšu</a>
-    <a href="${esc(web)}/poslat/" style="color:#a51c2f;margin-left:16px">Poslat text</a>
-  </div>
-  <p style="color:#7a6a70;font-size:12px;margin-top:32px">Dostáváš to jako člen klubu Krajka a chilli. ${paticka}</p>
-</div></body></html>`;
+function sestav(obsahOkna, tydenni, odberUrl) {
+  const html = vecerniEmail({ web, vyzva, datum, tydenni, odberUrl, ...obsahOkna });
   const kratka = vyzva.length > 50 ? vyzva.slice(0, 47) + '…' : vyzva;
   return { predmet: `${tydenni ? 'Nedělní souhrn' : 'Večerní šálek'}: ${kratka}`, html };
 }

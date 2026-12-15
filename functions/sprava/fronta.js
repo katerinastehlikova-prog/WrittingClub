@@ -1,4 +1,5 @@
 import { schvalitZaves } from './data.js';
+import { ramec, odstavce, kapitalky, BARVY } from '../../src/lib/email-ramec.js';
 
 // Jedna fronta pro kurátorku: běžné texty (pull requesty na GitHubu) i Za závěsem (Cloudflare KV).
 // Chráněno middlewarem (SPRAVA_HESLO). Kateřina nemusí na GitHub vůbec chodit.
@@ -111,6 +112,14 @@ async function odeslanoDnes(env) {
   return kv ? Number(await kv.get(`emaily:${dnes()}`)) || 0 : 0;
 }
 
+// Stejný noční rám jako večerní e-mail (src/lib/email-ramec.js); prostý text jde vždy s ním.
+export function htmlAutorovi(web, telo, priloha = '') {
+  const text = priloha
+    ? `<div style="margin:28px 0 14px">${kapitalky('Tvůj text', BARVY.karminText)}</div>${odstavce(priloha.slice(0, 100000))}`
+    : '';
+  return ramec({ web, obsah: `<div style="height:14px"></div>${odstavce(String(telo).slice(0, 10000))}${text}`, paticka: 'Na tenhle e-mail můžeš odpovědět.' });
+}
+
 export async function posliAutorovi(env, komu, zprava, priloha = '') {
   if (!zprava || !String(zprava.telo || '').trim()) return 'bez-zpravy';
   if (!komu || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(komu)) return 'bez-emailu';
@@ -126,6 +135,7 @@ export async function posliAutorovi(env, komu, zprava, priloha = '') {
       to: [komu],
       subject: String(zprava.predmet || 'Krajka a chilli').slice(0, 200),
       text: telo,
+      ...(env.SITE_URL ? { html: htmlAutorovi(env.SITE_URL.replace(/\/$/, ''), zprava.telo, priloha) } : {}),
       ...(env.ODPOVEDI_NA ? { reply_to: env.ODPOVEDI_NA } : {}),
     }),
   });
