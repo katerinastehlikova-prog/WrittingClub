@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base titulek="Dnes píšu">
+  <section class="sekce uzky">
+    <h2>Dnes večer píšu</h2>
+    <p class="poznamka">Dej ostatním vědět, že se dnes přidáváš. Zítra tě uvidí ve večerním e-mailu a bude se jim psát líp.</p>
+    <p id="ok" hidden><strong>Zapsáno.</strong> Ať se ti píše lehce.</p>
+    <p class="chyba" id="chyba" hidden>Vyplň prosím aspoň jméno.</p>
+    <form class="formular" method="post" action="/api/dnes-pisu">
+      <label>Jméno nebo pseudonym <input name="jmeno" required maxlength="60" /></label>
+      <label>Na čem pracuješ? (nepovinné) <input name="co" maxlength="140" placeholder="např. druhý díl Hedvábí" /></label>
+      <label class="medovy-hrnec" aria-hidden="true">Nevyplňuj <input name="web" tabindex="-1" autocomplete="off" /></label>
+      <button class="tlacitko" type="submit">Dnes píšu</button>
+    </form>
+  </section>
+  <script is:inline>
+    var q = new URLSearchParams(location.search);
+    if (q.get('ok')) document.getElementById('ok').hidden = false;
+    if (q.get('chyba')) document.getElementById('chyba').hidden = false;
+  </script>
+</Base>
