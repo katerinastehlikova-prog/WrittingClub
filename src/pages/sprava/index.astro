@@ -575,12 +575,16 @@ import Base from '../../layouts/Base.astro';
   const NAZVY_MESICU = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
   const nazevM = (m: string) => `${NAZVY_MESICU[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`;
   let vyMesic = '';
+  let vyPoradi = 0;
   async function nactiVyzvy(mesic = '') {
+    const poradi = ++vyPoradi; // starší odpověď nesmí přepsat novější (ani rozepsaný formulář)
     $('vy-stav').hidden = false;
     $('vy-stav').textContent = 'Načítám…';
     const r = await fetch(`/sprava/vyzvy${mesic ? `?mesic=${mesic}` : ''}`, { credentials: 'same-origin' });
+    if (poradi !== vyPoradi) return;
     if (!r.ok) { $('vy-stav').textContent = 'Výzvy se nepodařilo načíst.'; return; }
     const d: { mesic: string; mesice: string[]; tema: string; popis: string; dny: DenVyzev[]; zverejneno: string; zdroj: string; zavesKv: boolean } = await r.json();
+    if (poradi !== vyPoradi) return;
     vyMesic = d.mesic;
     const sel = $('vy-mesic') as HTMLSelectElement;
     const mesice = d.mesice.includes(d.mesic) ? d.mesice : [...d.mesice, d.mesic].sort();
@@ -605,7 +609,10 @@ import Base from '../../layouts/Base.astro';
     }).join('');
     $('vy-stav').hidden = true;
   }
-  $('vy-mesic').addEventListener('change', (e) => nactiVyzvy((e.target as HTMLSelectElement).value));
+  $('vy-mesic').addEventListener('change', (e) => {
+    const m = (e.target as HTMLSelectElement).value;
+    if (m !== vyMesic) nactiVyzvy(m); // stejný měsíc znovu nenačítat, přepsalo by to rozepsané výzvy
+  });
   $('vy-dny').addEventListener('input', (e) => {
     const form = (e.target as HTMLElement).closest('form');
     if (form) { form.querySelector('button')!.disabled = false; form.querySelector('.vy-hlaska')!.textContent = ''; }
