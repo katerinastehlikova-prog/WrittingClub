@@ -271,6 +271,24 @@ describe('Registrace a odběr', () => {
     expect(env.PISU.data.size).toBe(0); // údaje smazané (GDPR)
   });
 
+  it('schválení vrátí nový stav člena bez tokenu (správa ho ukáže hned, i když KV ještě vrací starou hodnotu)', async () => {
+    await registrace({ request: formular('/api/registrace', zaklad), env });
+    const r = await clenovePost({ request: json('/sprava/clenove', { akce: 'schvalit', email: 'Eva@Example.cz ' }), env });
+    expect(r.status).toBe(200);
+    const d = await r.json();
+    expect(d.ok).toBe(true);
+    expect(d.clen).toMatchObject({ email: 'eva@example.cz', jmeno: 'Eva', stav: 'aktivni' });
+    expect(d.clen.token).toBeUndefined();
+    // Druhé kliknutí nic nerozbije a nepřepíše čas schválení
+    const prvni = JSON.parse(env.PISU.data.get('clen:eva@example.cz')).schvaleno;
+    const d2 = await (await clenovePost({ request: json('/sprava/clenove', { akce: 'schvalit', email: 'eva@example.cz' }), env })).json();
+    expect(d2.clen.stav).toBe('aktivni');
+    expect(JSON.parse(env.PISU.data.get('clen:eva@example.cz')).schvaleno).toBe(prvni);
+    // Zamítnutí ohlásí smazání
+    expect(await (await clenovePost({ request: json('/sprava/clenove', { akce: 'zamitnout', email: 'eva@example.cz' }), env })).json())
+      .toEqual({ ok: true, smazano: true });
+  });
+
   it('opakovaná registrace neprozradí, že e-mail existuje, a nepřepíše stav', async () => {
     await registrace({ request: formular('/api/registrace', zaklad), env });
     await clenovePost({ request: json('/sprava/clenove', { akce: 'schvalit', email: 'eva@example.cz' }), env });

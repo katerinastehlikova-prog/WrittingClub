@@ -108,6 +108,91 @@ test('registrace → schválení → člen je v seznamu pro večerní e-mail', a
   expect(prijemci.map((p) => p.email)).toContain('eva@example.cz');
 });
 
+// Ostrý Cloudflare KV vrací po zápisu ještě chvíli starou hodnotu. Simulujeme to tím, že přehled členů
+// po schválení dál hlásí „čeká“. Schválená členka i tak musí hned zmizet z čekajících a objevit se mezi členy.
+test('schválení členky drží, i když přehled chvíli vrací starý stav (KV)', async ({ page }) => {
+  await page.goto('/pridej-se/');
+  await page.fill('input[name=jmeno]', 'Olga Pomalá');
+  await page.fill('input[name=email]', 'olga@example.cz');
+  await page.check('input[name=vek]');
+  await page.check('input[name=souhlas]');
+  await page.click('#formular button[type=submit]');
+  await expect(page.locator('#ok')).toBeVisible();
+
+  await page.goto('/sprava-vstup/');
+  await page.fill('input[name=heslo]', HESLA.sprava);
+  await page.click('button[type=submit]');
+  await page.click('[data-zalozka=clenove]');
+  const radek = page.locator('#registrace li', { hasText: 'olga@example.cz' });
+  await expect(radek).toBeVisible();
+
+  // Od teď přehled vrací starý stav: olga pořád „ceka“.
+  await page.route('**/sprava/prehled', async (route) => {
+    const r = await route.fetch();
+    const d = await r.json();
+    for (const c of d.clenove) if (c.email === 'olga@example.cz') c.stav = 'ceka';
+    await route.fulfill({ response: r, json: d });
+  });
+  const znovuNacteno = page.waitForResponse('**/sprava/prehled');
+  await radek.locator('[data-clen=schvalit]').click();
+  await expect(page.locator('#clenove-hlaska')).toContainText('Schváleno: Olga Pomalá');
+  await expect(page.locator('#registrace')).not.toContainText('olga@example.cz');
+  await expect(page.locator('#clenove')).toContainText('Olga Pomalá');
+  // Ani po dalším načtení přehledu (se starými daty) se nevrátí mezi čekající.
+  await znovuNacteno;
+  await expect(page.locator('#registrace')).not.toContainText('olga@example.cz');
+  await page.unroute('**/sprava/prehled');
+});
+
+// Kateřině na „schválit“ nešlo kliknout: byl to 14 px vysoký odkaz a lepící hlavička na mobilu zabírala třetinu obrazovky.
+test('schválit člena jde trefit prstem i myší: tlačítko aspoň 44 px, nic ho nepřekrývá @mobil', async ({ page }, info) => {
+  const email = `tap-${info.project.name}@example.cz`;
+  await page.goto('/pridej-se/');
+  await page.fill('input[name=jmeno]', `Tereza ${info.project.name}`);
+  await page.fill('input[name=email]', email);
+  await page.check('input[name=vek]');
+  await page.check('input[name=souhlas]');
+  await page.click('#formular button[type=submit]');
+  await page.goto('/sprava-vstup/');
+  await page.fill('input[name=heslo]', HESLA.sprava);
+  await page.click('button[type=submit]');
+  await page.click('[data-zalozka=clenove]');
+  const tlacitko = page.locator('#registrace li', { hasText: email }).locator('[data-clen=schvalit]');
+  await tlacitko.scrollIntoViewIfNeeded();
+  const box = await tlacitko.boundingBox();
+  expect(box.height).toBeGreaterThanOrEqual(44);
+  // Po odscrollování nahoru o kus nesmí tlačítko schovat lepící hlavička.
+  await page.mouse.wheel(0, 200);
+  await page.evaluate(() => window.scrollBy(0, -window.innerHeight + 120));
+  const nahore = await tlacitko.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return r.top < 0 || r.bottom > innerHeight || document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === el;
+  });
+  expect(nahore).toBe(true);
+  if (info.project.name === 'mobil') await tlacitko.tap(); else await tlacitko.click();
+  await expect(page.locator('#clenove-hlaska')).toContainText(`Schváleno: Tereza ${info.project.name}`);
+});
+
+test('vypršelé přihlášení do správy: schválení řekne proč, místo aby tiše nic neudělalo', async ({ page, context }) => {
+  await page.goto('/pridej-se/');
+  await page.fill('input[name=jmeno]', 'Petra Odhlášená');
+  await page.fill('input[name=email]', 'petra@example.cz');
+  await page.check('input[name=vek]');
+  await page.check('input[name=souhlas]');
+  await page.click('#formular button[type=submit]');
+
+  await page.goto('/sprava-vstup/');
+  await page.fill('input[name=heslo]', HESLA.sprava);
+  await page.click('button[type=submit]');
+  await page.click('[data-zalozka=clenove]');
+  const radek = page.locator('#registrace li', { hasText: 'petra@example.cz' });
+  await expect(radek).toBeVisible();
+  await context.clearCookies();
+  await radek.locator('[data-clen=schvalit]').click();
+  await expect(page.locator('#clenove-hlaska')).toContainText('Přihlášení do správy vypršelo');
+  await expect(radek.locator('[data-clen=schvalit]')).toBeEnabled();
+});
+
 test('pozvánka Přiveď múzu: odkaz → registrace → ve správě je vidět, kdo koho přivedl', async ({ page, request }) => {
   const eva = (await (await request.get(`/api/odber?klic=${HESLA.email}`)).json()).find((p) => p.email === 'eva@example.cz');
   expect(eva.kod).toMatch(/^[a-z2-9]{6}$/);
@@ -172,9 +257,12 @@ test('lajk u veřejného textu: počet se uloží, podruhé už nejde', async ({
   await page.locator('a.karta').first().click();
   const lajk = page.locator('article.text .lajk');
   await expect(lajk).toBeVisible();
+  // Počet se ukáže hned, ale prohlížeč si lajk zapamatuje až po odpovědi serveru: na ni počkáme, jinak reload závodí.
+  const ulozeno = page.waitForResponse((r) => r.url().endsWith('/api/lajky') && r.request().method() === 'POST');
   await lajk.click();
   await expect(lajk).toHaveAttribute('aria-pressed', 'true');
   await expect(lajk.locator('.pocet')).toHaveText('1');
+  await ulozeno;
   await page.reload();
   await expect(lajk).toBeDisabled();
   await expect(lajk.locator('.pocet')).toHaveText('1');

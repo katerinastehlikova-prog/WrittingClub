@@ -34,6 +34,7 @@ import Base from '../../layouts/Base.astro';
       <h2 id="clenove-nadpis">Členové</h2>
       <div class="dlazdice" id="dlazdice"></div>
       <p class="poznamka" id="clenove-stav"></p>
+      <p class="hlaska-clena" id="clenove-hlaska" role="status" hidden></p>
       <h3 class="podnadpis">Čeká na schválení</h3>
       <ul id="registrace" class="sprava-vydane"></ul>
       <h3 class="podnadpis">Všichni členové</h3>
@@ -87,7 +88,7 @@ import Base from '../../layouts/Base.astro';
   .sprava-text .odkaz-mail { font-size: 0.8rem; margin-left: 0.5rem; }
   .sprava-text [hidden] { display: none !important; }
   .dlazdice { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1rem; margin: 1.5rem 0; }
-  .dlazdice div { border: 1px solid var(--linka); background: #fff; padding: 1rem; text-align: center; }
+  .dlazdice div, .dlazdice button { border: 1px solid var(--linka); background: #fff; padding: 1rem; text-align: center; }
   .dlazdice b { display: block; font-family: var(--kniha); font-size: 2.4rem; font-weight: 500; color: var(--karmin); line-height: 1.1; }
   .dlazdice span { font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--svetla); }
   .podnadpis { font-size: 0.8rem; letter-spacing: 0.25em; text-transform: uppercase; margin: 2.5rem 0 0.5rem; }
@@ -103,6 +104,18 @@ import Base from '../../layouts/Base.astro';
   table.clenove button { font-size: 0.7rem; background: none; border: 0; color: var(--karmin); cursor: pointer; text-decoration: underline; padding: 0 0.3rem; }
   .sprava-vydane { font-family: var(--kniha); font-size: 1.15rem; padding-left: 1.2rem; }
   .sprava-vydane li { margin: 0.6rem 0; }
+  .hlaska-clena { font-size: 0.9rem; padding: 0.6rem 0.9rem; border-left: 3px solid var(--karmin); background: #fff; }
+  .hlaska-clena.chyba { color: var(--karmin); }
+  .sprava-vydane button:disabled, table.clenove button:disabled { opacity: 0.5; cursor: wait; }
+  /* Schválit/zamítnout člena: skutečná tlačítka s plochou aspoň 44 px (dřív 14 px vysoký odkaz, na mobilu skoro netrefitelný). */
+  #registrace li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.8rem; }
+  #registrace li .udaje { flex: 1 1 18rem; }
+  #registrace li button { margin: 0; min-height: 44px; padding: 0.5rem 1.1rem; font-family: inherit; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; border: 1px solid var(--karmin); background: #fff; color: var(--karmin); cursor: pointer; touch-action: manipulation; }
+  #registrace li button[data-clen="schvalit"] { background: var(--karmin); color: #fff; }
+  table.clenove button { min-height: 44px; touch-action: manipulation; }
+  /* Ve správě hlavička webu nelepí: na mobilu zabírala třetinu obrazovky a překrývala tlačítka pod sebou. */
+  header.hlava { position: static; }
+  .dlazdice .dlazdice-odkaz { font: inherit; color: inherit; text-align: center; cursor: pointer; border-color: var(--karmin); }
   .sprava-vydane button { margin-left: 0.8rem; font-size: 0.7rem; background: none; border: 0; color: var(--karmin); cursor: pointer; text-decoration: underline; }
 </style>
 <script>
@@ -301,13 +314,53 @@ import Base from '../../layouts/Base.astro';
     odkud: (c) => c.odkud || '', privedl: (c) => c.privedl || 0,
   };
 
-  async function akceClena(akce: string, email: string) {
-    const r = await fetch('/sprava/clenove', {
-      method: 'POST', credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ akce, email }),
-    });
-    if (!r.ok) alert('Nepovedlo se: ' + ((await r.json().catch(() => ({}))).chyba || r.status));
-    await nactiClenove();
+  // Změny z posledních pár minut. Cloudflare KV po zápisu ještě chvíli vrací starou hodnotu,
+  // takže znovunačtený přehled by schválenou členku ukázal zase jako čekající. Proto má přednost to, co vrátil server.
+  const ZMENY_PLATI = 3 * 60 * 1000;
+  const zmeny = new Map<string, { kdy: number; clen: Partial<Clen> | null }>();
+  function upravPodleZmen(seznam: Clen[]) {
+    const ted = Date.now();
+    for (const [email, z] of zmeny) if (ted - z.kdy > ZMENY_PLATI) zmeny.delete(email);
+    return seznam.filter((c) => !(zmeny.has(c.email) && zmeny.get(c.email)!.clen === null))
+      .map((c) => (zmeny.get(c.email)?.clen ? { ...c, ...zmeny.get(c.email)!.clen } : c));
+  }
+  function hlaskaClena(text: string, chyba = false) {
+    const el = $('clenove-hlaska');
+    el.textContent = text; el.hidden = false; el.classList.toggle('chyba', chyba);
+  }
+  const HOTOVO_CLEN: Record<string, string> = {
+    schvalit: 'Schváleno', zamitnout: 'Zamítnuto', odebrat: 'Odebráno', pozastavit: 'E-maily pozastaveny', obnovit: 'E-maily obnoveny',
+  };
+
+  async function akceClena(akce: string, email: string, tlacitko?: HTMLElement) {
+    const jmeno = clenove.find((c) => c.email === email)?.jmeno || email;
+    const tlacitka = tlacitko?.closest('li, tr')?.querySelectorAll<HTMLButtonElement>('button, select') || [];
+    tlacitka.forEach((b) => { b.disabled = true; });
+    let r: Response;
+    try {
+      r = await fetch('/sprava/clenove', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ akce, email }),
+      });
+    } catch {
+      tlacitka.forEach((b) => { b.disabled = false; });
+      return hlaskaClena(`Nepovedlo se spojit se serverem (${jmeno}). Zkus to znovu.`, true);
+    }
+    // Vypršelé přihlášení: middleware přesměruje na /sprava-vstup/ a fetch dostane HTML místo JSON.
+    if (r.redirected || !(r.headers.get('Content-Type') || '').includes('json')) {
+      tlacitka.forEach((b) => { b.disabled = false; });
+      return hlaskaClena('Přihlášení do správy vypršelo. Obnov stránku, přihlas se a zkus to znovu.', true);
+    }
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) {
+      tlacitka.forEach((b) => { b.disabled = false; });
+      return hlaskaClena(`Nepovedlo se (${jmeno}): ${d.chyba || r.status}`, true);
+    }
+    zmeny.set(email, { kdy: Date.now(), clen: d.smazano ? null : d.clen });
+    clenove = upravPodleZmen(clenove);
+    vykresliClenove();
+    hlaskaClena(`${HOTOVO_CLEN[akce] || 'Uloženo'}: ${jmeno}.${akce === 'schvalit' ? ' Přesunuto mezi všechny členy, e-maily začnou chodit od nejbližšího rozesílání.' : ''}`);
+    nactiClenove();
   }
 
   function vykresliTabulku() {
@@ -339,38 +392,61 @@ import Base from '../../layouts/Base.astro';
     const r = await fetch('/sprava/prehled', { credentials: 'same-origin' });
     if (!r.ok) { $('clenove-stav').textContent = 'Členy se nepodařilo načíst.'; return; }
     const d: { souhrn: Record<string, number>; zdroje?: Record<string, number>; clenove: Clen[]; autoriMimo: (Clen['prispevky'] & { jmeno: string })[]; lajkyNeuplne: boolean } = await r.json();
-    const s = d.souhrn;
-    clenove = d.clenove;
-    $('dlazdice').innerHTML = [
-      [s.aktivni, 'aktivních členů'], [s.noviTyden, 'nových za 7 dní'], [s.ceka, 'čeká na schválení'],
-      [s.pisiciTyden, 'psalo za 7 dní'], [s.rano || 0, 'jen ráno'], [s.denne, 'jen večer'], [s.obe || 0, 'ráno i večer'], [s.tydne, 'e-mail v neděli'],
-    ].map(([n, popis]) => `<div><b>${n}</b><span>${popis}</span></div>`).join('');
-    $('clenove-stav').textContent = (s.pozastaveno ? `Pozastavené e-maily: ${s.pozastaveno}. ` : '')
-      + (d.zdroje && Object.keys(d.zdroje).length ? 'Odkud přišli: ' + Object.entries(d.zdroje).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${popisOdkud[k] || k} ${n}`).join(', ') + '. ' : '')
-      + 'Texty a lajky se párují podle jména člena a autora.' + (d.lajkyNeuplne ? ' Lajky jsou spočítané jen zčásti (moc textů).' : '');
-    const ceka = clenove.filter((c) => c.stav === 'ceka');
-    $('registrace').innerHTML = ceka.length ? ceka.map((c) => `<li><strong>${esc(c.jmeno)}</strong> · ${esc(c.email)} · ${popisFrekvence[c.frekvence]} · ${puvod(c)} · ${new Date(c.registrovano).toLocaleDateString('cs-CZ')}
-      <button data-clen="schvalit" data-email="${esc(c.email)}">schválit</button><button data-clen="zamitnout" data-email="${esc(c.email)}">zamítnout</button></li>`).join('') : '<li>Nic nečeká.</li>';
-    vykresliTabulku();
+    clenove = upravPodleZmen(d.clenove);
+    souhrnClenu = d.souhrn; zdrojeClenu = d.zdroje || {}; lajkyNeuplne = d.lajkyNeuplne;
+    vykresliClenove();
     $('mimo').innerHTML = d.autoriMimo.length
       ? d.autoriMimo.map((a) => `<li>${esc(a.jmeno)} · ${a.textu + a.zaves} ${a.textu + a.zaves === 1 ? 'text' : 'textů'} · ${a.lajku} lajků</li>`).join('')
       : '<li>Nikdo, všichni autoři jsou v klubu.</li>';
   }
 
+  let souhrnClenu: Record<string, number> = {};
+  let zdrojeClenu: Record<string, number> = {};
+  let lajkyNeuplne = false;
+  // Souhrn se dopočítá z aktuálního seznamu, aby seděl i hned po schválení.
+  function vykresliClenove() {
+    const ted = Date.now(), TYDEN = 7 * 24 * 60 * 60 * 1000;
+    const aktivni = clenove.filter((c) => c.stav === 'aktivni');
+    const f = (k: string) => aktivni.filter((c) => c.frekvence === k).length;
+    const s = {
+      ...souhrnClenu,
+      aktivni: aktivni.length, ceka: clenove.filter((c) => c.stav === 'ceka').length,
+      pozastaveno: clenove.filter((c) => c.stav === 'pozastaveno').length,
+      noviTyden: clenove.filter((c) => ted - c.registrovano < TYDEN).length,
+      rano: f('rano'), denne: f('denne'), obe: f('obe'), tydne: f('tydne'),
+    };
+    const d = { zdroje: zdrojeClenu, lajkyNeuplne };
+    $('dlazdice').innerHTML = [
+      [s.aktivni, 'aktivních členů'], [s.noviTyden, 'nových za 7 dní'], [s.ceka, 'čeká na schválení'],
+      [s.pisiciTyden, 'psalo za 7 dní'], [s.rano || 0, 'jen ráno'], [s.denne, 'jen večer'], [s.obe || 0, 'ráno i večer'], [s.tydne, 'e-mail v neděli'],
+    ].map(([n, popis]) => (popis === 'čeká na schválení' && n
+      ? `<button type="button" class="dlazdice-odkaz" data-skok="registrace"><b>${n}</b><span>${popis} ↓</span></button>`
+      : `<div><b>${n}</b><span>${popis}</span></div>`)).join('');
+    $('clenove-stav').textContent = (s.pozastaveno ? `Pozastavené e-maily: ${s.pozastaveno}. ` : '')
+      + (d.zdroje && Object.keys(d.zdroje).length ? 'Odkud přišli: ' + Object.entries(d.zdroje).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${popisOdkud[k] || k} ${n}`).join(', ') + '. ' : '')
+      + 'Texty a lajky se párují podle jména člena a autora.' + (d.lajkyNeuplne ? ' Lajky jsou spočítané jen zčásti (moc textů).' : '');
+    const ceka = clenove.filter((c) => c.stav === 'ceka');
+    $('registrace').innerHTML = ceka.length ? ceka.map((c) => `<li><span class="udaje"><strong>${esc(c.jmeno)}</strong> · ${esc(c.email)} · ${popisFrekvence[c.frekvence]} · ${puvod(c)} · ${new Date(c.registrovano).toLocaleDateString('cs-CZ')}</span>
+      <button type="button" data-clen="schvalit" data-email="${esc(c.email)}">schválit</button><button type="button" data-clen="zamitnout" data-email="${esc(c.email)}">zamítnout</button></li>`).join('') : '<li>Nic nečeká.</li>';
+    vykresliTabulku();
+  }
+
   document.addEventListener('change', (e) => {
     const el = e.target as HTMLSelectElement;
-    if (el.dataset.frekvence !== undefined) akceClena(el.value, el.dataset.email!);
+    if (el.dataset.frekvence !== undefined) akceClena(el.value, el.dataset.email!, el);
   });
 
   document.addEventListener('click', (e) => {
     const el = e.target as HTMLElement;
+    const skok = el.closest<HTMLElement>('[data-skok]');
+    if (skok) $(skok.dataset.skok!).scrollIntoView({ behavior: 'smooth', block: 'center' });
     if (el.dataset.radit) {
       razeni = { pole: el.dataset.radit, smer: razeni.pole === el.dataset.radit ? -razeni.smer : -1 };
       vykresliTabulku();
     }
     if (el.dataset.clen) {
       if ((el.dataset.clen === 'odebrat' || el.dataset.clen === 'zamitnout') && !confirm('Opravdu? Údaje člena se smažou.')) return;
-      akceClena(el.dataset.clen, el.dataset.email!);
+      akceClena(el.dataset.clen, el.dataset.email!, el);
     }
   });
   // ---------- Záložky ----------
