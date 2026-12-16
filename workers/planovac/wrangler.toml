@@ -1,0 +1,10 @@
+# Samostatný Worker (ne součást Pages). Nasazení: npx wrangler deploy -c workers/planovac/wrangler.toml
+# Token: npx wrangler secret put GITHUB_TOKEN -c workers/planovac/wrangler.toml
+name = "krajkachilli-planovac"
+main = "index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[triggers]
+# UTC. 8:00 a 20:00 v Praze = 7 a 19 UTC v zimě, 6 a 18 UTC v létě.
+crons = ["0 6,7,18,19 * * *"]
