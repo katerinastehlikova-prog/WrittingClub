@@ -10,8 +10,10 @@ import { env, web, hlidejHodinu, obsah, vsichniClenove, odkazy, zkrat, odesli, z
 hlidejHodinu(8, 'Ranní espresso');
 const ted = new Date();
 const dnes = datumPraha(ted);
-const vyzva = ranniVyzva(JSON.parse(readFileSync('data/vyzvy-rano.json', 'utf8')), dnes);
-const vecerniVyzva = vyzvaDne(JSON.parse(readFileSync('data/vyzvy.json', 'utf8')), dnes);
+// Stejný kalendář jako web a správa (data/kalendar-vyzev.json), mimo kalendář záložní rotace.
+const KALENDAR = JSON.parse(readFileSync('data/kalendar-vyzev.json', 'utf8'));
+const vyzva = ranniVyzva(KALENDAR.dny, JSON.parse(readFileSync('data/vyzvy-rano.json', 'utf8')), dnes);
+const vecerniVyzva = vyzvaDne(KALENDAR.dny, JSON.parse(readFileSync('data/vyzvy.json', 'utf8')), dnes);
 const datum = ted.toLocaleDateString('cs-CZ', { timeZone: 'Europe/Prague', weekday: 'long', day: 'numeric', month: 'long' });
 
 const { registrovani, zSecretu } = await vsichniClenove();

@@ -1,0 +1,44 @@
+---
+import Base from '../../layouts/Base.astro';
+import Paprsky from '../../components/Paprsky.astro';
+import Karta from '../../components/Karta.astro';
+import { TIPY } from '../../lib/vyzvy';
+import { verejneTexty } from '../../lib/texty';
+import { zverejneneMesice, hezkeDatum, type DenKalendare } from '../../lib/kalendar';
+type Den = DenKalendare & { tema: string };
+export function getStaticPaths() {
+  const dny: Den[] = zverejneneMesice().reverse().flatMap((m) => m.dny.map((d) => ({ ...d, tema: m.tema })));
+  return dny.map((v, i) => ({ params: { datum: v.datum }, props: { v, pred: dny[i - 1], dal: dny[i + 1] } }));
+}
+const { v, pred, dal } = Astro.props as { v: Den; pred?: Den; dal?: Den };
+const tip = TIPY[(v.den - 1) % TIPY.length];
+const stitek = `Výzva na ${hezkeDatum(v.datum)}${v.tema ? ` · ${v.tema}` : ''}`;
+const zVyzev = (await verejneTexty()).filter((t) => t.data.vyzvaDne).slice(0, 3);
+const kratka = v.vecer.length > 60 ? v.vecer.slice(0, 57) + '…' : v.vecer;
+---
+<Base celyTitulek={`Nápad na psaní: ${kratka} | Krajka a chilli`} popis={`${stitek}: ${v.vecer} Ranní rozcvička: ${v.rano}`}
+  jsonld={{ '@context': 'https://schema.org', '@type': 'CreativeWork', name: v.vecer, inLanguage: 'cs', genre: 'Výzva ke psaní', isPartOf: { '@type': 'WebSite', name: 'Krajka a chilli', url: 'https://krajkachilli.cz/' } }}>
+  <section class="vyzva-detail">
+    <Paprsky />
+    <div class="stitky">{stitek}</div>
+    <h1>„{v.vecer}“</h1>
+    <p class="tip"><strong>Ranní rozcvička:</strong> {v.rano}</p>
+    {v.zaves && <p class="tip"><strong>Středa:</strong> za závěsem má dnešní výzva lechtivější variantu. <a href="/za-zavesem/">Pro členy</a></p>}
+    <p class="tip"><strong>Jak začít:</strong> {tip}</p>
+    <p class="tlacitka" style="justify-content:center">
+      <a class="tlacitko plne" href="/poslat/">Poslat hotový text</a>
+      <a class="tlacitko" href="/pridej-se/">Výzvu každý den e-mailem</a>
+    </p>
+    <nav class="dalsi-vyzvy" aria-label="Další výzvy">
+      {pred ? <a href={`/vyzvy/${pred.datum}/`}>← Předchozí den</a> : <span></span>}
+      <a href="/vyzvy/">Všechny výzvy</a>
+      {dal ? <a href={`/vyzvy/${dal.datum}/`}>Další den →</a> : <span></span>}
+    </nav>
+  </section>
+  {zVyzev.length > 0 && (
+    <section class="sekce">
+      <div class="nadpis-sekce"><h2>Co členové napsali podle výzev</h2></div>
+      <div class="mrizka">{zVyzev.map((t) => <Karta text={t} />)}</div>
+    </section>
+  )}
+</Base>

@@ -7,6 +7,7 @@ import Base from '../../layouts/Base.astro';
       <a href="#schvalovani" role="tab" data-zalozka="fronta">Ke schválení <span id="pocet-fronta"></span></a>
       <a href="#publikovano" role="tab" data-zalozka="publikovane">Publikované</a>
       <a href="#lide" role="tab" data-zalozka="clenove">Členové</a>
+      <a href="#vyzvy" role="tab" data-zalozka="vyzvy">Výzvy</a>
     </nav>
     <div class="panel" data-panel="fronta">
       <h2>Ke schválení</h2>
@@ -43,9 +44,41 @@ import Base from '../../layouts/Base.astro';
       <p class="poznamka">Autoři textů, které se nepodařilo spárovat s žádným členem (podle jména). Tipy, koho pozvat.</p>
       <ul id="mimo" class="sprava-vydane"></ul>
     </div>
+    <div class="panel" data-panel="vyzvy" hidden>
+      <h2>Výzvy</h2>
+      <p class="poznamka">Jediné místo pro výzvy. Co tu je, to jde ve 20:00 do večerního e-mailu, v 8:00 do ranního a ukazuje se na webu (sekce Výzvy, výzva dne). Měsíc se na webu objeví až 1. den (nebo po zveřejnění). Večerní a ranní výzva se uloží na GitHub a web se přestaví do pár minut. Varianta Za závěsem (ve středu) zůstává jen v Cloudflare, na web ani do e-mailu nejde.</p>
+      <div class="filtry">
+        <select id="vy-mesic" aria-label="Měsíc"></select>
+        <span class="poznamka" id="vy-zverejneno"></span>
+      </div>
+      <form class="vy-tema" id="vy-tema">
+        <input name="tema" placeholder="Téma měsíce" aria-label="Téma měsíce">
+        <input name="popis" placeholder="Popis tématu" aria-label="Popis tématu">
+        <button class="tlacitko">Uložit téma</button>
+        <span class="vy-hlaska" role="status"></span>
+      </form>
+      <p class="prazdno" id="vy-stav">Načítám…</p>
+      <div id="vy-dny"></div>
+    </div>
   </section>
 </Base>
 <style is:global>
+  .vy-tema { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; margin: 0 0 1rem; }
+  .vy-tema input { font: inherit; padding: 0.45rem 0.6rem; border: 1px solid var(--linka); flex: 1 1 14rem; }
+  .vy-den { border-top: 1px solid var(--linka); padding: 1rem 0; display: grid; grid-template-columns: 5.5rem 1fr; gap: 0.3rem 1rem; }
+  .vy-den.dnes { background: #fff; box-shadow: -0.6rem 0 0 #fff, 0.6rem 0 0 #fff; }
+  .vy-den .datum { font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--svetla); padding-top: 0.5rem; }
+  .vy-den .datum b { display: block; font-family: var(--kniha); font-size: 1.7rem; font-weight: 500; color: var(--inkoust, #222); letter-spacing: 0; }
+  .vy-den label { display: block; font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--svetla); margin-top: 0.4rem; }
+  .vy-den label.zz { color: var(--karmin); }
+  .vy-den textarea { width: 100%; box-sizing: border-box; font-family: var(--kniha); font-size: 1.1rem; line-height: 1.4; padding: 0.4rem 0.6rem; border: 1px solid var(--linka); resize: vertical; min-height: 2.6rem; }
+  .vy-den textarea.zz { border-color: var(--karmin); }
+  .vy-den .akce { display: flex; gap: 0.8rem; align-items: center; margin-top: 0.5rem; }
+  .vy-den .akce button { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; background: var(--karmin); color: #fff; border: 0; padding: 0.5rem 1rem; min-height: 40px; cursor: pointer; }
+  .vy-den .akce button:disabled { opacity: 0.4; cursor: default; }
+  .vy-hlaska { font-size: 0.85rem; color: var(--svetla); }
+  .vy-hlaska.chyba { color: var(--karmin); }
+  @media (max-width: 40rem) { .vy-den { grid-template-columns: 1fr; } }
   .zalozky { display: flex; gap: 0.4rem; flex-wrap: wrap; border-bottom: 1px solid var(--linka); margin: 0 0 2.5rem; }
   .zalozky a { font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; text-decoration: none; color: var(--svetla); padding: 0.8rem 1.1rem; border-bottom: 2px solid transparent; margin-bottom: -1px; }
   .zalozky a[aria-selected="true"] { color: var(--karmin); border-bottom-color: var(--karmin); }
@@ -462,15 +495,88 @@ import Base from '../../layouts/Base.astro';
   });
   // ---------- Záložky ----------
   // Adresa (#publikovano) → panel. Kotvy jsou jiné než id prvků, aby prohlížeč neskákal dolů.
-  const ZALOZKY: Record<string, string> = { schvalovani: 'fronta', publikovano: 'publikovane', lide: 'clenove' };
+  const ZALOZKY: Record<string, string> = { schvalovani: 'fronta', publikovano: 'publikovane', lide: 'clenove', vyzvy: 'vyzvy' };
+  let vyzvyNacteno = false;
   let publikovaneNacteno = false;
   function prepni(kotva: string) {
     const z = ZALOZKY[kotva] || 'fronta';
     document.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== z; });
     document.querySelectorAll<HTMLElement>('[data-zalozka]').forEach((a) => a.setAttribute('aria-selected', String(a.dataset.zalozka === z)));
     if (z === 'publikovane' && !publikovaneNacteno) { publikovaneNacteno = true; nactiPublikovane(); }
+    if (z === 'vyzvy' && !vyzvyNacteno) { vyzvyNacteno = true; nactiVyzvy(); }
   }
   window.addEventListener('hashchange', () => prepni(location.hash.slice(1)));
+
+  // ---------- Výzvy: kalendář na jednom místě ----------
+  type DenVyzev = { datum: string; vecer: string; rano: string; zaves: string; streda: boolean; zaloha: boolean };
+  const DNY_TYDNE = ['ne', 'po', 'út', 'st', 'čt', 'pá', 'so'];
+  const NAZVY_MESICU = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
+  const nazevM = (m: string) => `${NAZVY_MESICU[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`;
+  let vyMesic = '';
+  async function nactiVyzvy(mesic = '') {
+    $('vy-stav').hidden = false;
+    $('vy-stav').textContent = 'Načítám…';
+    const r = await fetch(`/sprava/vyzvy${mesic ? `?mesic=${mesic}` : ''}`, { credentials: 'same-origin' });
+    if (!r.ok) { $('vy-stav').textContent = 'Výzvy se nepodařilo načíst.'; return; }
+    const d: { mesic: string; mesice: string[]; tema: string; popis: string; dny: DenVyzev[]; zverejneno: string; zdroj: string; zavesKv: boolean } = await r.json();
+    vyMesic = d.mesic;
+    const sel = $('vy-mesic') as HTMLSelectElement;
+    const mesice = d.mesice.includes(d.mesic) ? d.mesice : [...d.mesice, d.mesic].sort();
+    sel.innerHTML = mesice.map((m) => `<option value="${m}"${m === d.mesic ? ' selected' : ''}>${nazevM(m)}${m <= d.zverejneno ? '' : ' (nezveřejněno)'}</option>`).join('');
+    $('vy-zverejneno').textContent = `Na webu je do: ${nazevM(d.zverejneno)}.` + (d.zdroj === 'github' ? '' : ' Pozor: čtu verzi z posledního buildu, GitHub nejde načíst.');
+    const f = $('vy-tema') as HTMLFormElement;
+    (f.elements.namedItem('tema') as HTMLInputElement).value = d.tema;
+    (f.elements.namedItem('popis') as HTMLInputElement).value = d.popis;
+    const dnes = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' });
+    $('vy-dny').innerHTML = d.dny.map((den) => {
+      const dt = new Date(`${den.datum}T12:00:00Z`);
+      const zz = den.streda || den.zaves;
+      return `<form class="vy-den${den.datum === dnes ? ' dnes' : ''}" data-datum="${den.datum}">
+        <div class="datum"><b>${dt.getUTCDate()}.</b>${DNY_TYDNE[dt.getUTCDay()]}${den.datum === dnes ? ' · dnes' : ''}${den.zaloha ? '<br>záložní rotace' : ''}</div>
+        <div>
+          <label>Večer (20:00)</label><textarea name="vecer" rows="1" maxlength="300" required>${esc(den.vecer)}</textarea>
+          <label>Ráno (8:00)</label><textarea name="rano" rows="1" maxlength="300" required>${esc(den.rano)}</textarea>
+          ${zz ? `<label class="zz">Za závěsem (jen pro členy pod heslem)</label><textarea class="zz" name="zaves" rows="1" maxlength="300"${d.zavesKv ? '' : ' disabled'}>${esc(den.zaves)}</textarea>` : ''}
+          <div class="akce"><button disabled>Uložit</button><span class="vy-hlaska" role="status"></span></div>
+        </div>
+      </form>`;
+    }).join('');
+    $('vy-stav').hidden = true;
+  }
+  $('vy-mesic').addEventListener('change', (e) => nactiVyzvy((e.target as HTMLSelectElement).value));
+  $('vy-dny').addEventListener('input', (e) => {
+    const form = (e.target as HTMLElement).closest('form');
+    if (form) { form.querySelector('button')!.disabled = false; form.querySelector('.vy-hlaska')!.textContent = ''; }
+  });
+  async function ulozVyzvy(form: HTMLFormElement, telo: Record<string, string>) {
+    const tl = form.querySelector('button')!, hl = form.querySelector('.vy-hlaska')!;
+    tl.disabled = true;
+    hl.className = 'vy-hlaska';
+    hl.textContent = 'Ukládám…';
+    try {
+      const r = await fetch('/sprava/vyzvy', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(telo) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.chyba || 'Uložení se nepovedlo.');
+      hl.textContent = d.zmena === false ? 'Beze změny.' : 'Uloženo. Web se přestaví do pár minut, e-mail to vezme hned.';
+    } catch (err) {
+      hl.className = 'vy-hlaska chyba';
+      hl.textContent = (err as Error).message;
+      tl.disabled = false;
+    }
+  }
+  $('vy-dny').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const form = e.target as HTMLFormElement;
+    const telo: Record<string, string> = { datum: form.dataset.datum! };
+    new FormData(form).forEach((v, k) => { telo[k] = String(v); });
+    ulozVyzvy(form, telo);
+  });
+  $('vy-tema').addEventListener('input', (e) => { ((e.currentTarget as HTMLFormElement).querySelector('button')!).disabled = false; });
+  $('vy-tema').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const form = e.target as HTMLFormElement, fd = new FormData(form);
+    ulozVyzvy(form, { mesic: vyMesic, tema: String(fd.get('tema')), popis: String(fd.get('popis')) });
+  });
 
   // ---------- Publikované: skrýt, obnovit, smazat ----------
   type Publikovany = {

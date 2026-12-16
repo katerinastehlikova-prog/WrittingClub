@@ -1,0 +1,8 @@
+---
+// Pošle do prohlížeče výzvy posledního zveřejněného měsíce (window.__kalendarVyzev), aby web počítal dnešek bez denního buildu.
+// Budoucí (nezveřejněné) měsíce se sem nedostanou.
+import { zverejneneMesice } from '../lib/kalendar';
+const m = zverejneneMesice()[0];
+const kal = m ? Object.fromEntries(m.dny.map((d) => [d.datum, { vecer: d.vecer, rano: d.rano }])) : {};
+---
+<script is:inline define:vars={{ kal }}>window.__kalendarVyzev = kal;</script>

@@ -10,9 +10,9 @@ import { MAX_NA_IP } from '../functions/_lajky.js';
 
 const vyzvy = JSON.parse(readFileSync('data/vyzvy.json', 'utf8'));
 
-describe('Výzva dne', () => {
-  it('15. 12. 2026 začíná pouliční lampou', () => {
-    expect(vyzvaDne(vyzvy, '2026-12-15')).toMatch(/pouliční lampy/);
+describe('Výzva dne (záložní rotace mimo kalendář)', () => {
+  it('kotva 15. 12. 2026 je pouliční lampa', () => {
+    expect(vyzvaDne({}, vyzvy, '2026-12-15')).toMatch(/pouliční lampy/);
   });
   it('každý den další výzva, po konci seznamu znovu od začátku', () => {
     const start = indexVyzvy(vyzvy, '2026-12-15');
@@ -24,12 +24,6 @@ describe('Výzva dne', () => {
   it('funguje i pro data před startem a přes změnu času', () => {
     expect(indexVyzvy(vyzvy, '2026-12-14')).toBe((indexVyzvy(vyzvy, '2026-12-15') - 1 + vyzvy.length) % vyzvy.length);
     expect(indexVyzvy(vyzvy, '2027-03-29') - indexVyzvy(vyzvy, '2027-03-28')).toBe(1);
-  });
-  it('sváteční výzva platí jen ve svůj den a rotaci neposune', () => {
-    expect(vyzvaDne(vyzvy, '2026-12-24')).toMatch(/Štědrý večer/);
-    expect(vyzvaDne(vyzvy, '2026-12-31')).toMatch(/Silvestr/);
-    expect(vyzvaDne(vyzvy, '2027-01-02')).toBe(vyzvy[indexVyzvy(vyzvy, '2027-01-02')]);
-    expect(indexVyzvy(vyzvy, '2026-12-27') - indexVyzvy(vyzvy, '2026-12-23')).toBe(4);
   });
   it('datum se bere v Praze, ne v UTC', () => {
     expect(datumPraha(new Date('2026-12-15T23:30:00Z'))).toBe('2026-12-16');

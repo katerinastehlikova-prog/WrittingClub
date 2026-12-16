@@ -258,3 +258,15 @@ article.text .meta a:hover { color: var(--karmin); border-color: var(--karmin); 
 .lajk:disabled { opacity: 1; }
 .lajk .pocet::before { content: "·"; margin-right: 0.5rem; opacity: .7; }
 .lajk .pocet:empty { display: none; }
+
+/* Kalendář výzev po měsících (/vyzvy/) */
+.mesic-vyzev { max-width: 46rem; margin: 2.5rem auto 0; }
+.mesic-vyzev summary { cursor: pointer; font-family: var(--tenke); text-transform: uppercase; letter-spacing: 0.25em; font-size: 0.85rem; padding: 0.8rem 0; border-bottom: 1px solid var(--linka); }
+.mesic-vyzev .tema-mesice { color: var(--karmin); margin-left: 0.6rem; }
+.mesic-vyzev .popis-mesice { font-family: var(--kniha); font-style: italic; font-size: 1.15rem; color: var(--svetla); margin: 1rem 0 0; }
+.mesic-vyzev .vyzvy-seznam { margin-top: 1rem; }
+.vyzvy-seznam .den { display: inline-block; min-width: 2.4rem; font-family: var(--tenke); font-size: 0.85rem; color: var(--svetla); }
+.vyzvy-seznam.kalendar .rano, .vyzvy-seznam.kalendar .streda { display: block; margin: 0.2rem 0 0 2.4rem; font-size: 0.95rem; color: var(--svetla); }
+.vyzvy-seznam.kalendar .streda { color: var(--karmin); font-style: italic; }
+.vyzvy-seznam.kalendar li { border-bottom: 1px solid var(--linka); padding-bottom: 0.8rem; }
+.vyzvy-seznam.kalendar a { border-bottom: 0; padding-bottom: 0.2rem; }

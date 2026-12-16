@@ -1,0 +1,38 @@
+name: Zveřejnění výzev
+
+# 1. den v měsíci po půlnoci (Praha) posune data/zverejneno.js na nový měsíc a commitne do main.
+# Commit spustí nový build na Cloudflare Pages, takže web ukáže novou měsíční sadu výzev.
+# Běží denně ve 23:05 a 22:05 UTC (= 00:05 v Praze v zimě i v létě); skript sám pozná, jestli je co zveřejnit.
+# Když se běh nepovede, další den to dožene. Ručně jde zveřejnit i dřív (zadej měsíc YYYY-MM).
+on:
+  schedule:
+    - cron: '5 22 * * *'
+    - cron: '5 23 * * *'
+  workflow_dispatch:
+    inputs:
+      mesic:
+        description: 'Zveřejnit do měsíce (YYYY-MM), prázdné = aktuální'
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  zverejnit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/zverejnit-vyzvy.mjs
+        env:
+          MESIC: ${{ inputs.mesic }}
+      - name: Commit
+        run: |
+          if git diff --quiet; then echo "Nic nového."; exit 0; fi
+          git config user.name "Krajka a chilli"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Zveřejnění výzev: $(grep -o "'[0-9-]*'" data/zverejneno.js)"
+          git pull --rebase --quiet
+          git push

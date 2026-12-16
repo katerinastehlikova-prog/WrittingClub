@@ -108,7 +108,8 @@ ${nahled ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${e
 }
 
 // Večerní šálek čaje / nedělní souhrn.
-export function vecerniEmail({ web, vyzva, datum, tydenni = false, odberUrl = '', muzaUrl = '', nove = [], pisou = [], zavesNove = 0 }) {
+// mesic = { nazev, tema, popis, url } jen 1. den v měsíci (nová sada výzev), zavesStreda = ve středu odkaz na variantu za závěsem.
+export function vecerniEmail({ web, vyzva, datum, tydenni = false, odberUrl = '', muzaUrl = '', nove = [], pisou = [], zavesNove = 0, mesic = null, zavesStreda = false }) {
   const { kniha, tenke } = PISMO;
   const tvar = (n) => (n === 1 ? 'nový text' : n < 5 ? 'nové texty' : 'nových textů');
   const nadpis = (t) => `<div style="margin:36px 0 12px">${kapitalky(t, B.karminText)}</div>`;
@@ -126,6 +127,14 @@ export function vecerniEmail({ web, vyzva, datum, tydenni = false, odberUrl = ''
   const paticka = odberUrl
     ? `<a href="${esc(odberUrl)}" style="color:${B.svetla};text-decoration:underline">Změnit frekvenci nebo se odhlásit</a>`
     : 'Nechceš už? Odpověz na tenhle e-mail slovem „odhlásit“.';
+  const sekceMesic = mesic
+    ? `<div style="margin:30px 0 0;text-align:center">${kapitalky(`Nové výzvy · ${esc(mesic.nazev)}`, B.karminText, 11)}
+      <div style="margin-top:8px;font-family:${kniha};font-weight:500;font-size:24px;line-height:1.3;color:${B.inkoust}">${svetly(esc(mesic.tema))}</div>
+      <p style="margin:8px 0 0;font-family:${kniha};font-style:italic;font-size:17px;line-height:1.5;color:${B.sediva}">${svetly(esc(mesic.popis))} <a href="${esc(mesic.url)}" style="color:${B.karminText}">Celý měsíc výzev</a></p></div>`
+    : '';
+  const sekceStreda = zavesStreda
+    ? `<p style="margin:22px 0 0;text-align:center;font-family:${kniha};font-style:italic;font-size:17px;line-height:1.5;color:${B.sediva}">${svetly('Středa: za závěsem má dnešní výzva lechtivější variantu.')} <a href="${esc(web)}/za-zavesem/" style="color:${B.karminText}">Odhrnout</a></p>`
+    : '';
   const sekceMuza = muzaUrl
     ? `<p style="margin:36px 0 0;text-align:center;font-family:${tenke};font-weight:300;font-size:14px;line-height:1.7;color:${B.sediva}">${svetly('Přiveď múzu: pošli kamarádce nebo kamarádovi')} <a href="${esc(muzaUrl)}" style="color:${B.karminText}">svůj odkaz do klubu</a>.</p>`
     : '';
@@ -139,6 +148,7 @@ export function vecerniEmail({ web, vyzva, datum, tydenni = false, odberUrl = ''
       <div style="margin-top:8px;font-family:${kniha};font-weight:500;font-size:27px;line-height:1.3;color:${B.inkoust}">${svetly(esc(vyzva))}</div>
     </td>
   </tr></table>
+  ${sekceStreda}${sekceMesic}
   <div style="text-align:center;margin:34px 0 4px">${tlacitkaVecer(web)}</div>
   ${sekceNove}${sekceZaves}${sekcePisou}${sekceMuza}`;
   return ramec({ web, obsah: obsahHtml, paticka: `Dostáváš to jako člen klubu. ${paticka}`, nahled: vyzva });
