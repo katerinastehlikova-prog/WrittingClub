@@ -6,10 +6,10 @@ import { vsechnyVyzvy } from '../lib/vyzvy';
 const odkazy = vsechnyVyzvy().map((v) => `/vyzvy/${v.slug}/`);
 const dnes = vsechnyVyzvy()[indexVyzvy(vyzvy)];
 ---
-<Base titulek="Dnes píšu" popis="Přidej se k večernímu psaní. Dej ostatním vědět, že dnes píšeš, a zítra tě uvidí ve večerním e-mailu klubu.">
+<Base titulek="Dnes píšu" popis="Přidej se k dnešnímu psaní. Dej ostatním vědět, že dnes píšeš, a zítra tě uvidí v e-mailu klubu.">
   <section class="list">
-    <h2>Dnes večer píšu</h2>
-    <p class="poznamka">Dnes si dáš deset minut tady a teď. Dej ostatním vědět, že se přidáváš. Zítra tě uvidí ve večerním e-mailu a bude se jim psát líp.</p>
+    <h2>Dnes píšu</h2>
+    <p class="poznamka">Dnes si dáš deset minut tady a teď. Dej ostatním vědět, že se přidáváš. Zítra tě uvidí v e-mailu klubu a bude se jim psát líp.</p>
     <p class="dnesni-vyzva">Dnešní výzva: <a href={`/vyzvy/${dnes.slug}/`} id="dnesni-vyzva">„{dnes.text}“</a></p>
     <p id="ok" hidden><strong>Zapsáno.</strong> Ať se ti píše lehce.</p>
     <p class="chyba" id="chyba" hidden>Vyplň prosím aspoň jméno.</p>

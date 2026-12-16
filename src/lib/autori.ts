@@ -133,7 +133,7 @@ export async function mesice(texty: Text[], nejvys = 5): Promise<Mesic[]> {
       kategorie: [
         { nazev: 'Nejpilnější pero', popis: 'Nejvíc textů', jednotka: ['text', 'texty', 'textů'], poradi: top((a) => a.texty.length) },
         { nazev: 'Maratonec', popis: 'Nejvíc napsaných slov', jednotka: ['slovo', 'slova', 'slov'], poradi: top((a) => a.slov) },
-        { nazev: 'Večerní rituál', popis: 'Nejvíc textů podle výzvy dne', jednotka: ['výzva', 'výzvy', 'výzev'], poradi: top((a) => a.vyzev) },
+        { nazev: 'Denní rituál', popis: 'Nejvíc textů podle výzvy dne', jednotka: ['výzva', 'výzvy', 'výzev'], poradi: top((a) => a.vyzev) },
         { nazev: 'Bez přestávky', popis: 'Nejdelší řada dní s textem', jednotka: ['den', 'dny', 'dní'], poradi: top((a) => (a.serie > 1 ? a.serie : 0)) },
       ],
       novacci: lide.filter((a) => debut.get(a.klic) === klic),

@@ -37,7 +37,7 @@ const jmena = (await autori(await verejneTexty())).map((a) => a.jmeno);
         </label>
       </div>
       <label>Krátký perex (1–2 věty, nepovinný) <input name="perex" maxlength="240" /></label>
-      <label><span><input type="checkbox" name="vyzvaDne" value="ano" /> Vzniklo podle večerní výzvy</span></label>
+      <label><span><input type="checkbox" name="vyzvaDne" value="ano" /> Vzniklo podle výzvy dne nebo ranní rozcvičky</span></label>
       <label>Upozornění na obsah (nepovinné)
         <input name="upozorneni" maxlength="200" list="upozorneni-tipy" placeholder="např. násilí, ztráta blízkého, alkohol" />
         <datalist id="upozorneni-tipy">

@@ -3,8 +3,8 @@ import '../styles/global.css';
 // skryt = noindex (soukromé a pomocné stránky). brana18 = sekce Za závěsem: noindex + označení 18+ jen tam,
 // aby SafeSearch nefiltroval celý web. celyTitulek = titulek bez přípony „| Krajka a chilli“.
 interface Props { titulek?: string; celyTitulek?: string; popis?: string; brana18?: boolean; skryt?: boolean; jsonld?: object; obrazek?: string; }
-const { titulek, celyTitulek, skryt = false, jsonld, obrazek = '/hero.jpg', brana18 = false, popis = 'Český klub psaní pro dospělé. Každý večer ve 20:00 výzva na deset minut psaní: tady a teď, pro fantazii i lehčí hlavu.' } = Astro.props;
-const plnyTitulek = celyTitulek ?? (titulek ? `${titulek} | Krajka a chilli` : 'Krajka a chilli · Klub psaní a výzvy ke psaní každý večer');
+const { titulek, celyTitulek, skryt = false, jsonld, obrazek = '/hero.jpg', brana18 = false, popis = 'Český klub psaní pro dospělé. Každý den výzva na deset minut psaní, ráno v 8:00 nebo večer ve 20:00: tady a teď, pro fantazii i lehčí hlavu.' } = Astro.props;
+const plnyTitulek = celyTitulek ?? (titulek ? `${titulek} | Krajka a chilli` : 'Krajka a chilli · Klub psaní a výzvy ke psaní každý den');
 const kanonicka = new URL(Astro.url.pathname, Astro.site).href;
 const obrazekUrl = new URL(obrazek, Astro.site).href;
 const neindexovat = skryt || brana18;
