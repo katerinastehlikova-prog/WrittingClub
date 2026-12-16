@@ -18,10 +18,9 @@ import Base from '../layouts/Base.astro';
       <label>Kde ses o nás dozvěděl(a)? (nepovinné)
         <select name="odkud">
           <option value="">Vyber…</option>
+          <option value="doporuceni">Doporučení od člena</option>
           <option value="instagram">Instagram</option>
           <option value="facebook">Facebook</option>
-          <option value="tiktok">TikTok</option>
-          <option value="doporuceni">Doporučení od člena</option>
           <option value="knihovna">Knihovna nebo kurz psaní</option>
           <option value="vyhledavac">Vyhledávač</option>
           <option value="jinde">Jinde</option>
@@ -30,7 +29,7 @@ import Base from '../layouts/Base.astro';
       <input type="hidden" name="muza" id="muza" />
       <label class="medovy-hrnec" aria-hidden="true">Nevyplňuj <input name="web" tabindex="-1" autocomplete="off" /></label>
       <label><span><input type="checkbox" name="vek" value="ano" required /> Je mi 18 let.</span></label>
-      <label><span><input type="checkbox" name="souhlas" value="ano" required /> Souhlasím, aby klub Krajka a chilli uchovával moje jméno, e-mail a odkud jsem přišel(a) kvůli zasílání e-mailů klubu. Když někoho do klubu pozvu, moje jméno se může objevit v žebříčku Múza měsíce. Odhlásit se můžu jedním kliknutím v každém e-mailu, údaje se tím smažou.</span></label>
+      <label><span><input type="checkbox" name="souhlas" value="ano" required /> Souhlasím, aby klub Krajka a chilli uchovával moje jméno, e-mail a odkud jsem přišel(a) kvůli zasílání e-mailů klubu. Odhlásit se můžu jedním kliknutím v každém e-mailu, údaje se tím smažou.</span></label>
       <button class="tlacitko plne" type="submit">Přidat se</button>
     </form>
   </section>

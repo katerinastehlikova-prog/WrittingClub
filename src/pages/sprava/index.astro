@@ -246,7 +246,7 @@ import Base from '../../layouts/Base.astro';
   };
   const popisFrekvence: Record<string, string> = { denne: 'každý večer', tydne: 'neděle' };
   const popisOdkud: Record<string, string> = {
-    instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', doporuceni: 'doporučení',
+    doporuceni: 'doporučení', instagram: 'Instagram', facebook: 'Facebook',
     knihovna: 'knihovna / kurz', vyhledavac: 'vyhledávač', jinde: 'jinde', neuvedeno: 'neuvedeno',
   };
   const puvod = (c: Clen) => (c.odkud ? popisOdkud[c.odkud] || c.odkud : '–') + (c.priselOdJmeno ? ` · od ${esc(c.priselOdJmeno)}` : '');

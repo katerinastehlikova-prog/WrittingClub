@@ -1,9 +1,8 @@
-// Propagace: odkud člen přišel, pozvánky „Přiveď múzu“, žebříček Múza měsíce a karta „Moje věta“.
+// Propagace: odkud člen přišel, pozvánky „Přiveď múzu“ a karta „Moje věta“.
 import { describe, it, expect, beforeEach } from 'vitest';
 import { falesneKV, formular, json, get } from './pomocnici.js';
 import { onRequestPost as registrace } from '../functions/api/registrace.js';
 import { onRequestGet as odberGet, onRequestPost as odberPost } from '../functions/api/odber.js';
-import { onRequestGet as muzy } from '../functions/api/muzy.js';
 import { onRequestPost as clenovePost } from '../functions/sprava/clenove.js';
 import { onRequestGet as prehled } from '../functions/sprava/prehled.js';
 import { vecerniEmail } from '../src/lib/email-ramec.js';
@@ -34,6 +33,7 @@ describe('Odkud a pozvánky', () => {
     const jana = await registruj('Jana', 'jana@example.cz', { muza: eva.kod.toUpperCase() });
     expect(jana.priselOd).toBe(eva.kod);
     expect(jana.odkud).toBe('doporuceni');
+    expect((await registruj('Ota', 'ota@example.cz', { odkud: 'tiktok' })).odkud).toBeUndefined();
     const petr = await registruj('Petr', 'petr@example.cz', { muza: 'neexistuje' });
     expect(petr.priselOd).toBeUndefined();
   });
@@ -64,23 +64,6 @@ describe('Odkud a pozvánky', () => {
     expect(d.zdroje).toEqual({ facebook: 1, doporuceni: 1, neuvedeno: 1 });
     expect(d.clenove.find((c) => c.jmeno === 'Eva').privedl).toBe(1);
     expect(d.clenove.find((c) => c.jmeno === 'Jana').priselOdJmeno).toBe('Eva');
-  });
-});
-
-describe('Múza měsíce', () => {
-  it('počítá jen schválené pozvané a vrací jen jméno a počet', async () => {
-    const eva = await registruj('Eva', 'eva@example.cz');
-    await schval('eva@example.cz');
-    await registruj('Jana', 'jana@example.cz', { muza: eva.kod });
-    await registruj('Petr', 'petr@example.cz', { muza: eva.kod });
-    await schval('jana@example.cz'); // Petr ještě čeká
-    const seznam = await (await muzy({ env })).json();
-    expect(seznam).toEqual([{ jmeno: 'Eva', pocet: 1 }]);
-  });
-
-  it('bez pozvaných je prázdný', async () => {
-    await registruj('Eva', 'eva@example.cz');
-    expect(await (await muzy({ env })).json()).toEqual([]);
   });
 });
 
