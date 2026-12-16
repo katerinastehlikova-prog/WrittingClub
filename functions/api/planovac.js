@@ -36,7 +36,7 @@ async function zkouska(request, env, kde) {
   const s = Object.values(SLOTY).find((x) => x.nazev === kde);
   if (!s) return new Response('zkouska=vecer nebo rano', { status: 400 });
   const r = await dispatch(env, s.workflow, { zkouska: true, jen_mne: false, planovac: false });
-  return new Response(r.status === 204 ? `Token funguje, spuštěna zkouška ${s.workflow} (nic se neposílá).` : `GitHub ${r.status}: ${(await r.text()).slice(0, 300)}`, { status: r.status === 204 ? 200 : 502 });
+  return new Response(r.status === 204 ? `Token funguje, spuštěna zkouška ${s.workflow} (nic se neposílá).` : `GitHub ${r.status}: ${(await r.text()).slice(0, 300)}`, { status: r.status === 204 ? 200 : 424 });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -55,7 +55,7 @@ export async function onRequestPost({ request, env }) {
     await env.PISU.delete(klic); // další pokus plánovače to zkusí znovu
     const chyba = await r.text();
     console.error('GitHub dispatch', r.status, chyba);
-    return new Response(`GitHub ${r.status}: ${chyba.slice(0, 300)}`, { status: 502 });
+    return new Response(`GitHub ${r.status}: ${chyba.slice(0, 300)}`, { status: 424 }); // 502 by Cloudflare nahradil vlastní stránkou
   }
   return new Response(`Spuštěno: ${s.workflow}`, { status: 202 });
 }
