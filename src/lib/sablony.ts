@@ -13,7 +13,7 @@ díky za „{nazev}“. Právě jsem ho vydala, za pár minut bude na webu:
 
 [Sem napiš jednu větu, co tě na textu chytlo.]
 
-Těším se na další. Piš dál, klidně každý večer.
+Těším se na další. Piš dál, klidně každý den.
 
 kurátorka
 Krajka a chilli`,

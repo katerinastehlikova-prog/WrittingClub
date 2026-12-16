@@ -75,7 +75,7 @@ export function zebricek(texty: ZavesText[], mesic: string): string {
   const kat: [string, string, [string, string, string], (ts: ZavesText[]) => number][] = [
     ['Nejpilnější pero', 'Nejvíc textů', ['text', 'texty', 'textů'], (ts) => ts.length],
     ['Maratonec', 'Nejvíc napsaných slov', ['slovo', 'slova', 'slov'], (ts) => ts.reduce((s, t) => s + (t.slov || 0), 0)],
-    ['Večerní rituál', 'Nejvíc textů podle výzvy dne', ['výzva', 'výzvy', 'výzev'], (ts) => ts.filter((t) => t.vyzvaDne).length],
+    ['Denní rituál', 'Nejvíc textů podle výzvy dne', ['výzva', 'výzvy', 'výzev'], (ts) => ts.filter((t) => t.vyzvaDne).length],
     ['Bez přestávky', 'Nejdelší řada dní s textem', ['den', 'dny', 'dní'], (ts) => { const s = serie(ts); return s > 1 ? s : 0; }],
   ];
   const bloky = kat.map(([nazev, popis, jedn, fn]) => {

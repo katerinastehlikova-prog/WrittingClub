@@ -11,7 +11,7 @@ const nejnovejsi = (await verejneTexty()).slice(0, 6);
 // Ve statickém HTML je výzva ze dne buildu, prohlížeč ji hned přepíše na dnešní (web se denně nebuildí).
 const vyzva = vyzvaDne(vyzvy);
 ---
-<Base jsonld={{ "@context": "https://schema.org", "@type": "Organization", name: "Krajka a chilli", url: "https://krajkachilli.cz/", description: "Český klub tvůrčího psaní pro dospělé s výzvou ke psaní každý večer ve 20:00.", logo: "https://krajkachilli.cz/favicon.svg" }}>
+<Base jsonld={{ "@context": "https://schema.org", "@type": "Organization", name: "Krajka a chilli", url: "https://krajkachilli.cz/", description: "Český klub tvůrčího psaní pro dospělé s výzvou ke psaní každý den, ráno v 8:00 nebo večer ve 20:00.", logo: "https://krajkachilli.cz/favicon.svg" }}>
   <section class="hero">
     <img src="/hero.jpg" alt="Krajková maska, otevřená kniha a chilli na bílé kožešině" width="1200" height="1500" />
     <div class="ramecek">
@@ -19,7 +19,7 @@ const vyzva = vyzvaDne(vyzvy);
       <h1>Krajka <i>&amp;</i><br />Chilli</h1>
       <div class="carka"></div>
       <h2 class="heslo">Příběh. Touha. Pokušení.</h2>
-      <p class="podnadpis">Klub tvůrčího psaní · výzva ke psaní každý večer</p>
+      <p class="podnadpis">Klub tvůrčího psaní · výzva ke psaní každý den, ráno či večer</p>
       <div class="tlacitka">
         <a class="tlacitko plne" href="/poslat/">Poslat text</a>
         <a class="tlacitko" href="/texty/">Číst</a>
@@ -29,25 +29,25 @@ const vyzva = vyzvaDne(vyzvy);
 
   <section class="vyzva">
     <blockquote id="vyzva-dne">„{vyzva}“</blockquote>
-    <div class="popisek">Večerní výzva · deset minut tady a teď · každý den ve 20:00</div>
+    <div class="popisek">Výzva dne · deset minut tady a teď · e-mailem ráno či večer</div>
     <a class="tlacitko plne" href="/pridej-se/">Posílat mi výzvy</a>
     <a class="tlacitko" href="/dnes-pisu/">Dnes píšu</a>
     <p style="margin-top:1.4rem"><a href="/vyzvy/" style="color:var(--karmin)">Všechny výzvy ke psaní</a></p>
   </section>
 
   <section class="proc">
-    <NadpisSekce titulek="Proč psát každý večer" podtitul="Deset minut denně jen pro tebe. Psaní tě vrátí do tady a teď, rozhýbe fantazii a uleví hlavě od celého dne." />
+    <NadpisSekce titulek="Proč psát každý den" podtitul="Deset minut denně jen pro tebe. Psaní tě vrátí do tady a teď, rozhýbe fantazii a uleví hlavě od celého dne." />
     <ol class="duvody">
       <li><span><strong>Tady a teď.</strong> Na deset minut odložíš telefon i starosti. Existuje jen věta, kterou právě píšeš.</span></li>
       <li><span><strong>Kreativita je sval.</strong> Každá výzva ji posílí. Co dnes nejde, zítra půjde líp.</span></li>
-      <li><span><strong>Lehčí hlava.</strong> Co napíšeš, nenosíš v sobě. Den zůstane na papíře a ty jdeš spát lehčí.</span></li>
+      <li><span><strong>Lehčí hlava.</strong> Co napíšeš, nenosíš v sobě. Ráno si vyčistíš hlavu, večer odložíš den na papír.</span></li>
     </ol>
   </section>
 
   <section class="pilire" aria-label="Jak klub funguje">
     <div>
-      <h3>Každý večer ve 20:00</h3>
-      <p>Jedna výzva, deset minut psaní. Rituál, který tě vrátí do přítomnosti. Kdo se dnes přidá, toho zítra uvidí ostatní v e-mailu.</p>
+      <h3>Každý den – ráno či večer</h3>
+      <p>Jedna výzva, deset minut psaní. Rituál, který tě vrátí do přítomnosti. Pro skřivany i sovy.</p>
     </div>
     <div>
       <h3>Každý text čte člověk</h3>
