@@ -55,7 +55,13 @@ test('text Za závěsem: formulář → schválení ve správě → čtení pod 
   await blok.locator('[data-krok=schvalit]').click();
   await expect(blok.locator('.email textarea')).toContainText('Hedvábná noc'); // návrh poděkování
   await blok.locator('[data-krok=potvrdit]').click();
-  await expect(page.locator('#vydane')).toContainText('Hedvábná noc');
+  await expect(page.locator('#stav')).toContainText('Hotovo: Hedvábná noc');
+  // Záložka Publikované: vydaný text je v seznamu, tlačítka Skrýt a Smazat
+  await page.click('[data-zalozka=publikovane]');
+  const vydany = page.locator('#publikovane li', { hasText: 'Hedvábná noc' });
+  await expect(vydany).toContainText('Za závěsem');
+  await expect(vydany.locator('[data-pub-akce=skryt]')).toBeVisible();
+  await expect(vydany.locator('[data-pub-akce=smazat]')).toBeVisible();
 
   // 3) Člen ho čte pod heslem; e-mail autorky ani skript se nikde neobjeví
   await prihlasZaves(page);
@@ -93,6 +99,7 @@ test('registrace → schválení → člen je v seznamu pro večerní e-mail', a
   await page.goto('/sprava-vstup/');
   await page.fill('input[name=heslo]', HESLA.sprava);
   await page.click('button[type=submit]');
+  await page.click('[data-zalozka=clenove]');
   const radek = page.locator('#registrace li', { hasText: 'eva@example.cz' });
   await radek.locator('[data-clen=schvalit]').click();
   await expect(page.locator('#clenove')).toContainText('Eva Testová');
@@ -118,6 +125,7 @@ test('pozvánka Přiveď múzu: odkaz → registrace → ve správě je vidět, 
   await page.goto('/sprava-vstup/');
   await page.fill('input[name=heslo]', HESLA.sprava);
   await page.click('button[type=submit]');
+  await page.click('[data-zalozka=clenove]');
   const radek = page.locator('#registrace li', { hasText: 'jana@example.cz' });
   await expect(radek).toContainText('od Eva Testová');
   await radek.locator('[data-clen=schvalit]').click();
