@@ -4,6 +4,8 @@
 // (potřebuje oprávnění Actions: Read and write). Bez tajemství: spouští jen v prvních 15 minutách
 // 8. a 20. hodiny a nejvýš jednou denně (značka v KV PISU), takže cizí volání nic nezkazí.
 
+import { jeSprava } from '../_lib.js';
+
 const SLOTY = { 8: { nazev: 'rano', workflow: 'ranni-email.yml' }, 20: { nazev: 'vecer', workflow: 'vecerni-email.yml' } };
 export const OKNO_MINUT = 15;
 
@@ -15,7 +17,31 @@ export function slot(d = new Date()) {
   return s && m < OKNO_MINUT ? { ...s, datum } : null;
 }
 
-export async function onRequestPost({ env }) {
+async function dispatch(env, workflow, inputs) {
+  return fetch(`https://api.github.com/repos/${env.GITHUB_REPO}/actions/workflows/${workflow}/dispatches`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+      Accept: 'application/vnd.github+json',
+      'User-Agent': 'krajka-a-chilli-web',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ ref: 'main', inputs }),
+  });
+}
+
+// Zkouška tokenu ze správy: ?zkouska=vecer|rano spustí workflow jen s výpisem (nic neodešle). Jen s přihlášením do /sprava/.
+async function zkouska(request, env, kde) {
+  if (!(await jeSprava(request, env))) return new Response('Jen pro správu.', { status: 403 });
+  const s = Object.values(SLOTY).find((x) => x.nazev === kde);
+  if (!s) return new Response('zkouska=vecer nebo rano', { status: 400 });
+  const r = await dispatch(env, s.workflow, { zkouska: true, jen_mne: false, planovac: false });
+  return new Response(r.status === 204 ? `Token funguje, spuštěna zkouška ${s.workflow} (nic se neposílá).` : `GitHub ${r.status}: ${(await r.text()).slice(0, 300)}`, { status: r.status === 204 ? 200 : 502 });
+}
+
+export async function onRequestPost({ request, env }) {
+  const kde = request && new URL(request.url).searchParams.get('zkouska');
+  if (kde) return zkouska(request, env, kde);
   const s = slot();
   if (!s) return new Response('Teď se nic nespouští.', { status: 200 });
   if (!env.PISU || !env.GITHUB_TOKEN || !env.GITHUB_REPO) return new Response('Chybí PISU, GITHUB_TOKEN nebo GITHUB_REPO.', { status: 503 });
@@ -24,16 +50,7 @@ export async function onRequestPost({ env }) {
   if (await env.PISU.get(klic)) return new Response('Dnes už spuštěno.', { status: 200 });
   await env.PISU.put(klic, String(Date.now()), { expirationTtl: 60 * 60 * 48 });
 
-  const r = await fetch(`https://api.github.com/repos/${env.GITHUB_REPO}/actions/workflows/${s.workflow}/dispatches`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${env.GITHUB_TOKEN}`,
-      Accept: 'application/vnd.github+json',
-      'User-Agent': 'krajka-a-chilli-web',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ ref: 'main', inputs: { zkouska: false, jen_mne: false, planovac: true } }),
-  });
+  const r = await dispatch(env, s.workflow, { zkouska: false, jen_mne: false, planovac: true });
   if (r.status !== 204) {
     await env.PISU.delete(klic); // další pokus plánovače to zkusí znovu
     const chyba = await r.text();
