@@ -45,7 +45,7 @@ html,body{margin:0;background:#faf7f3}
 .c{width:1px;height:26px;background:#1b1a1f;margin:14px auto 12px;opacity:.6}
 .s{font:300 10px 'Josefin Sans','Josefin Sans L';letter-spacing:.34em;text-transform:uppercase;margin-right:-.34em}
 </style></head><body><div class="h"><img src="data:image/jpeg;base64,${b64('scripts/email-foto-rano.jpg')}">
-<div class="r"><p class="logo"><b>Krajka</b><i>&amp;</i><b>Chilli</b></p><div class="c"></div><div class="s">Příběh. Touha. Pokušení.</div></div></div></body></html>`;
+<div class="r"><p class="logo"><b>Krajka</b><i>&amp;</i><b>Chilli</b></p><div class="c"></div><div class="s">Nádech. Káva. Tady a teď.</div></div></div></body></html>`;
 
 const tlacitko = (text, plne, svetle = false) => `<!doctype html><html><head><style>
 ${font('Josefin Sans', 'josefin-sans/files/josefin-sans-latin-ext-400-normal.woff2', 400)}

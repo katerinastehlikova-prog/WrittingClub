@@ -244,7 +244,7 @@ import Base from '../../layouts/Base.astro';
     odkud?: string; priselOdJmeno?: string | null; privedl: number;
     prispevky: { textu: number; zaves: number; slov: number; lajku: number; posledni: number | null };
   };
-  const popisFrekvence: Record<string, string> = { denne: 'každý večer', rano: 'každé ráno', obe: 'ráno i večer', tydne: 'neděle' };
+  const popisFrekvence: Record<string, string> = { rano: 'každé ráno', denne: 'každý večer', obe: 'ráno i večer', tydne: 'neděle' };
   const popisOdkud: Record<string, string> = {
     doporuceni: 'doporučení', instagram: 'Instagram', facebook: 'Facebook',
     knihovna: 'knihovna / kurz', vyhledavac: 'vyhledávač', jinde: 'jinde', neuvedeno: 'neuvedeno',
@@ -301,7 +301,7 @@ import Base from '../../layouts/Base.astro';
     clenove = d.clenove;
     $('dlazdice').innerHTML = [
       [s.aktivni, 'aktivních členů'], [s.noviTyden, 'nových za 7 dní'], [s.ceka, 'čeká na schválení'],
-      [s.pisiciTyden, 'psalo za 7 dní'], [s.denne, 'jen večer'], [s.rano || 0, 'jen ráno'], [s.obe || 0, 'ráno i večer'], [s.tydne, 'e-mail v neděli'],
+      [s.pisiciTyden, 'psalo za 7 dní'], [s.rano || 0, 'jen ráno'], [s.denne, 'jen večer'], [s.obe || 0, 'ráno i večer'], [s.tydne, 'e-mail v neděli'],
     ].map(([n, popis]) => `<div><b>${n}</b><span>${popis}</span></div>`).join('');
     $('clenove-stav').textContent = (s.pozastaveno ? `Pozastavené e-maily: ${s.pozastaveno}. ` : '')
       + (d.zdroje && Object.keys(d.zdroje).length ? 'Odkud přišli: ' + Object.entries(d.zdroje).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${popisOdkud[k] || k} ${n}`).join(', ') + '. ' : '')

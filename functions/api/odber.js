@@ -2,7 +2,7 @@ import { FREKVENCE, klicClena, clenPodleTokenu, seznamClenu, zajistiKod, smazCle
 
 // GET ?t=<token>  → stav odběru člena (pro stránku /odber/)
 // GET ?klic=<EMAIL_KLIC> → aktivní členové pro ranní a večerní e-mail
-// POST {t, akce: 'denne' | 'rano' | 'obe' | 'tydne' | 'odhlasit'}
+// POST {t, akce: 'rano' | 'denne' | 'obe' | 'tydne' | 'odhlasit'}
 export async function onRequestGet({ request, env }) {
   if (!env.PISU) return Response.json({ chyba: 'Chybí KV úložiště PISU.' }, { status: 503 });
   const url = new URL(request.url);

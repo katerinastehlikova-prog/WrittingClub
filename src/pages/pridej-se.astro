@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 <Base titulek="Přidej se ke klubu psaní" popis="Výzva ke psaní ráno v 8:00, večer ve 20:00 nebo nedělní souhrn. Deset minut denně jen pro tebe. Registrace zdarma.">
   <section class="list">
     <h2>Přidej se ke klubu</h2>
-    <p class="poznamka">Deset minut denně jen pro tebe: vrátíš se do přítomnosti, rozhýbeš fantazii a odložíš den z hlavy. Každý večer ve 20:00 ti přijde Večerní šálek čaje s výzvou ke psaní a novinkami z klubu. Ráno v 8:00 můžeš dostávat Ranní espresso, pětiminutovou rozcvičku před prací. Nebo obojí, nebo jen nedělní souhrn, jak chceš. Registraci schvaluje kurátorka, heslo za závěs ti pak přijde e-mailem.</p>
+    <p class="poznamka">Deset minut denně jen pro tebe: vrátíš se do přítomnosti, rozhýbeš fantazii a odložíš den z hlavy. Ráno v 8:00 ti může chodit Ranní espresso, pětiminutová rozcvička před prací. Večer ve 20:00 Večerní šálek čaje s výzvou ke psaní a novinkami z klubu. Nebo obojí, nebo jen nedělní souhrn, jak chceš. Registraci schvaluje kurátorka, heslo za závěs ti pak přijde e-mailem.</p>
     <p id="ok" hidden><strong>Díky, registrace dorazila.</strong> Jakmile ji kurátorka schválí, začnou ti chodit e-maily.</p>
     <p class="chyba" id="chyba" hidden>Zkontroluj prosím jméno, e-mail a obě zaškrtávací pole.</p>
     <form class="formular" method="post" action="/api/registrace" id="formular">
@@ -12,8 +12,8 @@ import Base from '../layouts/Base.astro';
       <label>E-mail <input name="email" type="email" required maxlength="120" autocomplete="email" /></label>
       <fieldset class="volba-frekvence">
         <legend>Kdy ti máme psát?</legend>
-        <label><span><input type="radio" name="frekvence" value="denne" checked /> Večerní šálek čaje: každý večer ve 20:00 (výzva dne a novinky)</span></label>
         <label><span><input type="radio" name="frekvence" value="rano" /> Ranní espresso: každé ráno v 8:00 (pětiminutová rozcvička a novinky)</span></label>
+        <label><span><input type="radio" name="frekvence" value="denne" checked /> Večerní šálek čaje: každý večer ve 20:00 (výzva dne a novinky)</span></label>
         <label><span><input type="radio" name="frekvence" value="obe" /> Obojí: espresso v 8:00 i čaj ve 20:00</span></label>
         <label><span><input type="radio" name="frekvence" value="tydne" /> Jen v neděli večer (souhrn týdne)</span></label>
       </fieldset>
