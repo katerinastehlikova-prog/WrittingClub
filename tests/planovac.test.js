@@ -57,3 +57,12 @@ describe('Worker', () => {
     expect(f.mock.calls[0][0]).toBe('https://krajkachilli.cz/api/planovac');
   });
 });
+
+describe('/api/planovac?zkouska', () => {
+  it('bez přihlášení do správy nic nespustí', async () => {
+    const f = vi.fn(); vi.stubGlobal('fetch', f);
+    const r = await onRequestPost({ request: new Request('https://x/api/planovac?zkouska=vecer', { method: 'POST' }), env: { ...env(), SPRAVA_HESLO: 'h' } });
+    expect(r.status).toBe(403);
+    expect(f).not.toHaveBeenCalled();
+  });
+});
