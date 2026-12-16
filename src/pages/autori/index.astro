@@ -6,7 +6,7 @@ import { verejneTexty } from '../../lib/texty';
 import { autori, sklonuj } from '../../lib/autori';
 const seznam = await autori(await verejneTexty());
 ---
-<Base titulek="Autoři klubu psaní" popis="Kdo v klubu Krajka a chilli píše: profily autorů, jejich texty a výzvy, které splnili.">
+<Base titulek="Autoři klubu psaní" popis="Kdo v klubu Krajka & chilli píše: profily autorů, jejich texty a výzvy, které splnili.">
   <section class="sekce">
     <NadpisSekce titulek="Autoři" podtitul="Kdo v klubu píše" />
     {seznam.length === 0 ? <p class="prazdno">Zatím nikdo.</p> : (

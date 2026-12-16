@@ -82,8 +82,8 @@ export function uvitaciEmail({ web, jmeno = '', frekvence = 'denne', odberUrl = 
       <div style="margin-top:8px;font-family:${kniha};font-weight:500;font-style:italic;font-size:21px;line-height:1.4;color:${R.inkoust}">${t(TIP)}</div>
     </td>
   </tr></table>
-  ${muzaUrl ? `<p style="margin:34px 0 0;text-align:center;font-family:${tenke};font-weight:300;font-size:14px;line-height:1.7;color:${R.sediva}">${t('Komu by to taky slušelo? Pošli mu', 'sediva')} ${odkaz(muzaUrl, 'svůj odkaz do klubu')}.</p>` : ''}
-  <p style="margin:34px 0 0;font-family:${kniha};font-weight:500;font-style:italic;font-size:19px;line-height:1.5;color:${R.inkoust}">${t('Těším se na tvoje první slova.')}<br>${t('Kateřina z Krajky a chilli', 'sediva')}</p>`;
+  ${muzaUrl ? `<p style="margin:34px 0 0;text-align:center;font-family:${tenke};font-weight:300;font-size:14px;line-height:1.7;color:${R.sediva}">${t('Komu by to taky slušelo? Pošli dál', 'sediva')} ${odkaz(muzaUrl, 'svůj odkaz do klubu')}.</p>` : ''}
+  <p style="margin:34px 0 0;font-family:${kniha};font-weight:500;font-style:italic;font-size:19px;line-height:1.5;color:${R.inkoust}">${t('Těším se na tvoje první slova.')}<br>${t('Kateřina z Krajky & chilli', 'sediva')}</p>`;
 
   const paticka = `${tmavy('Dostáváš to, protože tě kurátorka právě schválila do klubu. Na tenhle e-mail můžeš odpovědět.', 'svetla')}${odberUrl ? ` <a href="${esc(odberUrl)}" style="color:${R.svetla};text-decoration:underline">${tmavy('Změnit, kdy ti píšeme, nebo se odhlásit', 'svetla')}</a>` : ''}`;
   const html = ramecRano({ web, obsah, paticka, nahled: 'Tady se píše každý den. Bez kritiky, ale i bez výmluv.' });
@@ -98,8 +98,8 @@ export function uvitaciEmail({ web, jmeno = '', frekvence = 'denne', odberUrl = 
       ? `ZA ZÁVĚSEM · 18+\nHeslo: ${heslo}\nNikomu ho nedávej, občas ho měníme. Vstup: ${web}/vstup/`
       : 'ZA ZÁVĚSEM · 18+\nSekce je pod heslem. To ti pošlu zvlášť.',
     `TIP NA PRVNÍ VEČER\n${TIP}`,
-    ...(muzaUrl ? [`Komu by to taky slušelo? Pošli mu svůj odkaz do klubu: ${muzaUrl}`] : []),
-    'Těším se na tvoje první slova.\nKateřina z Krajky a chilli',
+    ...(muzaUrl ? [`Komu by to taky slušelo? Pošli dál svůj odkaz do klubu: ${muzaUrl}`] : []),
+    'Těším se na tvoje první slova.\nKateřina z Krajky & chilli',
   ].join('\n\n');
 
   return { predmet: predmetUvitani(jmeno), html, text };

@@ -92,13 +92,13 @@ ${nahled ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${e
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${B.noc}" style="${pozadi(B.noc)}">
 <tr><td align="center" style="${pozadi(B.noc)}">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;${pozadi(B.noc)}">
-    <tr><td style="padding:0;${pozadi(B.noc)}"><a href="${esc(web)}/" style="text-decoration:none"><img src="${esc(web)}/email/hlavicka.jpg" width="560" alt="Krajka &amp; Chilli" style="display:block;width:100%;max-width:560px;height:auto;border:0;font-family:${PISMO.tenke};font-size:20px;letter-spacing:.3em;color:${B.inkoust};text-transform:uppercase;text-align:center"></a></td></tr>
+    <tr><td style="padding:0;${pozadi(B.noc)}"><a href="${esc(web)}/" style="text-decoration:none"><img src="${esc(web)}/email/hlavicka.jpg" width="560" alt="Krajka &amp; chilli" style="display:block;width:100%;max-width:560px;height:auto;border:0;font-family:${PISMO.tenke};font-size:20px;letter-spacing:.3em;color:${B.inkoust};text-transform:uppercase;text-align:center"></a></td></tr>
     <tr><td class="obsah" style="padding:8px 36px 8px;${pozadi(B.noc)};color:${B.inkoust}">
       ${obsah}
     </td></tr>
     <tr><td class="obsah" style="padding:28px 36px 40px;${pozadi(B.noc)}">
       <div style="height:1px;line-height:1px;font-size:0;${pozadi(B.linka)};margin-bottom:22px">&nbsp;</div>
-      <div style="font-family:${PISMO.tenke};font-weight:300;font-size:12px;line-height:1.7;color:${B.svetla}">${svetly(`Krajka &amp; Chilli · klub, kde se večer píše.${paticka ? `<br>${paticka}` : ''}`)}</div>
+      <div style="font-family:${PISMO.tenke};font-weight:300;font-size:12px;line-height:1.7;color:${B.svetla}">${svetly(`Krajka &amp; chilli · klub, kde se večer píše.${paticka ? `<br>${paticka}` : ''}`)}</div>
     </td></tr>
   </table>
 </td></tr>
@@ -212,13 +212,13 @@ ${nahled ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${e
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${R.pozadi}" style="${pozadi(R.pozadi)}">
 <tr><td align="center" style="${pozadi(R.pozadi)}">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;${pozadi(R.pozadi)}">
-    <tr><td style="padding:0;${pozadi(R.pozadi)}"><a href="${esc(web)}/" style="text-decoration:none"><img src="${esc(web)}/email/hlavicka-rano.jpg" width="560" alt="Krajka &amp; Chilli" style="display:block;width:100%;max-width:560px;height:auto;border:0;font-family:${PISMO.tenke};font-size:20px;letter-spacing:.3em;color:${R.inkoust};text-transform:uppercase;text-align:center"></a></td></tr>
+    <tr><td style="padding:0;${pozadi(R.pozadi)}"><a href="${esc(web)}/" style="text-decoration:none"><img src="${esc(web)}/email/hlavicka-rano.jpg" width="560" alt="Krajka &amp; chilli" style="display:block;width:100%;max-width:560px;height:auto;border:0;font-family:${PISMO.tenke};font-size:20px;letter-spacing:.3em;color:${R.inkoust};text-transform:uppercase;text-align:center"></a></td></tr>
     <tr><td class="obsah" style="padding:8px 36px 8px;${pozadi(R.pozadi)};color:${R.inkoust}">
       ${obsah}
     </td></tr>
     <tr><td class="obsah" style="padding:28px 36px 40px;${pozadi(R.pozadi)}">
       <div style="height:1px;line-height:1px;font-size:0;${pozadi(R.linka)};margin-bottom:22px">&nbsp;</div>
-      <div style="font-family:${PISMO.tenke};font-weight:300;font-size:12px;line-height:1.7;color:${R.svetla}">${tmavy('Krajka &amp; Chilli · klub, kde se píše ráno i večer.', 'svetla')}${paticka ? `<br>${paticka}` : ''}</div>
+      <div style="font-family:${PISMO.tenke};font-weight:300;font-size:12px;line-height:1.7;color:${R.svetla}">${tmavy('Krajka &amp; chilli · klub, kde se píše ráno i večer.', 'svetla')}${paticka ? `<br>${paticka}` : ''}</div>
     </td></tr>
   </table>
 </td></tr>

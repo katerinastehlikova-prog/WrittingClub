@@ -23,7 +23,7 @@ export async function posliEmail(env, { komu, predmet, text, html }) {
     body: JSON.stringify({
       from: env.ODESILATEL,
       to: [komu],
-      subject: String(predmet || 'Krajka a chilli').slice(0, 200),
+      subject: String(predmet || 'Krajka & chilli').slice(0, 200),
       text,
       ...(html ? { html } : {}),
       ...(env.ODPOVEDI_NA ? { reply_to: env.ODPOVEDI_NA } : {}),

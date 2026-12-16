@@ -41,6 +41,6 @@ describe('email-ramec', () => {
     expect(h).toContain('Tvůj text');
     expect(h).toContain('Světlo &lt;blikalo&gt;.');
     expect(odstavce('a\nb\n\nc').match(/<p /g)).toHaveLength(2);
-    expect(ramec({ web, obsah: 'x' })).toContain('Krajka &amp; Chilli');
+    expect(ramec({ web, obsah: 'x' })).toContain('Krajka &amp; chilli');
   });
 });

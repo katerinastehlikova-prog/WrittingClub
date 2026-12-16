@@ -30,7 +30,7 @@ import Paprsky from '../../components/Paprsky.astro';
     const r = await fetch(`/za-zavesem/data?id=${encodeURIComponent(id)}`, { credentials: 'same-origin' });
     if (!r.ok) throw new Error(String(r.status));
     const { text: t, dily }: { text: ZavesText; dily: { id: string; nazev: string }[] } = await r.json();
-    document.title = `${t.nazev} | Krajka a chilli`;
+    document.title = `${t.nazev} | Krajka & chilli`;
     $('stitky').textContent = stitky(t);
     $('nazev').textContent = t.nazev;
     const minut = Math.max(1, Math.round(((t.text || '').match(/\S+/g) || []).length / 200));

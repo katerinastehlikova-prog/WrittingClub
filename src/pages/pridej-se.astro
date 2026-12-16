@@ -8,13 +8,13 @@ import Base from '../layouts/Base.astro';
     <div class="potvrzeni-registrace" id="ok" hidden tabindex="-1">
       <p class="stitek">Přihláška dorazila</p>
       <h3>Jsi na prahu.</h3>
-      <p class="perex">Ještě krok a jsi uvnitř. Takhle to teď poběží:</p>
+      <p class="perex">Ještě krok a píšeš s námi. Takhle to teď poběží:</p>
       <ol class="kroky">
         <li><b>Kurátorka si tě schválí.</b> Ručně, žádný robot.</li>
         <li><b>Přijde uvítací e-mail.</b> Uvnitř heslo za závěs a jak to tu chodí.</li>
-        <li><b>Pak už jen píšeš.</b> <span id="ok-frekvence">E-maily ti budou chodit, jak sis vybral(a).</span></li>
+        <li><b>Pak už jen píšeš.</b> <span id="ok-frekvence">E-maily ti budou chodit podle tvé volby.</span></li>
       </ol>
-      <p class="spam"><b>Mezitím mrkni do spamu a do záložky Promoakce.</b> Kdyby tam od nás něco přistálo, přesuň to do doručené pošty a přidej si „Krajka a chilli“ do kontaktů. Jinak ti výzvy budou mizet.</p>
+      <p class="spam"><b>Mezitím mrkni do spamu a do záložky Promoakce.</b> Kdyby tam od nás něco přistálo, přesuň to do doručené pošty a přidej si „Krajka & chilli“ do kontaktů. Jinak ti výzvy budou mizet.</p>
       <p class="perex">Nechce se ti čekat? Dnešní výzva už visí.</p>
       <p><a class="tlacitko plne" href="/#vyzva-dne">Dnešní výzva</a> <a class="tlacitko" href="/texty/">Číst texty</a></p>
     </div>
@@ -29,7 +29,7 @@ import Base from '../layouts/Base.astro';
         <label><span><input type="radio" name="frekvence" value="obe" /> Obojí: espresso v 8:00 i čaj ve 20:00</span></label>
         <label><span><input type="radio" name="frekvence" value="tydne" /> Jen v neděli večer (souhrn týdne)</span></label>
       </fieldset>
-      <label>Kde ses o nás dozvěděl(a)? (nepovinné)
+      <label>Odkud o nás víš? (nepovinné)
         <select name="odkud">
           <option value="">Vyber…</option>
           <option value="doporuceni">Doporučení od člena</option>
@@ -43,7 +43,7 @@ import Base from '../layouts/Base.astro';
       <input type="hidden" name="muza" id="muza" />
       <label class="medovy-hrnec" aria-hidden="true">Nevyplňuj <input name="web" tabindex="-1" autocomplete="off" /></label>
       <label><span><input type="checkbox" name="vek" value="ano" required /> Je mi 18 let.</span></label>
-      <label><span><input type="checkbox" name="souhlas" value="ano" required /> Souhlasím, aby klub Krajka a chilli uchovával moje jméno, e-mail a odkud jsem přišel(a) kvůli zasílání e-mailů klubu. Odhlásit se můžu jedním kliknutím v každém e-mailu, údaje se tím smažou.</span></label>
+      <label><span><input type="checkbox" name="souhlas" value="ano" required /> Souhlasím, aby klub Krajka & chilli uchovával moje jméno, e-mail a odkud o klubu vím kvůli zasílání e-mailů klubu. Odhlásit se můžu jedním kliknutím v každém e-mailu, údaje se tím smažou.</span></label>
       <button class="tlacitko plne" type="submit">Přidat se</button>
     </form>
   </section>
@@ -54,8 +54,8 @@ import Base from '../layouts/Base.astro';
       ok.hidden = false;
       ['formular', 'uvod', 'nadpis'].forEach(function (id) { document.getElementById(id).hidden = true; });
       var f = { rano: 'Ranní espresso každé ráno v 8:00.', denne: 'Večerní šálek čaje každý večer ve 20:00.', obe: 'Ranní espresso v 8:00 i Večerní šálek čaje ve 20:00.', tydne: 'Nedělní souhrn jednou týdně.' }[q.get('f')];
-      if (f) document.getElementById('ok-frekvence').textContent = 'Vybral(a) sis: ' + f + ' Změnit to jde v každém e-mailu.';
-      document.title = 'Přihláška dorazila · Krajka a chilli';
+      if (f) document.getElementById('ok-frekvence').textContent = 'Tvoje volba: ' + f + ' Změnit to jde v každém e-mailu.';
+      document.title = 'Přihláška dorazila · Krajka & chilli';
       ok.focus();
       try { localStorage.removeItem('kac_muza'); } catch (e) {}
     }

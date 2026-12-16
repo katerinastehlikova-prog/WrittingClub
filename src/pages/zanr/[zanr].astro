@@ -10,7 +10,7 @@ export function getStaticPaths() {
 const zanr = Astro.params.zanr as Zanr;
 const texty = (await verejneTexty()).filter((t) => t.data.zanr === zanr);
 ---
-<Base titulek={ZANRY[zanr].seo} popis={`${ZANRY[zanr].seo} od členů českého klubu psaní Krajka a chilli. ${ZANRY[zanr].popis}`}>
+<Base titulek={ZANRY[zanr].seo} popis={`${ZANRY[zanr].seo} od členů českého klubu psaní Krajka & chilli. ${ZANRY[zanr].popis}`}>
   <section class="sekce">
     <NadpisSekce titulek={ZANRY[zanr].nazev} podtitul={ZANRY[zanr].popis} />
     {texty.length === 0 ? <p class="prazdno">Zatím prázdno. <a href="/poslat/">Pošli první text.</a></p>

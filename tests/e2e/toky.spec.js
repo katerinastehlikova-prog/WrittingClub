@@ -229,7 +229,7 @@ test('po registraci hezké potvrzení: co bude dál, zvolená frekvence, spam @m
   const ok = page.locator('#ok');
   await expect(ok).toBeVisible();
   await expect(ok).toContainText('Jsi na prahu.');
-  await expect(ok).toContainText('Vybral(a) sis: Ranní espresso v 8:00 i Večerní šálek čaje ve 20:00.');
+  await expect(ok).toContainText('Tvoje volba: Ranní espresso v 8:00 i Večerní šálek čaje ve 20:00.');
   await expect(ok).toContainText('spamu');
   await expect(page.locator('#formular')).toBeHidden();
   await expect(page.locator('#nadpis')).toBeHidden();
