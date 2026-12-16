@@ -1,15 +1,27 @@
 // Společné kousky ranního (scripts/ranni-email.mjs) a večerního (scripts/vecerni-email.mjs) e-mailu.
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 
 export const env = process.env;
 export const web = (env.SITE_URL || '').replace(/\/$/, '');
 
-// Hodina v Praze. GitHub cron běží v UTC, proto dva běhy (zimní a letní čas) a skript pustí jen ten pravý.
+// Hodina v Praze. GitHub cron běží v UTC a často se zpozdí i o víc než hodinu, proto víc běhů
+// (zimní, letní čas a záloha) a skript pošle v okně OKNO_HODIN od dané hodiny. Aby nic nešlo dvakrát,
+// workflow si úspěšné odeslání pamatuje v cache (soubor .odeslano) a předá JUZ_ODESLANO=true.
+export const OKNO_HODIN = 3;
+export const hodinaVPraze = (d = new Date()) =>
+  Number(d.toLocaleString('en-GB', { timeZone: 'Europe/Prague', hour: '2-digit', hour12: false })) % 24;
+export const vOkne = (h, hodina) => h >= hodina && h < hodina + OKNO_HODIN;
+
 export function hlidejHodinu(hodina, nazev) {
-  const h = Number(new Date().toLocaleString('en-GB', { timeZone: 'Europe/Prague', hour: '2-digit', hour12: false }));
-  if (!env.VYNUTIT && h !== hodina) {
-    console.log(`V Praze je ${h} h, ${nazev} jde jen v ${hodina} h. Končím.`);
+  if (env.VYNUTIT) return;
+  if (env.JUZ_ODESLANO === 'true') {
+    console.log(`${nazev} už dnes odešel. Končím.`);
+    process.exit(0);
+  }
+  const h = hodinaVPraze();
+  if (!vOkne(h, hodina)) {
+    console.log(`V Praze je ${h} h, ${nazev} jde jen mezi ${hodina}:00 a ${hodina + OKNO_HODIN - 1}:59. Končím.`);
     process.exit(0);
   }
 }
@@ -109,6 +121,7 @@ export async function odesli(zpravy, obrazky) {
     });
     if (!r.ok) { console.error('Resend chyba', r.status, await r.text()); process.exit(1); }
   }
+  writeFileSync('.odeslano', new Date().toISOString());  // workflow uloží do cache → pozdější běhy dnes už nepošlou
   console.log('Odesláno.');
 }
 

@@ -8,3 +8,6 @@ dist/
 .wrangler/
 test-results/
 playwright-report/
+
+# Značka odeslaného e-mailu (GitHub Actions cache)
+.odeslano
