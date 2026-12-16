@@ -257,9 +257,12 @@ test('lajk u veřejného textu: počet se uloží, podruhé už nejde', async ({
   await page.locator('a.karta').first().click();
   const lajk = page.locator('article.text .lajk');
   await expect(lajk).toBeVisible();
+  // Počet se ukáže hned, ale prohlížeč si lajk zapamatuje až po odpovědi serveru: na ni počkáme, jinak reload závodí.
+  const ulozeno = page.waitForResponse((r) => r.url().endsWith('/api/lajky') && r.request().method() === 'POST');
   await lajk.click();
   await expect(lajk).toHaveAttribute('aria-pressed', 'true');
   await expect(lajk.locator('.pocet')).toHaveText('1');
+  await ulozeno;
   await page.reload();
   await expect(lajk).toBeDisabled();
   await expect(lajk.locator('.pocet')).toHaveText('1');
