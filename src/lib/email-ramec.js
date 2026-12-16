@@ -183,7 +183,7 @@ const TRIDY_TMAVE = { inkoust: 'ti', sediva: 'ts', svetla: 'tl' };
 export const tmavy = (html, barva = 'inkoust') =>
   `<span class="t1"><span class="t2"><span class="t3 ${TRIDY_TMAVE[barva]}">${html}</span></span></span>`;
 
-const kapitalkyRano = (text, barva = 'sediva', velikost = 11) =>
+export const kapitalkyRano = (text, barva = 'sediva', velikost = 11) =>
   `<div style="font-family:${PISMO.tenke};font-weight:300;font-size:${velikost}px;letter-spacing:.3em;text-transform:uppercase;color:${R[barva]};line-height:1.6">${barva === 'karmin' ? text : tmavy(text, barva)}</div>`;
 
 export const tlacitkaRano = (web) =>

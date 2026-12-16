@@ -218,6 +218,61 @@ test('vypršelé přihlášení do správy: schválení řekne proč, místo aby
   await expect(radek.locator('[data-clen=schvalit]')).toBeEnabled();
 });
 
+test('po registraci hezké potvrzení: co bude dál, zvolená frekvence, spam @mobil', async ({ page }, info) => {
+  await page.goto('/pridej-se/');
+  await page.fill('input[name=jmeno]', 'Bára Potvrzená');
+  await page.fill('input[name=email]', `bara-${info.project.name}@example.cz`);
+  await page.check('input[value=obe]');
+  await page.check('input[name=vek]');
+  await page.check('input[name=souhlas]');
+  await page.click('#formular button[type=submit]');
+  const ok = page.locator('#ok');
+  await expect(ok).toBeVisible();
+  await expect(ok).toContainText('Jsi na prahu.');
+  await expect(ok).toContainText('Vybral(a) sis: Ranní espresso v 8:00 i Večerní šálek čaje ve 20:00.');
+  await expect(ok).toContainText('spamu');
+  await expect(page.locator('#formular')).toBeHidden();
+  await expect(page.locator('#nadpis')).toBeHidden();
+  await expect(ok).toBeFocused();
+});
+
+test('uvítací e-mail: nastavení ve správě, náhled a hláška po schválení', async ({ page, context }) => {
+  await page.goto('/pridej-se/');
+  await page.fill('input[name=jmeno]', 'Klára Vítaná');
+  await page.fill('input[name=email]', 'klara@example.cz');
+  await page.check('input[name=vek]');
+  await page.check('input[name=souhlas]');
+  await page.click('#formular button[type=submit]');
+  await page.goto('/sprava-vstup/');
+  await page.fill('input[name=heslo]', HESLA.sprava);
+  await page.click('button[type=submit]');
+  await page.click('[data-zalozka=clenove]');
+  const zapnuto = page.locator('#uvitani input[name=zapnuto]'), heslo = page.locator('#uvitani input[name=heslo]');
+  await expect(zapnuto).toBeChecked();
+  await expect(heslo).toBeChecked();
+  await expect(page.locator('#uvitani-stav')).toContainText('chybí Resend');
+
+  // Náhled ukáže e-mail i s heslem za závěs
+  const [nahled] = await Promise.all([context.waitForEvent('page'), page.click('#uvitani a')]);
+  await expect(nahled.locator('body')).toContainText('Evo, jsi součástí komunity.');
+  await expect(nahled.locator('body')).toContainText(HESLA.zaves);
+  await nahled.close();
+
+  // Bez Resendu schválení projde a správa řekne, že uvítání neodešlo
+  await page.locator('#registrace li', { hasText: 'klara@example.cz' }).locator('[data-clen=schvalit]').click();
+  await expect(page.locator('#clenove-hlaska')).toContainText('Schváleno: Klára Vítaná');
+  await expect(page.locator('#clenove-hlaska')).toContainText('Uvítání neodešlo: e-maily nejsou zapnuté');
+  await expect(page.locator('#clenove tr', { hasText: 'Klára Vítaná' }).locator('[data-uvitani]')).toHaveText('poslat uvítání');
+
+  // Vypnutí se uloží
+  await heslo.uncheck();
+  await expect(page.locator('#uvitani-stav')).toHaveText('Uloženo.');
+  await page.reload();
+  await expect(page.locator('#uvitani input[name=heslo]')).not.toBeChecked();
+  await page.locator('#uvitani input[name=heslo]').check();
+  await expect(page.locator('#uvitani-stav')).toHaveText('Uloženo.');
+});
+
 test('pozvánka Přiveď múzu: odkaz → registrace → ve správě je vidět, kdo koho přivedl', async ({ page, request }) => {
   const eva = (await (await request.get(`/api/odber?klic=${HESLA.email}`)).json()).find((p) => p.email === 'eva@example.cz');
   expect(eva.kod).toMatch(/^[a-z2-9]{6}$/);

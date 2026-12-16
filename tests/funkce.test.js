@@ -293,7 +293,7 @@ describe('Registrace a odběr', () => {
     await registrace({ request: formular('/api/registrace', zaklad), env });
     const r = await clenovePost({ request: formular('/sprava/clenove', { akce: 'schvalit', email: 'eva@example.cz' }), env });
     expect(r.status).toBe(303);
-    expect(r.headers.get('Location')).toBe('/sprava/?clen=schvalit&kdo=Eva#lide');
+    expect(r.headers.get('Location')).toBe('/sprava/?clen=schvalit&kdo=Eva&uvitani=vypnuto#lide'); // bez Resendu uvítání neodejde, správa to řekne
     expect(JSON.parse(env.PISU.data.get('clen:eva@example.cz')).stav).toBe('aktivni');
     const spatne = await clenovePost({ request: formular('/sprava/clenove', { akce: 'schvalit', email: 'nikdo@example.cz' }), env });
     expect(spatne.headers.get('Location')).toMatch(/^\/sprava\/\?clen=chyba&kdo=nikdo%40example.cz&proc=/);
@@ -303,7 +303,7 @@ describe('Registrace a odběr', () => {
     await registrace({ request: formular('/api/registrace', zaklad), env });
     await clenovePost({ request: json('/sprava/clenove', { akce: 'schvalit', email: 'eva@example.cz' }), env });
     const r = await registrace({ request: formular('/api/registrace', { ...zaklad, jmeno: 'Útočník' }), env });
-    expect(r.headers.get('Location')).toBe('/pridej-se/?ok=1');
+    expect(r.headers.get('Location')).toBe('/pridej-se/?ok=1&f=denne');
     expect(JSON.parse(env.PISU.data.get('clen:eva@example.cz')).jmeno).toBe('Eva');
   });
 

@@ -3,9 +3,21 @@ import Base from '../layouts/Base.astro';
 ---
 <Base titulek="Přidej se ke klubu psaní" popis="Výzva ke psaní ráno v 8:00, večer ve 20:00 nebo nedělní souhrn. Deset minut denně jen pro tebe. Registrace zdarma.">
   <section class="list">
-    <h2>Přidej se ke klubu</h2>
-    <p class="poznamka">Deset minut denně jen pro tebe: vrátíš se do přítomnosti, rozhýbeš fantazii a odložíš den z hlavy. Ráno v 8:00 ti může chodit Ranní espresso, pětiminutová rozcvička před prací. Večer ve 20:00 Večerní šálek čaje s výzvou ke psaní a novinkami z klubu. Nebo obojí, nebo jen nedělní souhrn, jak chceš. Registraci schvaluje kurátorka, heslo za závěs ti pak přijde e-mailem.</p>
-    <p id="ok" hidden><strong>Díky, registrace dorazila.</strong> Jakmile ji kurátorka schválí, začnou ti chodit e-maily.</p>
+    <h2 id="nadpis">Přidej se ke klubu</h2>
+    <p class="poznamka" id="uvod">Deset minut denně jen pro tebe: vrátíš se do přítomnosti, rozhýbeš fantazii a odložíš den z hlavy. Ráno v 8:00 ti může chodit Ranní espresso, pětiminutová rozcvička před prací. Večer ve 20:00 Večerní šálek čaje s výzvou ke psaní a novinkami z klubu. Nebo obojí, nebo jen nedělní souhrn, jak chceš. Registraci schvaluje kurátorka, heslo za závěs ti pak přijde e-mailem.</p>
+    <div class="potvrzeni-registrace" id="ok" hidden tabindex="-1">
+      <p class="stitek">Přihláška dorazila</p>
+      <h3>Jsi na prahu.</h3>
+      <p class="perex">Ještě krok a jsi uvnitř. Takhle to teď poběží:</p>
+      <ol class="kroky">
+        <li><b>Kurátorka si tě schválí.</b> Ručně, žádný robot.</li>
+        <li><b>Přijde uvítací e-mail.</b> Uvnitř heslo za závěs a jak to tu chodí.</li>
+        <li><b>Pak už jen píšeš.</b> <span id="ok-frekvence">E-maily ti budou chodit, jak sis vybral(a).</span></li>
+      </ol>
+      <p class="spam"><b>Mezitím mrkni do spamu a do záložky Promoakce.</b> Kdyby tam od nás něco přistálo, přesuň to do doručené pošty a přidej si „Krajka a chilli“ do kontaktů. Jinak ti výzvy budou mizet.</p>
+      <p class="perex">Nechce se ti čekat? Dnešní výzva už visí.</p>
+      <p><a class="tlacitko plne" href="/dnes-pisu/">Dnes píšu</a> <a class="tlacitko" href="/texty/">Číst texty</a></p>
+    </div>
     <p class="chyba" id="chyba" hidden>Zkontroluj prosím jméno, e-mail a obě zaškrtávací pole.</p>
     <form class="formular" method="post" action="/api/registrace" id="formular">
       <label>Jméno nebo pseudonym <input name="jmeno" required maxlength="60" /></label>
@@ -37,7 +49,16 @@ import Base from '../layouts/Base.astro';
   </section>
   <script is:inline>
     var q = new URLSearchParams(location.search);
-    if (q.get('ok')) { document.getElementById('ok').hidden = false; document.getElementById('formular').hidden = true; try { localStorage.removeItem('kac_muza'); } catch (e) {} }
+    if (q.get('ok')) {
+      var ok = document.getElementById('ok');
+      ok.hidden = false;
+      ['formular', 'uvod', 'nadpis'].forEach(function (id) { document.getElementById(id).hidden = true; });
+      var f = { rano: 'Ranní espresso každé ráno v 8:00.', denne: 'Večerní šálek čaje každý večer ve 20:00.', obe: 'Ranní espresso v 8:00 i Večerní šálek čaje ve 20:00.', tydne: 'Nedělní souhrn jednou týdně.' }[q.get('f')];
+      if (f) document.getElementById('ok-frekvence').textContent = 'Vybral(a) sis: ' + f + ' Změnit to jde v každém e-mailu.';
+      document.title = 'Přihláška dorazila · Krajka a chilli';
+      ok.focus();
+      try { localStorage.removeItem('kac_muza'); } catch (e) {}
+    }
     if (q.get('chyba')) document.getElementById('chyba').hidden = false;
     try {
       var muza = q.get('muza') || localStorage.getItem('kac_muza') || '';
@@ -48,3 +69,14 @@ import Base from '../layouts/Base.astro';
     } catch (e) {}
   </script>
 </Base>
+<style>
+  .potvrzeni-registrace { max-width: 34rem; margin: 1rem auto 0; padding: 2.2rem 1.8rem 1.6rem; background: #fff; border-top: 3px solid var(--karmin); text-align: left; outline: none; }
+  .potvrzeni-registrace .stitek { font-size: 0.75rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--karmin); margin: 0 0 0.6rem; }
+  .potvrzeni-registrace h3 { font-family: var(--kniha); font-weight: 500; font-size: 2.3rem; line-height: 1.1; margin: 0 0 0.6rem; }
+  .potvrzeni-registrace .perex { font-family: var(--kniha); font-style: italic; font-size: 1.2rem; color: var(--svetla); margin: 0.4rem 0 1rem; }
+  .potvrzeni-registrace .kroky { padding-left: 1.3rem; margin: 0 0 1.4rem; line-height: 1.6; }
+  .potvrzeni-registrace .kroky li { margin: 0 0 0.6rem; padding-left: 0.3rem; font-size: 1.15rem; line-height: 1.45; }
+  .potvrzeni-registrace .kroky li::marker { color: var(--karmin); font-family: var(--kniha); font-size: 1.2rem; }
+  .potvrzeni-registrace .spam { border-left: 2px solid var(--karmin); padding: 0.2rem 0 0.2rem 1rem; margin: 0 0 1.4rem; line-height: 1.6; }
+  .potvrzeni-registrace .tlacitko { margin: 0.3rem 0.4rem 0.3rem 0; }
+</style>
