@@ -13,7 +13,10 @@ export const POPIS_FREKVENCE = {
 export const TIP = 'Nastav si budík na deset minut a piš bez mazání. Škrtat můžeš zítra. Dnešní verze má jediný úkol: existovat.';
 
 // Oslovení v 5. pádě (Eva → Evo), viz sklonovani.js.
-export const predmetUvitani = (jmeno) => `${jmeno ? `${osloveni(jmeno)}, jsi` : 'Jsi'} součástí komunity. Vítej v Krajce a chilli`;
+// Úvodní věta (nadpis e-mailu i předmět), schválená 16. 12. 2026.
+export const UVOD_DRUHA = 'Limity a omezení pro psaní nech za dveřmi.';
+const uvodPrvni = (jmeno) => `${jmeno ? `${osloveni(jmeno)}, pojď` : 'Pojď'} dál.`;
+export const predmetUvitani = (jmeno) => `${uvodPrvni(jmeno)} ${UVOD_DRUHA}`;
 
 /**
  * @param {object} o
@@ -53,7 +56,7 @@ export function uvitaciEmail({ web, jmeno = '', frekvence = 'denne', odberUrl = 
 
   const obsah = `
   <div style="text-align:center;margin:4px 0 22px">${kapitalkyRano('Vítej v klubu', 'karmin', 12)}</div>
-  <div style="text-align:center;margin:0 0 18px;font-family:${kniha};font-weight:500;font-size:32px;line-height:1.2;color:${R.inkoust}">${t(`${jmeno ? `${esc(osloveni(jmeno))}, jsi` : 'Jsi'} součástí komunity.`)}</div>
+  <div style="text-align:center;margin:0 0 18px;font-family:${kniha};font-weight:500;font-size:32px;line-height:1.2;color:${R.inkoust}">${t(esc(uvodPrvni(jmeno)))}<br>${t(UVOD_DRUHA.replace(" za ", " za&nbsp;"))}</div>
   <p style="text-align:center;margin:0 0 30px;font-family:${kniha};font-weight:500;font-style:italic;font-size:20px;line-height:1.45;color:${R.sediva}">${t('Tady se píše každý den. Bez svolení, bez hodnocení, bez výmluv. Deset minut, ty a tvá slova.', 'sediva')}</p>
 
   ${nadpis('Kdy ti budeme psát')}
@@ -87,7 +90,7 @@ export function uvitaciEmail({ web, jmeno = '', frekvence = 'denne', odberUrl = 
   const html = ramecRano({ web, obsah, paticka, nahled: 'Tady se píše každý den. Bez svolení a bez výmluv.' });
 
   const text = [
-    `${jmeno ? `${osloveni(jmeno)}, jsi` : 'Jsi'} součástí komunity. Vítej v Krajce a chilli.`,
+    predmetUvitani(jmeno),
     'Tady se píše každý den. Bez svolení, bez hodnocení, bez výmluv. Deset minut, ty a tvá slova.',
     `KDY TI BUDEME PSÁT\n- Ranní espresso v 8:00: pětiminutová rozcvička, než ti den sebere nadhled.\n- Večerní šálek čaje ve 20:00: delší výzva ke psaní a novinky z klubu.\n- Obojí: ráno se rozehřeješ, večer to rozepíšeš.\nTeď máš: ${teMas}.${odberUrl ? ` Změnit: ${odberUrl}` : ''}`,
     'VÝZVY NEJSOU POVINNÉ\nPiš i mimo ně. Povídku, báseň, deník postavy. Nebo seriál na pokračování: ve formuláři Poslat text zvol formu „Na pokračování“, dej sérii název a posílej díl po dílu.',

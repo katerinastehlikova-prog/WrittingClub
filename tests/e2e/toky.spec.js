@@ -254,7 +254,7 @@ test('uvítací e-mail: nastavení ve správě, náhled a hláška po schválen�
 
   // Náhled ukáže e-mail i s heslem za závěs
   const [nahled] = await Promise.all([context.waitForEvent('page'), page.click('#uvitani a')]);
-  await expect(nahled.locator('body')).toContainText('Evo, jsi součástí komunity.');
+  await expect(nahled.locator('body')).toContainText('Evo, pojď dál.');
   await expect(nahled.locator('body')).toContainText(HESLA.zaves);
   await nahled.close();
 
