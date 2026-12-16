@@ -324,16 +324,6 @@ test('karta Moje věta: označená věta se vykreslí do obrázku', async ({ pag
   await expect(okno).toBeHidden();
 });
 
-test('Dnes píšu: zápis se objeví v datech pro e-mail', async ({ page, request }) => {
-  await page.goto('/dnes-pisu/');
-  await page.fill('input[name=jmeno]', 'Jana');
-  await page.fill('input[name=co]', 'druhý díl');
-  await page.click('form.formular button[type=submit]');
-  await expect(page.locator('#ok')).toBeVisible();
-  const seznam = await (await request.get(`/api/dnes-pisu?klic=${HESLA.email}`)).json();
-  expect(seznam.map((z) => z.jmeno)).toContain('Jana');
-});
-
 test('lajk u veřejného textu: počet se uloží, podruhé už nejde', async ({ page, request }) => {
   await page.goto('/texty/');
   await page.locator('a.karta').first().click();
@@ -360,8 +350,6 @@ test('výzva dne na úvodu i v sekci Výzvy je stejná jako v e-mailu (kalendá�
   const vecer = vyzvaDne(kal, JSON.parse(readFileSync('data/vyzvy.json', 'utf8')));
   await page.goto('/');
   await expect(page.locator('#vyzva-dne')).toHaveText(`„${vecer}“`);
-  await page.goto('/dnes-pisu/');
-  await expect(page.locator('#dnesni-vyzva')).toHaveText(`„${vecer}“`);
   await page.goto('/vyzvy/');
   const dnes = page.locator('.vyzvy-seznam li.dnes');
   if (kal[datumPraha()]) {

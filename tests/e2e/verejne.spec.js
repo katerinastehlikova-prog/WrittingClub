@@ -1,7 +1,7 @@
 // Veřejná část webu. Nic nezapisuje, lze pouštět i proti ostrému webu (BASE_URL).
 import { test, expect } from '@playwright/test';
 
-const STRANKY = ['/', '/texty/', '/autori/', '/zebricek/', '/pravidla/', '/dnes-pisu/', '/poslat/', '/pridej-se/', '/vyzvy/', '/muj-profil/'];
+const STRANKY = ['/', '/texty/', '/autori/', '/zebricek/', '/pravidla/', '/poslat/', '/pridej-se/', '/vyzvy/', '/muj-profil/'];
 
 for (const cesta of STRANKY) {
   test(`stránka ${cesta} se načte bez chyb @mobil`, async ({ page }) => {
@@ -47,7 +47,7 @@ test('správa a data pro e-mail jsou zamčené', async ({ request }) => {
   for (const cesta of ['/sprava/', '/sprava/data', '/sprava/clenove']) {
     expect((await request.get(cesta, { maxRedirects: 0 })).status(), cesta).toBe(303);
   }
-  for (const cesta of ['/api/odber?klic=spatne', '/api/dnes-pisu', '/api/zaves-nove']) {
+  for (const cesta of ['/api/odber?klic=spatne', '/api/zaves-nove']) {
     expect((await request.get(cesta)).status(), cesta).toBe(403);
   }
 });
@@ -55,4 +55,15 @@ test('správa a data pro e-mail jsou zamčené', async ({ request }) => {
 test('robots.txt a sitemap jsou na hlavní doméně', async ({ request }) => {
   expect(await (await request.get('/robots.txt')).text()).toContain('Sitemap: https://krajkachilli.cz/');
   expect((await request.get('/sitemap-index.xml')).status()).toBe(200);
+});
+
+test('zrušená stránka Dnes píšu přesměruje na výzvu dne a v menu není', async ({ page, request }) => {
+  for (const cesta of ['/dnes-pisu', '/dnes-pisu/']) {
+    const r = await request.get(cesta, { maxRedirects: 0 });
+    expect(r.status(), cesta).toBe(301);
+    expect(r.headers().location, cesta).toMatch(/\/#vyzva-dne$/);
+  }
+  await page.goto('/');
+  await expect(page.locator('a[href*="dnes-pisu"]')).toHaveCount(0);
+  await expect(page.getByText('Dnes píšu')).toHaveCount(0);
 });

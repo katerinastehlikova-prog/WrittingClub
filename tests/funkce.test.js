@@ -9,7 +9,6 @@ import { onRequestGet as odejit } from '../functions/api/odejit.js';
 import { onRequestPost as poslat } from '../functions/api/poslat.js';
 import { onRequestPost as registrace } from '../functions/api/registrace.js';
 import { onRequestGet as odberGet, onRequestPost as odberPost } from '../functions/api/odber.js';
-import { onRequestGet as pisuGet, onRequestPost as pisuPost } from '../functions/api/dnes-pisu.js';
 import { onRequestGet as zavesNove } from '../functions/api/zaves-nove.js';
 import { onRequestGet as spravaData, onRequestPost as spravaAkce } from '../functions/sprava/data.js';
 import { onRequestGet as clenoveGet, onRequestPost as clenovePost } from '../functions/sprava/clenove.js';
@@ -318,13 +317,3 @@ describe('Registrace a odběr', () => {
   });
 });
 
-describe('Dnes píšu', () => {
-  it('zapíše člověka jednou za den (bez ohledu na velikost písmen) a vydá jen s klíčem', async () => {
-    await pisuPost({ request: formular('/api/dnes-pisu', { jmeno: 'Jana', co: 'povídka' }), env });
-    await pisuPost({ request: formular('/api/dnes-pisu', { jmeno: 'jana', co: 'druhý díl' }), env });
-    expect((await pisuGet({ request: get('/api/dnes-pisu'), env })).status).toBe(403);
-    const seznam = await (await pisuGet({ request: get(`/api/dnes-pisu?klic=${KLIC}`), env })).json();
-    expect(seznam).toHaveLength(1);
-    expect(seznam[0].co).toBe('druhý díl');
-  });
-});

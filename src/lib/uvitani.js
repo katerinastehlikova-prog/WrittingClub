@@ -67,8 +67,7 @@ export function uvitaciEmail({ web, jmeno = '', frekvence = 'denne', odberUrl = 
   ${nadpis('Výzvy nejsou povinné')}
   ${odstavec(t('Piš i mimo ně. Povídku, báseň, deník postavy. Nebo seriál na pokračování: ve formuláři Poslat text zvol formu „Na pokračování“, dej sérii název a posílej díl po dílu. Na webu se poskládají za sebou.'))}
 
-  ${nadpis('Dva knoflíky, které se budou hodit')}
-  ${odstavec(`<b style="font-weight:600">${t('Dnes píšu')}</b> ${t('je veřejný slib. Klikneš, napíšeš jméno a na čem děláš, a v e-mailu klubu tě uvidí ostatní. Pak už se necouvá.')}`)}
+  ${nadpis('Knoflík, který se bude hodit')}
   ${odstavec(`<b style="font-weight:600">${t('Poslat text')}</b> ${t('je formulář pro hotové kousky, bez účtu. Kurátorka si text přečte a vydá ho na webu. Když něco drhne, napíše ti.')}`)}
   <div style="text-align:center;margin:22px 0 4px">${tlacitkaRano(web)}</div>
 
@@ -92,7 +91,7 @@ export function uvitaciEmail({ web, jmeno = '', frekvence = 'denne', odberUrl = 
     'Tady se píše každý den. Bez svolení, bez hodnocení, bez výmluv. Deset minut, ty a tvá slova.',
     `KDY TI BUDEME PSÁT\n- Ranní espresso v 8:00: pětiminutová rozcvička, než ti den sebere nadhled.\n- Večerní šálek čaje ve 20:00: delší výzva ke psaní a novinky z klubu.\n- Obojí: ráno se rozehřeješ, večer to rozepíšeš.\nTeď máš: ${teMas}.${odberUrl ? ` Změnit: ${odberUrl}` : ''}`,
     'VÝZVY NEJSOU POVINNÉ\nPiš i mimo ně. Povídku, báseň, deník postavy. Nebo seriál na pokračování: ve formuláři Poslat text zvol formu „Na pokračování“, dej sérii název a posílej díl po dílu.',
-    `DVA KNOFLÍKY\nDnes píšu (${web}/dnes-pisu/): veřejný slib. Klikneš, napíšeš jméno a na čem děláš, a v e-mailu klubu tě uvidí ostatní.\nPoslat text (${web}/poslat/): formulář pro hotové kousky, bez účtu. Kurátorka text přečte a vydá na webu.`,
+    `KNOFLÍK, KTERÝ SE BUDE HODIT\nPoslat text (${web}/poslat/): formulář pro hotové kousky, bez účtu. Kurátorka text přečte a vydá na webu.`,
     heslo
       ? `ZA ZÁVĚSEM · 18+\nHeslo: ${heslo}\nNikomu ho nedávej, občas ho měníme. Vstup: ${web}/vstup/`
       : 'ZA ZÁVĚSEM · 18+\nSekce je pod heslem. To ti pošlu zvlášť.',

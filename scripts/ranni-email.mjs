@@ -33,4 +33,4 @@ if (env.DRY_RUN) {
   console.log(`Předmět: Ranní espresso: ${zkrat(vyzva)}\n${(zpravy[0] || sestav({ email: '', frekvence: 'rano' })).html}`);
   process.exit(0);
 }
-await odesli(zpravy, ['hlavicka-rano.jpg', 'dnes-pisu-rano.png', 'poslat-text-rano.png']);
+await odesli(zpravy, ['hlavicka-rano.jpg', 'poslat-text-rano.png']);

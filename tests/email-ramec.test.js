@@ -15,11 +15,13 @@ describe('email-ramec', () => {
     expect(h).toContain('u + .body .gs { background:#000; mix-blend-mode:screen; }');
     expect(h).toContain('background-image:linear-gradient(#0b0b0c,#0b0b0c)');
     expect(h).toContain(`${web}/email/hlavicka.jpg`);
-    expect(h).toContain(`${web}/email/dnes-pisu.png`);
-    expect(h).toContain(`href="${web}/dnes-pisu/"`);
+    expect(h).toContain(`${web}/email/poslat-text.png`);
+    expect(h).toContain(`href="${web}/poslat/"`);
+    expect(h).not.toContain('dnes-pisu');
+    expect(h).not.toContain('Dnes píšu');
   });
   it('escapuje výzvu i jména', () => {
-    const h = vecer({ pisou: [{ jmeno: '<b>Eva</b>', co: '' }], nove: [{ nazev: '"X"', autor: 'A', url: `${web}/texty/x/` }] });
+    const h = vecer({ nove: [{ nazev: '"X"', autor: '<b>Eva</b>', url: `${web}/texty/x/` }] });
     expect(h).toContain('Popiš &lt;noc&gt; &amp; lampu.');
     expect(h).not.toContain('<b>Eva</b>');
     expect(h).toContain('&quot;X&quot;');
