@@ -17,6 +17,10 @@ on:
         description: 'Zkouška nanečisto: poslat jen adresám ze secretu CLENOVE (obrázky přibalené)'
         type: boolean
         default: false
+      znovu:
+        description: 'Poslat znovu všem, i když dnešní e-mail už odešel'
+        type: boolean
+        default: false
       planovac:
         description: 'Spouští Cloudflare plánovač: hlídá hodinu a jen jedno odeslání denně (ručně nezaškrtávat)'
         type: boolean
@@ -55,6 +59,7 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL }}
           EMAIL_KLIC: ${{ secrets.EMAIL_KLIC }}
           JUZ_ODESLANO: ${{ steps.odeslano.outputs.cache-hit }}
+          ZNOVU: ${{ github.event_name == 'workflow_dispatch' && inputs.znovu && '1' || '' }}
           VYNUTIT: ${{ github.event_name == 'workflow_dispatch' && !inputs.planovac && '1' || '' }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.zkouska && '1' || '' }}
           TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.jen_mne && '1' || '' }}

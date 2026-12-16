@@ -14,11 +14,13 @@ export const hodinaVPraze = (d = new Date()) =>
 export const vOkne = (h, hodina) => h >= hodina && h < hodina + OKNO_HODIN;
 
 export function hlidejHodinu(hodina, nazev) {
-  if (env.VYNUTIT) return;
-  if (env.JUZ_ODESLANO === 'true') {
-    console.log(`${nazev} už dnes odešel. Končím.`);
+  // Značku „už odešlo“ respektuje i ruční ostré spuštění (jinak dvě kliknutí = dva e-maily).
+  // Zkouška (DRY_RUN) a jen_mne (TEST) jdou vždy, znovu odeslat všem jde jen se ZNOVU=1.
+  if (env.JUZ_ODESLANO === 'true' && !env.DRY_RUN && !env.TEST && !env.ZNOVU) {
+    console.log(`${nazev} už dnes odešel. Končím. (Znovu všem: ruční spuštění se zaškrtnutým „Poslat znovu“.)`);
     process.exit(0);
   }
+  if (env.VYNUTIT) return;
   const h = hodinaVPraze();
   if (!vOkne(h, hodina)) {
     console.log(`V Praze je ${h} h, ${nazev} jde jen mezi ${hodina}:00 a ${hodina + OKNO_HODIN - 1}:59. Končím.`);
