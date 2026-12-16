@@ -55,7 +55,7 @@ describe('Šablona uvítacího e-mailu', () => {
 
   it('obsahuje vše ze zadání: ráno/večer/obojí, psaní mimo výzvy, seriál, Dnes píšu, Poslat text, tip', () => {
     const { html, text, predmet } = e();
-    expect(predmet).toBe('Evo, jsi uvnitř. Vítej v Krajce a chilli');
+    expect(predmet).toBe('Evo, jsi součástí komunity. Vítej v Krajce a chilli');
     for (const s of ['Ranní espresso · 8:00', 'Večerní šálek čaje · 20:00', 'Obojí', 'Výzvy nejsou povinné', 'Na pokračování', 'Dnes píšu', 'Poslat text', 'Tip na první večer']) {
       expect(html, s).toContain(s);
     }
@@ -107,7 +107,7 @@ describe('Odeslání po schválení', () => {
     expect(odeslane).toHaveLength(1);
     const m = odeslane[0];
     expect(m.to).toEqual(['eva@example.cz']);
-    expect(m.subject).toBe('Evo, jsi uvnitř. Vítej v Krajce a chilli');
+    expect(m.subject).toBe('Evo, jsi součástí komunity. Vítej v Krajce a chilli');
     expect(m.html).toContain(HESLO);
     expect(m.html).toContain(`${web}/odber/?t=${clen().token}`);
     expect(m.html).toContain(`${web}/pridej-se/?muza=${clen().kod}`);
@@ -173,7 +173,7 @@ describe('Odeslání po schválení', () => {
     const r = await uvitaniGet({ request: get('/sprava/uvitani?nahled=1'), env });
     expect(r.headers.get('Content-Type')).toContain('text/html');
     const h = await r.text();
-    expect(h).toContain('Evo, jsi uvnitř.');
+    expect(h).toContain('Evo, jsi součástí komunity.');
     expect(h).toContain('<title>');
     expect(odeslane).toHaveLength(0);
   });
