@@ -23,11 +23,22 @@ describe.skipIf(!existsSync(DIST))('Build (dist/)', () => {
 
   it('náhled odkazu: OG/Twitter obrázek 1200×630 s absolutní adresou, ikony', () => {
     const png = (p) => { const b = readFileSync(join(DIST, p)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+    // Rozměry JPEG ze značky SOF; náhled musí být pod 300 kB (WhatsApp/Messenger větší často neukážou).
+    const jpg = (p) => {
+      const b = readFileSync(join(DIST, p));
+      expect(b.length, p).toBeLessThan(300 * 1024);
+      for (let i = 2; i < b.length;) {
+        const m = b[i + 1];
+        if (m >= 0xc0 && m <= 0xc3) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)];
+        i += 2 + b.readUInt16BE(i + 2);
+      }
+      return null;
+    };
     const uvod = cti('index.html');
-    expect(uvod).toContain(`<meta property="og:image" content="${DOMENA}/og/klub.png"`);
-    expect(uvod).toContain(`<meta name="twitter:image" content="${DOMENA}/og/klub.png"`);
+    expect(uvod).toContain(`<meta property="og:image" content="${DOMENA}/og/klub.jpg"`);
+    expect(uvod).toContain(`<meta name="twitter:image" content="${DOMENA}/og/klub.jpg"`);
     expect(uvod).toContain('<meta property="og:image:width" content="1200"');
-    expect(png('og/klub.png')).toEqual([1200, 630]);
+    expect(jpg('og/klub.jpg')).toEqual([1200, 630]);
     expect(png('ikona-180.png')).toEqual([180, 180]);
     expect(png('ikona-512.png')).toEqual([512, 512]);
     for (const f of ['favicon.ico', 'favicon.svg', 'site.webmanifest']) expect(existsSync(join(DIST, f)), f).toBe(true);
@@ -35,8 +46,8 @@ describe.skipIf(!existsSync(DIST))('Build (dist/)', () => {
     // každý veřejný text má vlastní náhled
     const texty = readdirSync(join(DIST, 'texty'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
     for (const id of texty) {
-      expect(cti(`texty/${id}/index.html`)).toContain(`<meta property="og:image" content="${DOMENA}/og/${id}.png"`);
-      expect(png(`og/${id}.png`)).toEqual([1200, 630]);
+      expect(cti(`texty/${id}/index.html`)).toContain(`<meta property="og:image" content="${DOMENA}/og/${id}.jpg"`);
+      expect(jpg(`og/${id}.jpg`)).toEqual([1200, 630]);
     }
   });
 
@@ -44,7 +55,7 @@ describe.skipIf(!existsSync(DIST))('Build (dist/)', () => {
     for (const p of ['za-zavesem/index.html', 'za-zavesem/cist/index.html', 'vstup/index.html']) {
       if (!existsSync(join(DIST, p))) continue;
       const h = cti(p);
-      expect(h, p).toContain(`<meta property="og:image" content="${DOMENA}/og/klub.png"`);
+      expect(h, p).toContain(`<meta property="og:image" content="${DOMENA}/og/klub.jpg"`);
     }
   });
 
