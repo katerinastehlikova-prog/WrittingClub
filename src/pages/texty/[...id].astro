@@ -10,7 +10,8 @@ const jsonld = {
   '@context': 'https://schema.org', '@type': 'CreativeWork', name: text.data.nazev, inLanguage: 'cs',
   author: { '@type': 'Person', name: text.data.autor }, datePublished: text.data.datum.toISOString().slice(0, 10),
   ...(text.data.perex ? { abstract: text.data.perex } : {}),
+  image: `https://krajkachilli.cz/og/${text.id}.png`,
   isPartOf: { '@type': 'WebSite', name: 'Krajka a chilli', url: 'https://krajkachilli.cz/' },
 };
 ---
-<Base titulek={`${text.data.nazev} · ${text.data.autor}`} popis={text.data.perex ?? `${text.data.nazev}: text od autora ${text.data.autor} z klubu psaní Krajka a chilli.`} jsonld={jsonld}><Clanek text={text} /></Base>
+<Base titulek={`${text.data.nazev} · ${text.data.autor}`} popis={text.data.perex ?? `${text.data.nazev}: text od autora ${text.data.autor} z klubu psaní Krajka a chilli.`} jsonld={jsonld} typ="article" obrazek={`/og/${text.id}.png`} obrazekPopis={`${text.data.nazev} – ${text.data.autor}. Krajka a chilli, klub tvůrčího psaní.`}><Clanek text={text} /></Base>

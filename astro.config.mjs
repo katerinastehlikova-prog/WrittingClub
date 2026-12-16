@@ -5,7 +5,8 @@ import sitemap from '@astrojs/sitemap';
 const SKRYTE = ['/za-zavesem', '/vstup', '/sprava', '/odber', '/dekujeme', '/muj-profil', '/404'];
 
 export default defineConfig({
-  site: 'https://krajkachilli.cz',
+  // Absolutní adresy (kanonické URL, náhledy odkazů og:image) – v Cloudflare Pages z proměnné SITE_URL.
+  site: (process.env.SITE_URL || 'https://krajkachilli.cz').replace(/\/$/, ''),
   trailingSlash: 'ignore',
   integrations: [
     sitemap({ filter: (url) => !SKRYTE.some((s) => new URL(url).pathname.startsWith(s)) }),

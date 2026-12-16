@@ -2,11 +2,14 @@
 import '../styles/global.css';
 // skryt = noindex (soukromé a pomocné stránky). brana18 = sekce Za závěsem: noindex + označení 18+ jen tam,
 // aby SafeSearch nefiltroval celý web. celyTitulek = titulek bez přípony „| Krajka a chilli“.
-interface Props { titulek?: string; celyTitulek?: string; popis?: string; brana18?: boolean; skryt?: boolean; jsonld?: object; obrazek?: string; }
-const { titulek, celyTitulek, skryt = false, jsonld, obrazek = '/hero.jpg', brana18 = false, popis = 'Český klub psaní pro dospělé. Každý den výzva na deset minut psaní, ráno v 8:00 nebo večer ve 20:00: tady a teď, pro fantazii i lehčí hlavu.' } = Astro.props;
+// obrazek = náhled při sdílení odkazu (1200×630, viz src/pages/og/). Za závěsem vždy jen obecný náhled klubu.
+interface Props { titulek?: string; celyTitulek?: string; popis?: string; brana18?: boolean; skryt?: boolean; jsonld?: object; obrazek?: string; obrazekPopis?: string; typ?: 'website' | 'article'; }
+const { titulek, celyTitulek, skryt = false, jsonld, obrazek: vlastniObrazek, obrazekPopis, typ = 'website', brana18 = false, popis = 'Český klub psaní pro dospělé. Každý den výzva na deset minut psaní, ráno v 8:00 nebo večer ve 20:00: tady a teď, pro fantazii i lehčí hlavu.' } = Astro.props;
 const plnyTitulek = celyTitulek ?? (titulek ? `${titulek} | Krajka a chilli` : 'Krajka a chilli · Klub psaní a výzvy ke psaní každý den');
 const kanonicka = new URL(Astro.url.pathname, Astro.site).href;
+const obrazek = brana18 || !vlastniObrazek ? '/og/klub.png' : vlastniObrazek;
 const obrazekUrl = new URL(obrazek, Astro.site).href;
+const obrazekAlt = (!brana18 && obrazekPopis) || 'Krajka a chilli: klub tvůrčího psaní. Každý den – ráno či večer. Jedna výzva, deset minut psaní.';
 const neindexovat = skryt || brana18;
 ---
 <!doctype html>
@@ -19,17 +22,29 @@ const neindexovat = skryt || brana18;
     {brana18 && <meta name="rating" content="adult" />}
     {neindexovat && <meta name="robots" content="noindex" />}
     {!neindexovat && <link rel="canonical" href={kanonicka} />}
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={typ} />
     <meta property="og:site_name" content="Krajka a chilli" />
     <meta property="og:locale" content="cs_CZ" />
     <meta property="og:title" content={plnyTitulek} />
     <meta property="og:description" content={popis} />
     <meta property="og:url" content={kanonicka} />
     <meta property="og:image" content={obrazekUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={obrazekAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={plnyTitulek} />
+    <meta name="twitter:description" content={popis} />
+    <meta name="twitter:image" content={obrazekUrl} />
+    <meta name="twitter:image:alt" content={obrazekAlt} />
     <link rel="sitemap" href="/sitemap-index.xml" />
     {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/ikona-180.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#faf7f3" />
     <title>{plnyTitulek}</title>
   </head>
   <body>
