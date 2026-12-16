@@ -21,6 +21,33 @@ describe.skipIf(!existsSync(DIST))('Build (dist/)', () => {
     expect(spatne).toEqual([]);
   });
 
+  it('náhled odkazu: OG/Twitter obrázek 1200×630 s absolutní adresou, ikony', () => {
+    const png = (p) => { const b = readFileSync(join(DIST, p)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+    const uvod = cti('index.html');
+    expect(uvod).toContain(`<meta property="og:image" content="${DOMENA}/og/klub.png"`);
+    expect(uvod).toContain(`<meta name="twitter:image" content="${DOMENA}/og/klub.png"`);
+    expect(uvod).toContain('<meta property="og:image:width" content="1200"');
+    expect(png('og/klub.png')).toEqual([1200, 630]);
+    expect(png('ikona-180.png')).toEqual([180, 180]);
+    expect(png('ikona-512.png')).toEqual([512, 512]);
+    for (const f of ['favicon.ico', 'favicon.svg', 'site.webmanifest']) expect(existsSync(join(DIST, f)), f).toBe(true);
+    expect(uvod).toContain('rel="apple-touch-icon" href="/ikona-180.png"');
+    // každý veřejný text má vlastní náhled
+    const texty = readdirSync(join(DIST, 'texty'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+    for (const id of texty) {
+      expect(cti(`texty/${id}/index.html`)).toContain(`<meta property="og:image" content="${DOMENA}/og/${id}.png"`);
+      expect(png(`og/${id}.png`)).toEqual([1200, 630]);
+    }
+  });
+
+  it('Za závěsem sdílí jen obecný náhled klubu', () => {
+    for (const p of ['za-zavesem/index.html', 'za-zavesem/cist/index.html', 'vstup/index.html']) {
+      if (!existsSync(join(DIST, p))) continue;
+      const h = cti(p);
+      expect(h, p).toContain(`<meta property="og:image" content="${DOMENA}/og/klub.png"`);
+    }
+  });
+
   it('sitemap neobsahuje skryté stránky', () => {
     const mapa = cti('sitemap-0.xml');
     for (const s of ['/za-zavesem', '/vstup', '/sprava', '/odber', '/dekujeme', '/muj-profil']) expect(mapa).not.toContain(`${DOMENA}${s}`);

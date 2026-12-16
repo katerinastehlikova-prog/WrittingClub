@@ -1,0 +1,13 @@
+{
+  "name": "Krajka a chilli",
+  "short_name": "Krajka & Chilli",
+  "lang": "cs",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#faf7f3",
+  "theme_color": "#faf7f3",
+  "icons": [
+    { "src": "/ikona-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/ikona-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
