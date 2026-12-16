@@ -43,7 +43,7 @@ Web klubu spisovatelů a čtenářů. Každý večer kousek příběhu. Sekce Za
    - Variables: `ODESILATEL` = `Krajka a chilli <vecer@tvoje-domena.cz>`, `SITE_URL` = adresa webu, volitelně `ODPOVEDI_NA` = tvůj e-mail pro odpovědi.
 3. Zkouška: *Actions → Večerní e-mail → Run workflow* (se zaškrtnutou zkouškou jen vypíše e-mail do logu).
 
-Nový člen se registruje na `/pridej-se/` a ty ho schválíš na `/sprava/`. Heslo za závěs mu po schválení pošli sama.
+Nový člen se registruje na `/pridej-se/` a ty ho schválíš na `/sprava/`. Hned po schválení mu odejde uvítací e-mail (frekvence e-mailů, Dnes píšu, Poslat text, seriály, tip a heslo za závěs). Vypnout ho (nebo jen heslo v něm) a otevřít náhled jde ve správě v záložce Členové; tam je u každého člena i „poslat uvítání“.
 
 ## Testy
 

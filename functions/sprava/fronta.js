@@ -1,5 +1,6 @@
 import { schvalitZaves } from './data.js';
 import { ramec, odstavce, kapitalky, BARVY } from '../../src/lib/email-ramec.js';
+import { posliEmail, emailZapnuty, odeslanoDnes, LIMIT_EMAILU } from '../_email.js';
 
 // Jedna fronta pro kurátorku: běžné texty (pull requesty na GitHubu) i Za závěsem (Cloudflare KV).
 // Chráněno middlewarem (SPRAVA_HESLO). Kateřina nemusí na GitHub vůbec chodit.
@@ -11,7 +12,6 @@ import { ramec, odstavce, kapitalky, BARVY } from '../../src/lib/email-ramec.js'
 const ID = /^[a-z0-9-]{1,100}$/;
 const SLOZKA = 'src/content/texty';
 const VRACENO_TTL = 60 * 60 * 24 * 30; // vrácené texty Za závěsem drží 30 dní, pak zmizí samy
-const LIMIT_EMAILU = 20; // za den; Resend Free má 100/den společně s večerním e-mailem
 
 const odpoved = (data, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
 
@@ -102,15 +102,8 @@ async function zavriUpozorneni(env, id) {
   } catch (e) { console.warn('Upozornění nešlo zavřít', e.message); }
 }
 
-// ---------- E-mail autorovi (Resend) ----------
-const uloziste = (env) => env.PISU || env.ZAVES;
-const dnes = () => new Date().toISOString().slice(0, 10);
-export const emailZapnuty = (env) => Boolean(env.RESEND_API_KEY && env.ODESILATEL);
-
-async function odeslanoDnes(env) {
-  const kv = uloziste(env);
-  return kv ? Number(await kv.get(`emaily:${dnes()}`)) || 0 : 0;
-}
+// ---------- E-mail autorovi (Resend, společné odesílání a limit ve functions/_email.js) ----------
+export { emailZapnuty };
 
 // Stejný noční rám jako večerní e-mail (src/lib/email-ramec.js); prostý text jde vždy s ním.
 export function htmlAutorovi(web, telo, priloha = '') {
@@ -122,26 +115,13 @@ export function htmlAutorovi(web, telo, priloha = '') {
 
 export async function posliAutorovi(env, komu, zprava, priloha = '') {
   if (!zprava || !String(zprava.telo || '').trim()) return 'bez-zpravy';
-  if (!komu || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(komu)) return 'bez-emailu';
-  if (!emailZapnuty(env)) return 'vypnuto';
-  const pocet = await odeslanoDnes(env);
-  if (pocet >= LIMIT_EMAILU) return 'limit';
   const telo = String(zprava.telo).slice(0, 10000) + (priloha ? `\n\n— — —\nTvůj text:\n\n${priloha.slice(0, 100000)}` : '');
-  const r = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      from: env.ODESILATEL,
-      to: [komu],
-      subject: String(zprava.predmet || 'Krajka a chilli').slice(0, 200),
-      text: telo,
-      ...(env.SITE_URL ? { html: htmlAutorovi(env.SITE_URL.replace(/\/$/, ''), zprava.telo, priloha) } : {}),
-      ...(env.ODPOVEDI_NA ? { reply_to: env.ODPOVEDI_NA } : {}),
-    }),
+  return posliEmail(env, {
+    komu,
+    predmet: zprava.predmet,
+    text: telo,
+    html: env.SITE_URL ? htmlAutorovi(env.SITE_URL.replace(/\/$/, ''), zprava.telo, priloha) : '',
   });
-  if (!r.ok) { console.error('Resend', r.status, await r.text()); return 'chyba'; }
-  await uloziste(env)?.put(`emaily:${dnes()}`, String(pocet + 1), { expirationTtl: 60 * 60 * 48 });
-  return 'odeslano';
 }
 
 // ---------- GET ----------

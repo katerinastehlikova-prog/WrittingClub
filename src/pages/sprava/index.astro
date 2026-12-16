@@ -36,6 +36,12 @@ import Base from '../../layouts/Base.astro';
       <div class="dlazdice" id="dlazdice"></div>
       <p class="poznamka" id="clenove-stav"></p>
       <p class="hlaska-clena" id="clenove-hlaska" role="status" hidden></p>
+      <div class="uvitani" id="uvitani">
+        <label><input type="checkbox" name="zapnuto" /> Po schválení poslat uvítací e-mail</label>
+        <label><input type="checkbox" name="heslo" /> V uvítání poslat i heslo za závěs</label>
+        <a href="/sprava/uvitani?nahled=1" target="_blank" rel="noopener">Náhled e-mailu ↗</a>
+        <span class="poznamka" id="uvitani-stav" role="status"></span>
+      </div>
       <h3 class="podnadpis">Čeká na schválení</h3>
       <ul id="registrace" class="sprava-vydane"></ul>
       <h3 class="podnadpis">Všichni členové</h3>
@@ -149,6 +155,10 @@ import Base from '../../layouts/Base.astro';
   /* Ve správě hlavička webu nelepí: na mobilu zabírala třetinu obrazovky a překrývala tlačítka pod sebou. */
   header.hlava { position: static; }
   .dlazdice .dlazdice-odkaz { font: inherit; color: inherit; text-align: center; cursor: pointer; border-color: var(--karmin); }
+  .uvitani { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; align-items: center; margin: 0 0 1rem; padding: 0.7rem 0.9rem; background: #fff; border: 1px solid var(--linka); font-size: 0.9rem; }
+  .uvitani label { display: flex; align-items: center; gap: 0.4rem; min-height: 44px; cursor: pointer; }
+  .uvitani input { width: 1.1rem; height: 1.1rem; accent-color: var(--karmin); }
+  .uvitani a { color: var(--karmin); }
   .sprava-vydane button { margin-left: 0.8rem; font-size: 0.7rem; background: none; border: 0; color: var(--karmin); cursor: pointer; text-decoration: underline; }
 </style>
 <script>
@@ -331,6 +341,7 @@ import Base from '../../layouts/Base.astro';
     email: string; jmeno: string; frekvence: string; stav: string; registrovano: number;
     odkud?: string; priselOdJmeno?: string | null; privedl: number;
     prispevky: { textu: number; zaves: number; slov: number; lajku: number; posledni: number | null };
+    uvitano?: number;
   };
   const popisFrekvence: Record<string, string> = { rano: 'každé ráno', denne: 'každý večer', obe: 'ráno i večer', tydne: 'neděle' };
   const popisOdkud: Record<string, string> = {
@@ -361,6 +372,50 @@ import Base from '../../layouts/Base.astro';
     const el = $('clenove-hlaska');
     el.textContent = text; el.hidden = false; el.classList.toggle('chyba', chyba);
   }
+  const VYSLEDEK_UVITANI: Record<string, string> = {
+    odeslano: 'Uvítací e-mail odešel.',
+    'vypnuto-ve-sprave': 'Uvítací e-mail je vypnutý, nic neodešlo.',
+    vypnuto: 'Uvítání neodešlo: e-maily nejsou zapnuté (chybí Resend). Pošli ho pak tlačítkem „poslat uvítání“.',
+    limit: 'Uvítání neodešlo: dnešní limit e-mailů je vyčerpaný. Pošli ho zítra tlačítkem „poslat uvítání“.',
+    chyba: 'Uvítání neodešlo (chyba Resendu). Zkus tlačítko „poslat uvítání“.',
+    'bez-webu': 'Uvítání neodešlo: chybí adresa webu (SITE_URL).',
+  };
+
+  // ---------- Uvítací e-mail ----------
+  const boxUvitani = $('uvitani');
+  const policko = (n: string) => boxUvitani.querySelector<HTMLInputElement>(`input[name="${n}"]`)!;
+  async function nactiUvitani() {
+    const r = await fetch('/sprava/uvitani', { credentials: 'same-origin' }).catch(() => null);
+    const d = r?.ok ? await r.json().catch(() => null) : null;
+    if (!d) { $('uvitani-stav').textContent = 'Nastavení uvítání se nepodařilo načíst.'; return; }
+    policko('zapnuto').checked = d.nastaveni.zapnuto;
+    policko('heslo').checked = d.nastaveni.heslo;
+    $('uvitani-stav').textContent = !d.resend ? 'E-maily zatím nejdou (chybí Resend).' : d.nastaveni.heslo && !d.heslo ? 'Heslo za závěs není nastavené, v e-mailu nebude.' : '';
+  }
+  boxUvitani.addEventListener('change', async () => {
+    $('uvitani-stav').textContent = 'Ukládám…';
+    const r = await fetch('/sprava/uvitani', {
+      method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ akce: 'nastaveni', zapnuto: policko('zapnuto').checked, heslo: policko('heslo').checked }),
+    }).catch(() => null);
+    $('uvitani-stav').textContent = r?.ok ? 'Uloženo.' : 'Nepovedlo se uložit, obnov stránku.';
+  });
+  async function posliUvitaniZnovu(email: string, tlacitko: HTMLButtonElement) {
+    const jmeno = clenove.find((c) => c.email === email)?.jmeno || email;
+    tlacitko.disabled = true;
+    const r = await fetch('/sprava/uvitani', {
+      method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ akce: 'poslat', email }),
+    }).catch(() => null);
+    const d = r && (r.headers.get('Content-Type') || '').includes('json') ? await r.json().catch(() => ({})) : {};
+    tlacitko.disabled = false;
+    if (!d.ok) return hlaskaClena(`Uvítání pro ${jmeno} neodešlo: ${d.chyba || 'přihlášení možná vypršelo, obnov stránku'}`, true);
+    zmeny.set(email, { kdy: Date.now(), clen: d.clen });
+    clenove = upravPodleZmen(clenove);
+    vykresliTabulku();
+    hlaskaClena(`Uvítací e-mail odešel: ${jmeno}.`);
+  }
+
   const HOTOVO_CLEN: Record<string, string> = {
     schvalit: 'Schváleno', zamitnout: 'Zamítnuto', odebrat: 'Odebráno', pozastavit: 'E-maily pozastaveny', obnovit: 'E-maily obnoveny',
   };
@@ -403,7 +458,9 @@ import Base from '../../layouts/Base.astro';
     zmeny.set(email, { kdy: Date.now(), clen: d.smazano ? null : d.clen });
     clenove = upravPodleZmen(clenove);
     vykresliClenove();
-    hlaskaClena(`${HOTOVO_CLEN[akce] || 'Uloženo'}: ${jmeno}.${akce === 'schvalit' ? ' Přesunuto mezi všechny členy, e-maily začnou chodit od nejbližšího rozesílání.' : ''}`);
+    const uvit = d.uvitani ? ` ${VYSLEDEK_UVITANI[d.uvitani] || `Uvítání neodešlo (${d.uvitani}).`}` : '';
+    hlaskaClena(`${HOTOVO_CLEN[akce] || 'Uloženo'}: ${jmeno}.${akce === 'schvalit' ? ` Přesunuto mezi všechny členy, e-maily začnou chodit od nejbližšího rozesílání.${uvit}` : ''}`,
+      Boolean(d.uvitani && !['odeslano', 'vypnuto-ve-sprave'].includes(d.uvitani)));
     nactiClenove();
   }
 
@@ -426,7 +483,7 @@ import Base from '../../layouts/Base.astro';
           <td class="cislo">${p.slov.toLocaleString('cs-CZ')}</td>
           <td class="cislo">${p.lajku}</td>
           <td>${dny(p.posledni)}</td>
-          <td><button data-clen="${pauza ? 'obnovit' : 'pozastavit'}" data-email="${e}">${pauza ? 'obnovit e-maily' : 'pozastavit e-maily'}</button><button data-clen="odebrat" data-email="${e}">odebrat</button></td>
+          <td><button data-clen="${pauza ? 'obnovit' : 'pozastavit'}" data-email="${e}">${pauza ? 'obnovit e-maily' : 'pozastavit e-maily'}</button><button data-uvitani data-email="${e}" title="${c.uvitano ? `Uvítání odešlo ${dny(c.uvitano)}` : 'Uvítání zatím neodešlo'}">${c.uvitano ? 'uvítání znovu' : 'poslat uvítání'}</button><button data-clen="odebrat" data-email="${e}">odebrat</button></td>
         </tr>`;
       }).join('');
     $('clenove').innerHTML = `<thead><tr>${hlavicka}</tr></thead><tbody>${radky || '<tr><td colspan="10">Zatím nikdo.</td></tr>'}</tbody>`;
@@ -487,6 +544,11 @@ import Base from '../../layouts/Base.astro';
     if (el.dataset.radit) {
       razeni = { pole: el.dataset.radit, smer: razeni.pole === el.dataset.radit ? -razeni.smer : -1 };
       vykresliTabulku();
+    }
+    if (el.dataset.uvitani !== undefined && el.dataset.email) {
+      const c = clenove.find((x) => x.email === el.dataset.email);
+      if (c?.uvitano && !confirm(`${c.jmeno} už uvítání dostal(a). Poslat znovu?`)) return;
+      return posliUvitaniZnovu(el.dataset.email, el as HTMLButtonElement);
     }
     if (el.dataset.clen) {
       if ((el.dataset.clen === 'odebrat' || el.dataset.clen === 'zamitnout') && !confirm('Opravdu? Údaje člena se smažou.')) return;
@@ -676,11 +738,15 @@ import Base from '../../layouts/Base.astro';
     if (q.get('clen')) {
       const akce = q.get('clen')!, kdo = q.get('kdo') || '';
       if (akce === 'chyba') hlaskaClena(`Nepovedlo se (${kdo}): ${q.get('proc') || 'neznámá chyba'}`, true);
-      else hlaskaClena(`${HOTOVO_CLEN[akce] || 'Uloženo'}: ${kdo}.`);
+      else {
+        const u = q.get('uvitani');
+        hlaskaClena(`${HOTOVO_CLEN[akce] || 'Uloženo'}: ${kdo}.${u ? ` ${VYSLEDEK_UVITANI[u] || `Uvítání neodešlo (${u}).`}` : ''}`, Boolean(u && !['odeslano', 'vypnuto-ve-sprave'].includes(u)));
+      }
       history.replaceState(null, '', location.pathname + location.hash);
     }
   }
   prepni(location.hash.slice(1));
   nacti();
   nactiClenove();
+  nactiUvitani();
 </script>
