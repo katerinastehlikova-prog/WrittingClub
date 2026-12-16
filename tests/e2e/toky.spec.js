@@ -74,8 +74,11 @@ test('text Za závěsem: formulář → schválení ve správě → čtení pod 
   // 3b) Lajk za závěsem: počet se uloží a po načtení zůstane
   const lajk = page.locator('#clanek .lajk');
   await expect(lajk).toHaveAttribute('aria-pressed', 'false');
+  // Prohlížeč si lajk zapamatuje až po odpovědi serveru: počkat na ni, jinak reload závodí.
+  const ulozeno = page.waitForResponse((r) => r.request().method() === 'POST' && /lajk/.test(r.url()));
   await lajk.click();
   await expect(lajk).toHaveAttribute('aria-pressed', 'true');
+  await ulozeno;
   await page.reload();
   await expect(lajk.locator('.pocet')).toHaveText('1');
   await expect(lajk).toBeDisabled();
@@ -171,6 +174,28 @@ test('schválit člena jde trefit prstem i myší: tlačítko aspoň 44 px, nic 
   expect(nahore).toBe(true);
   if (info.project.name === 'mobil') await tlacitko.tap(); else await tlacitko.click();
   await expect(page.locator('#clenove-hlaska')).toContainText(`Schváleno: Tereza ${info.project.name}`);
+});
+
+// Na ostrém webu Kateřině fetch na /sprava/clenove selhal („Nepovedlo se spojit se serverem“).
+// Když prohlížeč fetch nepustí, správa to pošle obyčejným formulářem a schválení i tak projde.
+test('schválení člena projde, i když prohlížeč zablokuje fetch (záložní formulář)', async ({ page }) => {
+  await page.goto('/pridej-se/');
+  await page.fill('input[name=jmeno]', 'Evinka Záložní');
+  await page.fill('input[name=email]', 'evinka@example.cz');
+  await page.check('input[name=vek]');
+  await page.check('input[name=souhlas]');
+  await page.click('#formular button[type=submit]');
+  await page.goto('/sprava-vstup/');
+  await page.fill('input[name=heslo]', HESLA.sprava);
+  await page.click('button[type=submit]');
+  await page.click('[data-zalozka=clenove]');
+  await page.route('**/sprava/clenove', (route) => (route.request().resourceType() === 'fetch' ? route.abort('failed') : route.continue()));
+  await page.locator('#registrace li', { hasText: 'evinka@example.cz' }).locator('[data-clen=schvalit]').click();
+  await expect(page.locator('#clenove-hlaska')).toContainText('Schváleno: Evinka Záložní');
+  await expect(page).toHaveURL(/\/sprava\/#lide$/);
+  await expect(page.locator('[data-panel=clenove]')).toBeVisible();
+  await expect(page.locator('#clenove')).toContainText('Evinka Záložní');
+  await page.unroute('**/sprava/clenove');
 });
 
 test('vypršelé přihlášení do správy: schválení řekne proč, místo aby tiše nic neudělalo', async ({ page, context }) => {

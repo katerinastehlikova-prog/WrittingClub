@@ -1,4 +1,4 @@
-import { klicClena, seznamClenu, FREKVENCE, smazClena } from '../_lib.js';
+import { klicClena, seznamClenu, FREKVENCE, smazClena, presmeruj } from '../_lib.js';
 
 // Evidence registrací a členů. Chráněno middlewarem (SPRAVA_HESLO).
 export async function onRequestGet({ env }) {
@@ -10,8 +10,22 @@ export async function onRequestGet({ env }) {
 // {akce: 'schvalit' | 'zamitnout' | 'odebrat' | 'pozastavit' | 'obnovit' | 'rano' | 'denne' | 'obe' | 'tydne', email}
 // Pozastavený člen zůstává v evidenci, ale večerní e-mail mu nechodí (odber posílá jen stav 'aktivni').
 export async function onRequestPost({ request, env }) {
-  if (!env.PISU) return Response.json({ chyba: 'Chybí KV úložiště PISU.' }, { status: 503 });
+  // Záložní cesta: obyčejný formulář (když prohlížeč fetch nepustí). Po akci zpět do správy s výsledkem v adrese.
+  if (!(request.headers.get('Content-Type') || '').includes('json')) {
+    const f = await request.formData().catch(() => null);
+    const email = String(f?.get('email') || '');
+    const jmeno = email && JSON.parse((env.PISU && (await env.PISU.get(klicClena(email)))) || '{}').jmeno;
+    const r = await provedAkci(env, String(f?.get('akce') || ''), email);
+    const d = await r.json();
+    const q = new URLSearchParams(d.ok ? { clen: String(f.get('akce')), kdo: jmeno || email } : { clen: 'chyba', kdo: jmeno || email, proc: d.chyba || String(r.status) });
+    return presmeruj(`/sprava/?${q}#lide`);
+  }
   const { akce, email } = await request.json().catch(() => ({}));
+  return provedAkci(env, akce, email);
+}
+
+async function provedAkci(env, akce, email) {
+  if (!env.PISU) return Response.json({ chyba: 'Chybí KV úložiště PISU.' }, { status: 503 });
   const raw = email && (await env.PISU.get(klicClena(email)));
   if (!raw) return Response.json({ chyba: 'Člen nenalezen.' }, { status: 404 });
   const c = JSON.parse(raw);

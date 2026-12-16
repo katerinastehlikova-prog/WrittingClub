@@ -289,6 +289,16 @@ describe('Registrace a odběr', () => {
       .toEqual({ ok: true, smazano: true });
   });
 
+  it('schválení jde i obyčejným formulářem (záloha, když prohlížeč nepustí fetch) a vrátí do správy s výsledkem', async () => {
+    await registrace({ request: formular('/api/registrace', zaklad), env });
+    const r = await clenovePost({ request: formular('/sprava/clenove', { akce: 'schvalit', email: 'eva@example.cz' }), env });
+    expect(r.status).toBe(303);
+    expect(r.headers.get('Location')).toBe('/sprava/?clen=schvalit&kdo=Eva#lide');
+    expect(JSON.parse(env.PISU.data.get('clen:eva@example.cz')).stav).toBe('aktivni');
+    const spatne = await clenovePost({ request: formular('/sprava/clenove', { akce: 'schvalit', email: 'nikdo@example.cz' }), env });
+    expect(spatne.headers.get('Location')).toMatch(/^\/sprava\/\?clen=chyba&kdo=nikdo%40example.cz&proc=/);
+  });
+
   it('opakovaná registrace neprozradí, že e-mail existuje, a nepřepíše stav', async () => {
     await registrace({ request: formular('/api/registrace', zaklad), env });
     await clenovePost({ request: json('/sprava/clenove', { akce: 'schvalit', email: 'eva@example.cz' }), env });
