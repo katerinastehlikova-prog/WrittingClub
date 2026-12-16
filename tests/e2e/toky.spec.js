@@ -144,6 +144,35 @@ test('schválení členky drží, i když přehled chvíli vrací starý stav (K
   await page.unroute('**/sprava/prehled');
 });
 
+// Kateřině na „schválit“ nešlo kliknout: byl to 14 px vysoký odkaz a lepící hlavička na mobilu zabírala třetinu obrazovky.
+test('schválit člena jde trefit prstem i myší: tlačítko aspoň 44 px, nic ho nepřekrývá @mobil', async ({ page }, info) => {
+  const email = `tap-${info.project.name}@example.cz`;
+  await page.goto('/pridej-se/');
+  await page.fill('input[name=jmeno]', `Tereza ${info.project.name}`);
+  await page.fill('input[name=email]', email);
+  await page.check('input[name=vek]');
+  await page.check('input[name=souhlas]');
+  await page.click('#formular button[type=submit]');
+  await page.goto('/sprava-vstup/');
+  await page.fill('input[name=heslo]', HESLA.sprava);
+  await page.click('button[type=submit]');
+  await page.click('[data-zalozka=clenove]');
+  const tlacitko = page.locator('#registrace li', { hasText: email }).locator('[data-clen=schvalit]');
+  await tlacitko.scrollIntoViewIfNeeded();
+  const box = await tlacitko.boundingBox();
+  expect(box.height).toBeGreaterThanOrEqual(44);
+  // Po odscrollování nahoru o kus nesmí tlačítko schovat lepící hlavička.
+  await page.mouse.wheel(0, 200);
+  await page.evaluate(() => window.scrollBy(0, -window.innerHeight + 120));
+  const nahore = await tlacitko.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return r.top < 0 || r.bottom > innerHeight || document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === el;
+  });
+  expect(nahore).toBe(true);
+  if (info.project.name === 'mobil') await tlacitko.tap(); else await tlacitko.click();
+  await expect(page.locator('#clenove-hlaska')).toContainText(`Schváleno: Tereza ${info.project.name}`);
+});
+
 test('vypršelé přihlášení do správy: schválení řekne proč, místo aby tiše nic neudělalo', async ({ page, context }) => {
   await page.goto('/pridej-se/');
   await page.fill('input[name=jmeno]', 'Petra Odhlášená');

@@ -88,7 +88,7 @@ import Base from '../../layouts/Base.astro';
   .sprava-text .odkaz-mail { font-size: 0.8rem; margin-left: 0.5rem; }
   .sprava-text [hidden] { display: none !important; }
   .dlazdice { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1rem; margin: 1.5rem 0; }
-  .dlazdice div { border: 1px solid var(--linka); background: #fff; padding: 1rem; text-align: center; }
+  .dlazdice div, .dlazdice button { border: 1px solid var(--linka); background: #fff; padding: 1rem; text-align: center; }
   .dlazdice b { display: block; font-family: var(--kniha); font-size: 2.4rem; font-weight: 500; color: var(--karmin); line-height: 1.1; }
   .dlazdice span { font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--svetla); }
   .podnadpis { font-size: 0.8rem; letter-spacing: 0.25em; text-transform: uppercase; margin: 2.5rem 0 0.5rem; }
@@ -107,6 +107,15 @@ import Base from '../../layouts/Base.astro';
   .hlaska-clena { font-size: 0.9rem; padding: 0.6rem 0.9rem; border-left: 3px solid var(--karmin); background: #fff; }
   .hlaska-clena.chyba { color: var(--karmin); }
   .sprava-vydane button:disabled, table.clenove button:disabled { opacity: 0.5; cursor: wait; }
+  /* Schválit/zamítnout člena: skutečná tlačítka s plochou aspoň 44 px (dřív 14 px vysoký odkaz, na mobilu skoro netrefitelný). */
+  #registrace li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.8rem; }
+  #registrace li .udaje { flex: 1 1 18rem; }
+  #registrace li button { margin: 0; min-height: 44px; padding: 0.5rem 1.1rem; font-family: inherit; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; border: 1px solid var(--karmin); background: #fff; color: var(--karmin); cursor: pointer; touch-action: manipulation; }
+  #registrace li button[data-clen="schvalit"] { background: var(--karmin); color: #fff; }
+  table.clenove button { min-height: 44px; touch-action: manipulation; }
+  /* Ve správě hlavička webu nelepí: na mobilu zabírala třetinu obrazovky a překrývala tlačítka pod sebou. */
+  header.hlava { position: static; }
+  .dlazdice .dlazdice-odkaz { font: inherit; color: inherit; text-align: center; cursor: pointer; border-color: var(--karmin); }
   .sprava-vydane button { margin-left: 0.8rem; font-size: 0.7rem; background: none; border: 0; color: var(--karmin); cursor: pointer; text-decoration: underline; }
 </style>
 <script>
@@ -410,13 +419,15 @@ import Base from '../../layouts/Base.astro';
     $('dlazdice').innerHTML = [
       [s.aktivni, 'aktivních členů'], [s.noviTyden, 'nových za 7 dní'], [s.ceka, 'čeká na schválení'],
       [s.pisiciTyden, 'psalo za 7 dní'], [s.rano || 0, 'jen ráno'], [s.denne, 'jen večer'], [s.obe || 0, 'ráno i večer'], [s.tydne, 'e-mail v neděli'],
-    ].map(([n, popis]) => `<div><b>${n}</b><span>${popis}</span></div>`).join('');
+    ].map(([n, popis]) => (popis === 'čeká na schválení' && n
+      ? `<button type="button" class="dlazdice-odkaz" data-skok="registrace"><b>${n}</b><span>${popis} ↓</span></button>`
+      : `<div><b>${n}</b><span>${popis}</span></div>`)).join('');
     $('clenove-stav').textContent = (s.pozastaveno ? `Pozastavené e-maily: ${s.pozastaveno}. ` : '')
       + (d.zdroje && Object.keys(d.zdroje).length ? 'Odkud přišli: ' + Object.entries(d.zdroje).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${popisOdkud[k] || k} ${n}`).join(', ') + '. ' : '')
       + 'Texty a lajky se párují podle jména člena a autora.' + (d.lajkyNeuplne ? ' Lajky jsou spočítané jen zčásti (moc textů).' : '');
     const ceka = clenove.filter((c) => c.stav === 'ceka');
-    $('registrace').innerHTML = ceka.length ? ceka.map((c) => `<li><strong>${esc(c.jmeno)}</strong> · ${esc(c.email)} · ${popisFrekvence[c.frekvence]} · ${puvod(c)} · ${new Date(c.registrovano).toLocaleDateString('cs-CZ')}
-      <button data-clen="schvalit" data-email="${esc(c.email)}">schválit</button><button data-clen="zamitnout" data-email="${esc(c.email)}">zamítnout</button></li>`).join('') : '<li>Nic nečeká.</li>';
+    $('registrace').innerHTML = ceka.length ? ceka.map((c) => `<li><span class="udaje"><strong>${esc(c.jmeno)}</strong> · ${esc(c.email)} · ${popisFrekvence[c.frekvence]} · ${puvod(c)} · ${new Date(c.registrovano).toLocaleDateString('cs-CZ')}</span>
+      <button type="button" data-clen="schvalit" data-email="${esc(c.email)}">schválit</button><button type="button" data-clen="zamitnout" data-email="${esc(c.email)}">zamítnout</button></li>`).join('') : '<li>Nic nečeká.</li>';
     vykresliTabulku();
   }
 
@@ -427,6 +438,8 @@ import Base from '../../layouts/Base.astro';
 
   document.addEventListener('click', (e) => {
     const el = e.target as HTMLElement;
+    const skok = el.closest<HTMLElement>('[data-skok]');
+    if (skok) $(skok.dataset.skok!).scrollIntoView({ behavior: 'smooth', block: 'center' });
     if (el.dataset.radit) {
       razeni = { pole: el.dataset.radit, smer: razeni.pole === el.dataset.radit ? -razeni.smer : -1 };
       vykresliTabulku();
