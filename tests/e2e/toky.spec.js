@@ -74,8 +74,11 @@ test('text Za závěsem: formulář → schválení ve správě → čtení pod 
   // 3b) Lajk za závěsem: počet se uloží a po načtení zůstane
   const lajk = page.locator('#clanek .lajk');
   await expect(lajk).toHaveAttribute('aria-pressed', 'false');
+  // Prohlížeč si lajk zapamatuje až po odpovědi serveru: počkat na ni, jinak reload závodí.
+  const ulozeno = page.waitForResponse((r) => r.request().method() === 'POST' && /lajk/.test(r.url()));
   await lajk.click();
   await expect(lajk).toHaveAttribute('aria-pressed', 'true');
+  await ulozeno;
   await page.reload();
   await expect(lajk.locator('.pocet')).toHaveText('1');
   await expect(lajk).toBeDisabled();
