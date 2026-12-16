@@ -2,6 +2,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { falesneKV, formular, json, get } from './pomocnici.js';
 import { uvitaciEmail, TIP } from '../src/lib/uvitani.js';
+import { osloveni } from '../src/lib/sklonovani.js';
 import { onRequestPost as registrace } from '../functions/api/registrace.js';
 import { onRequestPost as clenovePost } from '../functions/sprava/clenove.js';
 import { onRequestGet as uvitaniGet, onRequestPost as uvitaniPost } from '../functions/sprava/uvitani.js';
@@ -29,12 +30,32 @@ const zaregistruj = (o = {}) => registrace({ request: formular('/api/registrace'
 const schval = (email = 'eva@example.cz') => clenovePost({ request: json('/sprava/clenove', { akce: 'schvalit', email }), env });
 const clen = (email = 'eva@example.cz') => JSON.parse(env.PISU.data.get(`clen:${email}`));
 
+describe('Oslovení (5. pád)', () => {
+  it('skloňuje běžná jména', () => {
+    const vzory = {
+      Eva: 'Evo', Klára: 'Kláro', Honza: 'Honzo', Marie: 'Marie', Lucie: 'Lucie', Jiří: 'Jiří', Hugo: 'Hugo',
+      Petr: 'Petře', Alexandr: 'Alexandře', Igor: 'Igore', Tomáš: 'Tomáši', Ondřej: 'Ondřeji', Max: 'Maxi',
+      Marek: 'Marku', Zdeněk: 'Zdeňku', Vojtěch: 'Vojtěchu', Dominik: 'Dominiku', Jan: 'Jane', Michal: 'Michale',
+      Karel: 'Karle', Pavel: 'Pavle', Daniel: 'Danieli', Marcel: 'Marceli', Ruth: 'Ruth', EVA: 'EVO',
+    };
+    for (const [z, na] of Object.entries(vzory)) expect(osloveni(z), z).toBe(na);
+  });
+  it('jméno a příjmení → jen křestní; pseudonymy a divné vstupy beze změny', () => {
+    expect(osloveni('Klára Vítaná')).toBe('Kláro');
+    expect(osloveni('  Jan   Novák ')).toBe('Jane');
+    expect(osloveni('Černá vdova')).toBe('Černá vdova');
+    expect(osloveni('Paní Z. z Brna')).toBe('Paní Z. z Brna');
+    expect(osloveni('x1')).toBe('x1');
+    expect(osloveni('')).toBe('');
+  });
+});
+
 describe('Šablona uvítacího e-mailu', () => {
   const e = (o = {}) => uvitaciEmail({ web, jmeno: 'Eva', frekvence: 'obe', odberUrl: `${web}/odber/?t=abc`, muzaUrl: `${web}/pridej-se/?muza=xyz`, heslo: HESLO, ...o });
 
   it('obsahuje vše ze zadání: ráno/večer/obojí, psaní mimo výzvy, seriál, Dnes píšu, Poslat text, tip', () => {
     const { html, text, predmet } = e();
-    expect(predmet).toBe('Eva, jsi uvnitř. Vítej v Krajce a chilli');
+    expect(predmet).toBe('Evo, jsi uvnitř. Vítej v Krajce a chilli');
     for (const s of ['Ranní espresso · 8:00', 'Večerní šálek čaje · 20:00', 'Obojí', 'Výzvy nejsou povinné', 'Na pokračování', 'Dnes píšu', 'Poslat text', 'Tip na první večer']) {
       expect(html, s).toContain(s);
     }
@@ -86,7 +107,7 @@ describe('Odeslání po schválení', () => {
     expect(odeslane).toHaveLength(1);
     const m = odeslane[0];
     expect(m.to).toEqual(['eva@example.cz']);
-    expect(m.subject).toBe('Eva, jsi uvnitř. Vítej v Krajce a chilli');
+    expect(m.subject).toBe('Evo, jsi uvnitř. Vítej v Krajce a chilli');
     expect(m.html).toContain(HESLO);
     expect(m.html).toContain(`${web}/odber/?t=${clen().token}`);
     expect(m.html).toContain(`${web}/pridej-se/?muza=${clen().kod}`);
@@ -152,7 +173,7 @@ describe('Odeslání po schválení', () => {
     const r = await uvitaniGet({ request: get('/sprava/uvitani?nahled=1'), env });
     expect(r.headers.get('Content-Type')).toContain('text/html');
     const h = await r.text();
-    expect(h).toContain('Eva, jsi uvnitř.');
+    expect(h).toContain('Evo, jsi uvnitř.');
     expect(h).toContain('<title>');
     expect(odeslane).toHaveLength(0);
   });

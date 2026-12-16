@@ -1,5 +1,6 @@
 // Uvítací e-mail pro nově schváleného člena. Světlý Budoár jako Ranní espresso (ramecRano, ochrana pro Gmail dark mode).
 // Odesílá functions/sprava/uvitani.js hned po schválení ve /sprava/ (jde vypnout ve správě, záložka Členové).
+import { osloveni } from './sklonovani.js';
 import { ramecRano, tmavy, kapitalkyRano, tlacitkaRano, esc, PISMO, BARVY_RANO as R } from './email-ramec.js';
 
 export const POPIS_FREKVENCE = {
@@ -11,7 +12,8 @@ export const POPIS_FREKVENCE = {
 
 export const TIP = 'Nastav si budík na deset minut a piš bez mazání. Škrtat budeš zítra. Dnešní verze má jediný úkol: existovat.';
 
-export const predmetUvitani = (jmeno) => `${jmeno ? `${jmeno}, jsi` : 'Jsi'} uvnitř. Vítej v Krajce a chilli`;
+// Oslovení v 5. pádě (Eva → Evo), viz sklonovani.js.
+export const predmetUvitani = (jmeno) => `${jmeno ? `${osloveni(jmeno)}, jsi` : 'Jsi'} uvnitř. Vítej v Krajce a chilli`;
 
 /**
  * @param {object} o
@@ -51,7 +53,7 @@ export function uvitaciEmail({ web, jmeno = '', frekvence = 'denne', odberUrl = 
 
   const obsah = `
   <div style="text-align:center;margin:4px 0 22px">${kapitalkyRano('Vítej v klubu', 'karmin', 12)}</div>
-  <div style="text-align:center;margin:0 0 18px;font-family:${kniha};font-weight:500;font-size:32px;line-height:1.2;color:${R.inkoust}">${t(`${jmeno ? `${esc(jmeno)}, jsi` : 'Jsi'} uvnitř.`)}</div>
+  <div style="text-align:center;margin:0 0 18px;font-family:${kniha};font-weight:500;font-size:32px;line-height:1.2;color:${R.inkoust}">${t(`${jmeno ? `${esc(osloveni(jmeno))}, jsi` : 'Jsi'} uvnitř.`)}</div>
   <p style="text-align:center;margin:0 0 30px;font-family:${kniha};font-weight:500;font-style:italic;font-size:20px;line-height:1.45;color:${R.sediva}">${t('Tady se píše každý den. Bez talentových zkoušek, bez dovolení, bez výmluv. Deset minut, ty a slova.', 'sediva')}</p>
 
   ${nadpis('Kdy ti budeme psát')}
@@ -86,7 +88,7 @@ export function uvitaciEmail({ web, jmeno = '', frekvence = 'denne', odberUrl = 
   const html = ramecRano({ web, obsah, paticka, nahled: 'Tady se píše každý den. Bez dovolení a bez výmluv.' });
 
   const text = [
-    `${jmeno ? `${jmeno}, jsi` : 'Jsi'} uvnitř. Vítej v Krajce a chilli.`,
+    `${jmeno ? `${osloveni(jmeno)}, jsi` : 'Jsi'} uvnitř. Vítej v Krajce a chilli.`,
     'Tady se píše každý den. Bez talentových zkoušek, bez dovolení, bez výmluv. Deset minut, ty a slova.',
     `KDY TI BUDEME PSÁT\n- Ranní espresso v 8:00: pětiminutová rozcvička, než ti den sebere slova.\n- Večerní šálek čaje ve 20:00: delší výzva ke psaní a novinky z klubu.\n- Obojí: ráno se rozehřeješ, večer to rozepíšeš.\nTeď máš: ${teMas}.${odberUrl ? ` Změnit: ${odberUrl}` : ''}`,
     'VÝZVY NEJSOU POVINNÉ\nPiš i mimo ně. Povídku, báseň, deník postavy. Nebo seriál na pokračování: ve formuláři Poslat text zvol formu „Na pokračování“, dej sérii název a posílej díl po dílu.',
