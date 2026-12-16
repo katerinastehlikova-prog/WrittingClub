@@ -1,16 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
 import vyzvy from '../../data/vyzvy.json';
-import { indexVyzvy } from '../../data/vyzva-dne.js';
+import { indexVyzvy, datumPraha, SVATKY } from '../../data/vyzva-dne.js';
 import { vsechnyVyzvy } from '../lib/vyzvy';
 const odkazy = vsechnyVyzvy().map((v) => `/vyzvy/${v.slug}/`);
-const dnes = vsechnyVyzvy()[indexVyzvy(vyzvy)];
+const svatek = (SVATKY.vecer as Record<string, string>)[datumPraha()];
+const dnes = svatek ? { text: svatek, slug: '' } : vsechnyVyzvy()[indexVyzvy(vyzvy)];
 ---
 <Base titulek="Dnes píšu" popis="Přidej se k dnešnímu psaní. Dej ostatním vědět, že dnes píšeš, a zítra tě uvidí v e-mailu klubu.">
   <section class="list">
     <h2>Dnes píšu</h2>
     <p class="poznamka">Dnes si dáš deset minut tady a teď. Dej ostatním vědět, že se přidáváš. Zítra tě uvidí v e-mailu klubu a bude se jim psát líp.</p>
-    <p class="dnesni-vyzva">Dnešní výzva: <a href={`/vyzvy/${dnes.slug}/`} id="dnesni-vyzva">„{dnes.text}“</a></p>
+    <p class="dnesni-vyzva">Dnešní výzva: <a href={dnes.slug ? `/vyzvy/${dnes.slug}/` : '/vyzvy/'} id="dnesni-vyzva">„{dnes.text}“</a></p>
     <p id="ok" hidden><strong>Zapsáno.</strong> Ať se ti píše lehce.</p>
     <p class="chyba" id="chyba" hidden>Vyplň prosím aspoň jméno.</p>
     <form class="formular" method="post" action="/api/dnes-pisu">
@@ -23,10 +24,11 @@ const dnes = vsechnyVyzvy()[indexVyzvy(vyzvy)];
   <script is:inline define:vars={{ odkazy }}>window.__odkazyVyzev = odkazy;</script>
   <script>
     import vyzvy from '../../data/vyzvy.json';
-    import { indexVyzvy } from '../../data/vyzva-dne.js';
+    import { indexVyzvy, datumPraha, SVATKY } from '../../data/vyzva-dne.js';
     const i = indexVyzvy(vyzvy), a = document.getElementById('dnesni-vyzva') as HTMLAnchorElement;
-    a.textContent = '„' + vyzvy[i] + '“';
-    a.href = (window as any).__odkazyVyzev[i];
+    const svatek = (SVATKY.vecer as Record<string, string>)[datumPraha()];
+    a.textContent = '„' + (svatek ?? vyzvy[i]) + '“';
+    a.href = svatek ? '/vyzvy/' : (window as any).__odkazyVyzev[i];
   </script>
   <script is:inline>
     var q = new URLSearchParams(location.search);

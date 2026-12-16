@@ -16,8 +16,10 @@ const vse = vsechnyVyzvy();
   </section>
   <script>
     import vyzvy from '../../../data/vyzvy.json';
-    import { indexVyzvy } from '../../../data/vyzva-dne.js';
-    const li = document.querySelector(`.vyzvy-seznam li[data-i="${indexVyzvy(vyzvy)}"]`);
+    import { indexVyzvy, datumPraha, SVATKY } from '../../../data/vyzva-dne.js';
+    // Ve svátek má výzva vlastní text, v seznamu tedy nic nezvýrazníme.
+    const svatek = (SVATKY.vecer as Record<string, string>)[datumPraha()];
+    const li = svatek ? null : document.querySelector(`.vyzvy-seznam li[data-i="${indexVyzvy(vyzvy)}"]`);
     li?.classList.add('dnes');
     li?.setAttribute('aria-current', 'date');
   </script>
