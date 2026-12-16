@@ -14,9 +14,8 @@ export const TIP = 'Nastav si budík na deset minut a piš bez mazání. Škrtat
 
 // Oslovení v 5. pádě (Eva → Evo), viz sklonovani.js.
 // Úvodní věta (nadpis e-mailu i předmět), schválená 16. 12. 2026.
-export const UVOD_DRUHA = 'Limity a omezení pro psaní nech za dveřmi.';
-const uvodPrvni = (jmeno) => `${jmeno ? `${osloveni(jmeno)}, pojď` : 'Pojď'} dál.`;
-export const predmetUvitani = (jmeno) => `${uvodPrvni(jmeno)} ${UVOD_DRUHA}`;
+export const PODTITUL = 'Tady se píše každý den. Bez kritiky, ale i bez výmluv. Deset minut na to ponořit se do svých myšlenek a nechat ruku psát.';
+export const predmetUvitani = (jmeno) => `${jmeno ? `${osloveni(jmeno)}, pojď` : 'Pojď'} dál do světa slov a příběhů.`;
 
 /**
  * @param {object} o
@@ -56,8 +55,8 @@ export function uvitaciEmail({ web, jmeno = '', frekvence = 'denne', odberUrl = 
 
   const obsah = `
   <div style="text-align:center;margin:4px 0 22px">${kapitalkyRano('Vítej v klubu', 'karmin', 12)}</div>
-  <div style="text-align:center;margin:0 0 18px;font-family:${kniha};font-weight:500;font-size:32px;line-height:1.2;color:${R.inkoust}">${t(esc(uvodPrvni(jmeno)))}<br>${t(UVOD_DRUHA.replace(" za ", " za&nbsp;"))}</div>
-  <p style="text-align:center;margin:0 0 30px;font-family:${kniha};font-weight:500;font-style:italic;font-size:20px;line-height:1.45;color:${R.sediva}">${t('Tady se píše každý den. Bez svolení, bez hodnocení, bez výmluv. Deset minut, ty a tvá slova.', 'sediva')}</p>
+  <div style="text-align:center;margin:0 0 18px;font-family:${kniha};font-weight:500;font-size:32px;line-height:1.2;color:${R.inkoust}">${t(esc(predmetUvitani(jmeno)))}</div>
+  <p style="text-align:center;margin:0 0 30px;font-family:${kniha};font-weight:500;font-style:italic;font-size:20px;line-height:1.45;color:${R.sediva}">${t(PODTITUL, 'sediva')}</p>
 
   ${nadpis('Kdy ti budeme psát')}
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
@@ -87,11 +86,11 @@ export function uvitaciEmail({ web, jmeno = '', frekvence = 'denne', odberUrl = 
   <p style="margin:34px 0 0;font-family:${kniha};font-weight:500;font-style:italic;font-size:19px;line-height:1.5;color:${R.inkoust}">${t('Těším se na tvoje první slova.')}<br>${t('Kateřina z Krajky a chilli', 'sediva')}</p>`;
 
   const paticka = `${tmavy('Dostáváš to, protože tě kurátorka právě schválila do klubu. Na tenhle e-mail můžeš odpovědět.', 'svetla')}${odberUrl ? ` <a href="${esc(odberUrl)}" style="color:${R.svetla};text-decoration:underline">${tmavy('Změnit, kdy ti píšeme, nebo se odhlásit', 'svetla')}</a>` : ''}`;
-  const html = ramecRano({ web, obsah, paticka, nahled: 'Tady se píše každý den. Bez svolení a bez výmluv.' });
+  const html = ramecRano({ web, obsah, paticka, nahled: 'Tady se píše každý den. Bez kritiky, ale i bez výmluv.' });
 
   const text = [
     predmetUvitani(jmeno),
-    'Tady se píše každý den. Bez svolení, bez hodnocení, bez výmluv. Deset minut, ty a tvá slova.',
+    PODTITUL,
     `KDY TI BUDEME PSÁT\n- Ranní espresso v 8:00: pětiminutová rozcvička, než ti den sebere nadhled.\n- Večerní šálek čaje ve 20:00: delší výzva ke psaní a novinky z klubu.\n- Obojí: ráno se rozehřeješ, večer to rozepíšeš.\nTeď máš: ${teMas}.${odberUrl ? ` Změnit: ${odberUrl}` : ''}`,
     'VÝZVY NEJSOU POVINNÉ\nPiš i mimo ně. Povídku, báseň, deník postavy. Nebo seriál na pokračování: ve formuláři Poslat text zvol formu „Na pokračování“, dej sérii název a posílej díl po dílu.',
     `KNOFLÍK, KTERÝ SE BUDE HODIT\nPoslat text (${web}/poslat/): formulář pro hotové kousky, bez účtu. Kurátorka text přečte a vydá na webu.`,
