@@ -70,6 +70,6 @@ describe('Ranní e-mail', () => {
 
 describe('Volba e-mailů', () => {
   it('ráno, večer, obojí nebo neděle', () => {
-    expect(FREKVENCE).toEqual(['denne', 'rano', 'obe', 'tydne']);
+    expect(FREKVENCE).toEqual(['rano', 'denne', 'obe', 'tydne']);
   });
 });

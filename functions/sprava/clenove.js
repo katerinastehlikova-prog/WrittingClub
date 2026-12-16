@@ -7,7 +7,7 @@ export async function onRequestGet({ env }) {
   return Response.json(clenove);
 }
 
-// {akce: 'schvalit' | 'zamitnout' | 'odebrat' | 'pozastavit' | 'obnovit' | 'denne' | 'rano' | 'obe' | 'tydne', email}
+// {akce: 'schvalit' | 'zamitnout' | 'odebrat' | 'pozastavit' | 'obnovit' | 'rano' | 'denne' | 'obe' | 'tydne', email}
 // Pozastavený člen zůstává v evidenci, ale večerní e-mail mu nechodí (odber posílá jen stav 'aktivni').
 export async function onRequestPost({ request, env }) {
   if (!env.PISU) return Response.json({ chyba: 'Chybí KV úložiště PISU.' }, { status: 503 });
