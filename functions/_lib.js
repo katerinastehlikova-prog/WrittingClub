@@ -76,7 +76,8 @@ export async function ulozZaZavesem(env, zaznam) {
 }
 
 // ---- Členové klubu (registrace, frekvence e-mailu). KV binding PISU, klíč clen:<email> ----
-export const FREKVENCE = ['denne', 'tydne'];
+// denne = Večerní šálek čaje ve 20:00, rano = Ranní espresso v 8:00, obe = ráno i večer, tydne = nedělní souhrn.
+export const FREKVENCE = ['denne', 'rano', 'obe', 'tydne'];
 export const klicClena = (email) => `clen:${String(email).trim().toLowerCase()}`;
 
 export async function seznamClenu(env) {

@@ -71,6 +71,8 @@ export async function onRequestGet({ request, env }) {
       pozastaveno: clenove.filter((c) => c.stav === 'pozastaveno').length,
       noviTyden: clenove.filter((c) => ted - c.registrovano < TYDEN).length,
       denne: aktivni.filter((c) => c.frekvence === 'denne').length,
+      rano: aktivni.filter((c) => c.frekvence === 'rano').length,
+      obe: aktivni.filter((c) => c.frekvence === 'obe').length,
       tydne: aktivni.filter((c) => c.frekvence === 'tydne').length,
       pisiciTyden: radky.filter((c) => c.prispevky.posledni && ted - c.prispevky.posledni < TYDEN).length,
     },

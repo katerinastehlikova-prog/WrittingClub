@@ -143,3 +143,124 @@ export function vecerniEmail({ web, vyzva, datum, tydenni = false, odberUrl = ''
   ${sekceNove}${sekceZaves}${sekcePisou}${sekceMuza}`;
   return ramec({ web, obsah: obsahHtml, paticka: `Dostáváš to jako člen klubu. ${paticka}`, nahled: vyzva });
 }
+
+// ---------------------------------------------------------------------------------------------
+// Ranní espresso: světlý Budoár (jako web ve dne). Krémové pozadí, tmavý inkoust, karmín.
+//
+// Gmail na iPhonu v tmavém režimu převrací barvy: krémové pozadí chrání gradient (jako u nočního),
+// ale tmavý text by převrátil na světlý, tedy neviditelný na krémové. Ochrana tmavého textu má tři vrstvy
+// (třídy platí jen v Gmailu přes „u + .body“, jinde se použije obyčejná barva z inline stylu):
+//   .t3  černé pozadí + difference + barva = negativ inkoustu  → v obou režimech Gmailu vyjde „inkoust-negativ na černé“
+//        (Gmail převrátí pozadí i text, difference je převrátí zpátky)
+//   .t2  černé pozadí + difference                              → totéž, ustálené
+//   .t1  bílé pozadí přes gradient (Gmail ho nemění) + multiply → negativ negativu = inkoust na bílé, vynásobený krémovou = inkoust
+// Funguje jen pro neutrální šedé (inverze Gmailu u nich odpovídá negativu). Karmín se nechrání, Gmail ho jen zesvětlí.
+
+export const BARVY_RANO = {
+  pozadi: '#faf7f3',
+  papir: '#ffffff',
+  inkoust: '#1b1a1f',
+  sediva: '#6d6870',
+  svetla: '#8b8590',
+  linka: '#e2dbd4',
+  karmin: '#b3122b',
+};
+const R = BARVY_RANO;
+const negativ = (hex) => '#' + hex.slice(1).match(/../g).map((x) => (255 - parseInt(x, 16)).toString(16).padStart(2, '0')).join('');
+const TRIDY_TMAVE = { inkoust: 'ti', sediva: 'ts', svetla: 'tl' };
+
+// Tmavý text odolný proti převrácení v Gmailu. barva = klíč z BARVY_RANO (inkoust, sediva, svetla).
+export const tmavy = (html, barva = 'inkoust') =>
+  `<span class="t1"><span class="t2"><span class="t3 ${TRIDY_TMAVE[barva]}">${html}</span></span></span>`;
+
+const kapitalkyRano = (text, barva = 'sediva', velikost = 11) =>
+  `<div style="font-family:${PISMO.tenke};font-weight:300;font-size:${velikost}px;letter-spacing:.3em;text-transform:uppercase;color:${R[barva]};line-height:1.6">${barva === 'karmin' ? text : tmavy(text, barva)}</div>`;
+
+export const tlacitkaRano = (web) =>
+  tlacitko(web, `${web}/dnes-pisu/`, 'dnes-pisu-rano', 'Dnes píšu', 145).replace(`color:${B.karminText}`, `color:${R.karmin}`)
+  + tlacitko(web, `${web}/poslat/`, 'poslat-text-rano', 'Poslat text', 168).replace(`color:${B.karminText}`, `color:${R.karmin}`);
+
+export function ramecRano({ web, obsah, paticka = '', nahled = '' }) {
+  return `<!doctype html>
+<html lang="cs" style="color-scheme:light only;supported-color-schemes:light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only">
+<meta name="supported-color-schemes" content="light">
+<style>
+${pisma(web)}
+  :root { color-scheme: light only; supported-color-schemes: light; }
+  body { margin:0; padding:0; }
+  a { color:${R.karmin}; }
+  u + .body .t1 { background-image:linear-gradient(#fff,#fff); mix-blend-mode:multiply; }
+  u + .body .t2 { background:#000; mix-blend-mode:difference; }
+  u + .body .t3 { background:#000; mix-blend-mode:difference; }
+  u + .body .ti { color:${negativ(R.inkoust)} !important; }
+  u + .body .ts { color:${negativ(R.sediva)} !important; }
+  u + .body .tl { color:${negativ(R.svetla)} !important; }
+  @media (max-width:600px) { .obsah { padding-left:22px !important; padding-right:22px !important; } }
+</style>
+</head>
+<body class="body" style="margin:0;padding:0;${pozadi(R.pozadi)}"><u></u>
+${nahled ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(nahled)}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>` : ''}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${R.pozadi}" style="${pozadi(R.pozadi)}">
+<tr><td align="center" style="${pozadi(R.pozadi)}">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;${pozadi(R.pozadi)}">
+    <tr><td style="padding:0;${pozadi(R.pozadi)}"><a href="${esc(web)}/" style="text-decoration:none"><img src="${esc(web)}/email/hlavicka-rano.jpg" width="560" alt="Krajka &amp; Chilli" style="display:block;width:100%;max-width:560px;height:auto;border:0;font-family:${PISMO.tenke};font-size:20px;letter-spacing:.3em;color:${R.inkoust};text-transform:uppercase;text-align:center"></a></td></tr>
+    <tr><td class="obsah" style="padding:8px 36px 8px;${pozadi(R.pozadi)};color:${R.inkoust}">
+      ${obsah}
+    </td></tr>
+    <tr><td class="obsah" style="padding:28px 36px 40px;${pozadi(R.pozadi)}">
+      <div style="height:1px;line-height:1px;font-size:0;${pozadi(R.linka)};margin-bottom:22px">&nbsp;</div>
+      <div style="font-family:${PISMO.tenke};font-weight:300;font-size:12px;line-height:1.7;color:${R.svetla}">${tmavy('Krajka &amp; Chilli · klub, kde se píše ráno i večer.', 'svetla')}${paticka ? `<br>${paticka}` : ''}</div>
+    </td></tr>
+  </table>
+</td></tr>
+</table>
+</body>
+</html>`;
+}
+
+/**
+ * Ranní espresso: krátká rozcvička na 5 minut.
+ * @param {object} o
+ * @param {boolean} [o.jenRano]  člen nedostává večerní e-mail: přidá novinky z webu a večerní výzvu „na později“
+ * @param {string}  [o.vecerniVyzva] dnešní večerní výzva (ukáže se jen členům „jen ráno“)
+ */
+export function ranniEmail({ web, vyzva, datum, jenRano = false, vecerniVyzva = '', odberUrl = '', muzaUrl = '', nove = [], zavesNove = 0 }) {
+  const { kniha, tenke } = PISMO;
+  const tvar = (n) => (n === 1 ? 'nový text' : n < 5 ? 'nové texty' : 'nových textů');
+  const nadpis = (t) => `<div style="margin:36px 0 12px">${kapitalkyRano(t, 'karmin')}</div>`;
+  const sekceVecer = jenRano && vecerniVyzva
+    ? `<p style="margin:34px 0 0;font-family:${kniha};font-weight:500;font-style:italic;font-size:19px;line-height:1.5;color:${R.sediva}">${tmavy('Na večer, kdyby zbyl čas:', 'sediva')}<br>${tmavy(esc(vecerniVyzva), 'inkoust')}</p>`
+    : !jenRano
+      ? `<p style="margin:30px 0 0;text-align:center;font-family:${tenke};font-weight:300;font-size:14px;line-height:1.7;color:${R.sediva}">${tmavy('Ve 20:00 dorazí Večerní šálek čaje s delší výzvou.', 'sediva')}</p>`
+      : '';
+  const sekceNove = jenRano && nove.length
+    ? nadpis('Nově na webu') + nove.map((t) =>
+        `<div style="margin:0 0 14px"><a href="${esc(t.url)}" style="font-family:${kniha};font-weight:500;font-size:21px;line-height:1.3;color:${R.karmin};text-decoration:none">${esc(t.nazev || 'Bez názvu')}</a>${t.autor ? kapitalkyRano(esc(t.autor), 'svetla', 10) : ''}</div>`).join('')
+    : '';
+  const sekceZaves = jenRano && zavesNove
+    ? `<p style="margin:28px 0 0;font-family:${kniha};font-weight:500;font-style:italic;font-size:19px;line-height:1.5;color:${R.sediva}">${tmavy(`Za závěsem ${zavesNove === 1 ? 'přibyl' : zavesNove < 5 ? 'přibyly' : 'přibylo'} ${zavesNove} ${tvar(zavesNove)}.`, 'sediva')} <a href="${esc(web)}/za-zavesem/" style="color:${R.karmin}">Nahlédnout</a></p>`
+    : '';
+  const paticka = odberUrl
+    ? `<a href="${esc(odberUrl)}" style="color:${R.svetla};text-decoration:underline">${tmavy('Změnit, kdy ti píšeme, nebo se odhlásit', 'svetla')}</a>`
+    : tmavy('Nechceš už? Odpověz na tenhle e-mail slovem „odhlásit“.', 'svetla');
+  const sekceMuza = muzaUrl
+    ? `<p style="margin:36px 0 0;text-align:center;font-family:${tenke};font-weight:300;font-size:14px;line-height:1.7;color:${R.sediva}">${tmavy('Přiveď múzu: pošli kamarádce nebo kamarádovi', 'sediva')} <a href="${esc(muzaUrl)}" style="color:${R.karmin}">svůj odkaz do klubu</a>.</p>`
+    : '';
+  const obsahHtml = `
+  <div style="text-align:center;margin:4px 0 26px">${kapitalkyRano('Ranní espresso', 'inkoust', 12)}${kapitalkyRano(esc(datum), 'sediva', 10)}</div>
+  <p style="text-align:center;margin:0 0 26px;font-family:${kniha};font-weight:500;font-style:italic;font-size:19px;line-height:1.4;color:${R.sediva}">${tmavy('Pět minut, než ti den sebere slova.', 'sediva')}</p>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+    <td width="2" style="width:2px;${pozadi(R.karmin)}">&nbsp;</td>
+    <td style="padding:6px 0 6px 22px;${pozadi(R.pozadi)}">
+      ${kapitalkyRano('Ranní rozcvička · 5 minut', 'karmin', 11)}
+      <div style="margin-top:8px;font-family:${kniha};font-weight:500;font-size:27px;line-height:1.3;color:${R.inkoust}">${tmavy(esc(vyzva))}</div>
+    </td>
+  </tr></table>
+  <div style="text-align:center;margin:34px 0 4px">${tlacitkaRano(web)}</div>
+  ${sekceVecer}${sekceNove}${sekceZaves}${sekceMuza}`;
+  return ramecRano({ web, obsah: obsahHtml, paticka: `${tmavy('Dostáváš to jako člen klubu.', 'svetla')} ${paticka}`, nahled: vyzva });
+}

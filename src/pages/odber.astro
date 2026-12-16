@@ -6,7 +6,9 @@ import Base from '../layouts/Base.astro';
     <h2>Tvoje e-maily</h2>
     <p class="poznamka" id="stav">Načítám…</p>
     <div class="volby-odberu" id="volby" hidden>
-      <button class="tlacitko" data-akce="denne">Každý večer</button>
+      <button class="tlacitko" data-akce="rano">Ráno v 8:00</button>
+      <button class="tlacitko" data-akce="denne">Večer ve 20:00</button>
+      <button class="tlacitko" data-akce="obe">Ráno i večer</button>
       <button class="tlacitko" data-akce="tydne">Jen v neděli</button>
       <div class="muza" id="muza" hidden>
         <h3>Přiveď múzu</h3>
@@ -20,7 +22,7 @@ import Base from '../layouts/Base.astro';
     (function () {
       var t = new URLSearchParams(location.search).get('t') || '';
       var stav = document.getElementById('stav'), volby = document.getElementById('volby');
-      var popis = { denne: 'každý večer ve 20:00', tydne: 'jen v neděli večer' };
+      var popis = { denne: 'každý večer ve 20:00', rano: 'každé ráno v 8:00', obe: 'ráno v 8:00 i večer ve 20:00', tydne: 'jen v neděli večer' };
       function ukaz(d) {
         stav.textContent = (d.jmeno ? d.jmeno + ', ' : '') + 'e-maily ti chodí ' + popis[d.frekvence] + '.' + (d.stav === 'ceka' ? ' Registrace ještě čeká na schválení.' : d.stav === 'pozastaveno' ? ' Teď jsou ale pozastavené. Napiš kurátorce, pokud je chceš zpátky.' : '');
         volby.hidden = false;
