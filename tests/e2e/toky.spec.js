@@ -302,6 +302,8 @@ test('pozvánka Přiveď múzu: odkaz → registrace → ve správě je vidět, 
 test('karta Moje věta: označená věta se vykreslí do obrázku', async ({ page }) => {
   await page.goto('/texty/');
   await page.locator('a.karta').first().click();
+  // Počkat na stránku textu: evaluate hned po kliknutí občas běžel ještě na seznamu (p = null, CI 16. 12.)
+  await expect(page.locator('article.text .telo p').first()).toBeVisible();
   await page.evaluate(() => {
     const p = document.querySelector('article.text .telo p');
     const r = document.createRange(); r.selectNodeContents(p);
