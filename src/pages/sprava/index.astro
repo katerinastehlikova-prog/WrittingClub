@@ -336,15 +336,26 @@ import Base from '../../layouts/Base.astro';
     const jmeno = clenove.find((c) => c.email === email)?.jmeno || email;
     const tlacitka = tlacitko?.closest('li, tr')?.querySelectorAll<HTMLButtonElement>('button, select') || [];
     tlacitka.forEach((b) => { b.disabled = true; });
+    const posli = () => fetch('/sprava/clenove', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ akce, email }),
+    });
     let r: Response;
     try {
-      r = await fetch('/sprava/clenove', {
-        method: 'POST', credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ akce, email }),
-      });
-    } catch {
-      tlacitka.forEach((b) => { b.disabled = false; });
-      return hlaskaClena(`Nepovedlo se spojit se serverem (${jmeno}). Zkus to znovu.`, true);
+      r = await posli().catch(async () => { await new Promise((ok) => setTimeout(ok, 800)); return posli(); });
+    } catch (chyba) {
+      // Některé prohlížeče (rozšíření, vestavěné prohlížeče aplikací) fetch nepustí. Pak to pošleme obyčejným formulářem:
+      // stránka se přenačte a výsledek ukáže hláška nahoře.
+      console.warn('Správa členů: fetch selhal, posílám formulářem', chyba);
+      hlaskaClena(`Posílám jinou cestou (${jmeno})…`);
+      const form = document.createElement('form');
+      form.method = 'POST'; form.action = '/sprava/clenove'; form.hidden = true;
+      for (const [k, v] of Object.entries({ akce, email })) {
+        const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; form.append(i);
+      }
+      document.body.append(form);
+      form.submit();
+      return;
     }
     // Vypršelé přihlášení: middleware přesměruje na /sprava-vstup/ a fetch dostane HTML místo JSON.
     if (r.redirected || !(r.headers.get('Content-Type') || '').includes('json')) {
@@ -553,6 +564,16 @@ import Base from '../../layouts/Base.astro';
     li.querySelector('.potvrzeni')?.remove();
   });
 
+  // Výsledek akce poslané záložním formulářem (viz akceClena).
+  {
+    const q = new URLSearchParams(location.search);
+    if (q.get('clen')) {
+      const akce = q.get('clen')!, kdo = q.get('kdo') || '';
+      if (akce === 'chyba') hlaskaClena(`Nepovedlo se (${kdo}): ${q.get('proc') || 'neznámá chyba'}`, true);
+      else hlaskaClena(`${HOTOVO_CLEN[akce] || 'Uloženo'}: ${kdo}.`);
+      history.replaceState(null, '', location.pathname + location.hash);
+    }
+  }
   prepni(location.hash.slice(1));
   nacti();
   nactiClenove();

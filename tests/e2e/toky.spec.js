@@ -173,6 +173,28 @@ test('schválit člena jde trefit prstem i myší: tlačítko aspoň 44 px, nic 
   await expect(page.locator('#clenove-hlaska')).toContainText(`Schváleno: Tereza ${info.project.name}`);
 });
 
+// Na ostrém webu Kateřině fetch na /sprava/clenove selhal („Nepovedlo se spojit se serverem“).
+// Když prohlížeč fetch nepustí, správa to pošle obyčejným formulářem a schválení i tak projde.
+test('schválení člena projde, i když prohlížeč zablokuje fetch (záložní formulář)', async ({ page }) => {
+  await page.goto('/pridej-se/');
+  await page.fill('input[name=jmeno]', 'Evinka Záložní');
+  await page.fill('input[name=email]', 'evinka@example.cz');
+  await page.check('input[name=vek]');
+  await page.check('input[name=souhlas]');
+  await page.click('#formular button[type=submit]');
+  await page.goto('/sprava-vstup/');
+  await page.fill('input[name=heslo]', HESLA.sprava);
+  await page.click('button[type=submit]');
+  await page.click('[data-zalozka=clenove]');
+  await page.route('**/sprava/clenove', (route) => (route.request().resourceType() === 'fetch' ? route.abort('failed') : route.continue()));
+  await page.locator('#registrace li', { hasText: 'evinka@example.cz' }).locator('[data-clen=schvalit]').click();
+  await expect(page.locator('#clenove-hlaska')).toContainText('Schváleno: Evinka Záložní');
+  await expect(page).toHaveURL(/\/sprava\/#lide$/);
+  await expect(page.locator('[data-panel=clenove]')).toBeVisible();
+  await expect(page.locator('#clenove')).toContainText('Evinka Záložní');
+  await page.unroute('**/sprava/clenove');
+});
+
 test('vypršelé přihlášení do správy: schválení řekne proč, místo aby tiše nic neudělalo', async ({ page, context }) => {
   await page.goto('/pridej-se/');
   await page.fill('input[name=jmeno]', 'Petra Odhlášená');
