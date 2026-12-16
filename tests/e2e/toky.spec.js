@@ -278,5 +278,6 @@ test('výzva dne na úvodu odpovídá dnešnímu datu', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#vyzva-dne')).toHaveText(`„${vyzvaDne(vyzvy)}“`);
   await page.goto('/vyzvy/');
-  await expect(page.locator('.vyzvy-seznam li.dnes')).toHaveText(vyzvaDne(vyzvy));
+  const { SVATKY, datumPraha } = await import('../../data/vyzva-dne.js');
+  if (!SVATKY.vecer[datumPraha()]) await expect(page.locator('.vyzvy-seznam li.dnes')).toHaveText(vyzvaDne(vyzvy));
 });

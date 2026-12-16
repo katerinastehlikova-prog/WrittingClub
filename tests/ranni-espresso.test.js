@@ -1,7 +1,7 @@
 // Ranní espresso: rozcvičky (rotace, tón), světlá šablona odolná proti Gmail dark mode, kdo co dostane.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { ranniVyzva } from '../data/vyzva-dne.js';
+import { ranniVyzva, SVATKY } from '../data/vyzva-dne.js';
 import { ranniEmail, tmavy, BARVY_RANO } from '../src/lib/email-ramec.js';
 import { FREKVENCE } from '../functions/_lib.js';
 
@@ -20,10 +20,15 @@ describe('Ranní rozcvičky', () => {
   it('bez sexu a erotiky (ta patří jen do středeční varianty Za závěsem)', () => {
     const zakazane = /sex|erot|nah[áýé]|postel|vášn|touh|svléc|polib|milen/i;
     for (const v of rano) expect(v, v).not.toMatch(zakazane);
+    for (const v of [...Object.values(SVATKY.rano), ...Object.values(SVATKY.vecer)]) expect(v, v).not.toMatch(zakazane);
+  });
+  it('ve svátek přijde sváteční rozcvička, další den rotace pokračuje', () => {
+    expect(ranniVyzva(rano, '2026-12-24')).toMatch(/Štědré ráno/);
+    expect(ranniVyzva(rano, '2027-01-01')).toBe(rano[17]);
   });
   it('rotují po dnech od 15. 12. 2026 a po konci znovu od začátku', () => {
     expect(ranniVyzva(rano, '2026-12-15')).toBe(rano[0]);
-    expect(ranniVyzva(rano, '2026-12-16')).toBe(rano[1]);
+    expect(ranniVyzva(rano, '2027-01-01')).toBe(rano[17]);
     expect(ranniVyzva(rano, '2026-12-14')).toBe(rano[rano.length - 1]);
     const den = new Date(Date.UTC(2026, 11, 15 + rano.length)).toISOString().slice(0, 10);
     expect(ranniVyzva(rano, den)).toBe(rano[0]);
