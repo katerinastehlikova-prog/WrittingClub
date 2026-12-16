@@ -7,7 +7,7 @@ interface Props { titulek?: string; celyTitulek?: string; popis?: string; brana1
 const { titulek, celyTitulek, skryt = false, jsonld, obrazek: vlastniObrazek, obrazekPopis, typ = 'website', brana18 = false, popis = 'Český klub psaní pro dospělé. Každý den výzva na deset minut psaní, ráno v 8:00 nebo večer ve 20:00: tady a teď, pro fantazii i lehčí hlavu.' } = Astro.props;
 const plnyTitulek = celyTitulek ?? (titulek ? `${titulek} | Krajka a chilli` : 'Krajka a chilli · Klub psaní a výzvy ke psaní každý den');
 const kanonicka = new URL(Astro.url.pathname, Astro.site).href;
-const obrazek = brana18 || !vlastniObrazek ? '/og/klub.png' : vlastniObrazek;
+const obrazek = brana18 || !vlastniObrazek ? '/og/klub.jpg' : vlastniObrazek;
 const obrazekUrl = new URL(obrazek, Astro.site).href;
 const obrazekAlt = (!brana18 && obrazekPopis) || 'Krajka a chilli: klub tvůrčího psaní. Každý den – ráno či večer. Jedna výzva, deset minut psaní.';
 const neindexovat = skryt || brana18;
@@ -29,7 +29,7 @@ const neindexovat = skryt || brana18;
     <meta property="og:description" content={popis} />
     <meta property="og:url" content={kanonicka} />
     <meta property="og:image" content={obrazekUrl} />
-    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={obrazekAlt} />

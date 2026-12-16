@@ -1,8 +1,9 @@
-// Náhledové obrázky pro sdílení odkazů: /og/klub.png a /og/<id textu>.png (generuje se při buildu).
+// Náhledové obrázky pro sdílení odkazů: /og/klub.jpg a /og/<id textu>.jpg (generuje se při buildu).
 // Texty Za závěsem tu nikdy nejsou: v repozitáři neleží (jen v Cloudflare KV), sdílí se jen obecný náhled.
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { verejneTexty } from '../../lib/texty';
 import { ZANRY, FORMY } from '../../lib/kategorie';
+import sharp from 'sharp';
 import { stromKlub, stromText, vykresli } from '../../lib/og';
 
 export const getStaticPaths = (async () => {
@@ -22,5 +23,8 @@ export const getStaticPaths = (async () => {
   ];
 }) satisfies GetStaticPaths;
 
-export const GET: APIRoute = async ({ props }) =>
-  new Response(new Uint8Array(await vykresli(props.strom)), { headers: { 'Content-Type': 'image/png' } });
+// JPEG místo PNG: PNG s fotkou měl ~360 kB a WhatsApp/Messenger větší náhledy (přes ~300 kB) často neukážou.
+export const GET: APIRoute = async ({ props }) => {
+  const jpg = await sharp(await vykresli(props.strom)).jpeg({ quality: 84, mozjpeg: true, chromaSubsampling: '4:4:4' }).toBuffer();
+  return new Response(new Uint8Array(jpg), { headers: { 'Content-Type': 'image/jpeg' } });
+};
