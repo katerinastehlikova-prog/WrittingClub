@@ -13,7 +13,7 @@ export async function zavolej(fetchFn = fetch, pauza = (ms) => new Promise((ok) 
       const r = await fetchFn(URL_PLANOVACE, { method: 'POST', headers: { 'User-Agent': 'krajkachilli-planovac' } });
       const text = await r.text();
       console.log(`Pokus ${pokus}: ${r.status} ${text}`);
-      if (r.status < 500) return r.status;
+      if (r.status < 500 && r.status !== 424) return r.status;
     } catch (e) {
       console.error(`Pokus ${pokus}: ${e}`);
     }

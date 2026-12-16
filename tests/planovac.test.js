@@ -44,7 +44,7 @@ describe('/api/planovac', () => {
     vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-12-17T07:00:20Z'));
     vi.stubGlobal('fetch', vi.fn(async () => new Response('Resource not accessible', { status: 403 })));
     const e = env();
-    expect((await onRequestPost({ env: e })).status).toBe(502);
+    expect((await onRequestPost({ env: e })).status).toBe(424);
     expect(e.PISU.m.size).toBe(0);
   });
 });
