@@ -69,10 +69,10 @@ export async function api(cesta, vychozi) {
   return vychozi;
 }
 
-// Nové texty, Za závěsem (jen počet), kdo psal.
+// Nové texty a Za závěsem (jen počet).
 export async function obsah(hodin) {
   const zaves = await api(`/api/zaves-nove?hodin=${hodin}`, { nove: 0 });
-  return { nove: noveTexty(hodin), pisou: await api(`/api/dnes-pisu?hodin=${hodin}`, []), zavesNove: zaves.nove || 0 };
+  return { nove: noveTexty(hodin), zavesNove: zaves.nove || 0 };
 }
 
 // Registrovaní členové + adresy ze secretu CLENOVE (ty mají frekvenci „denne“, tj. večer).

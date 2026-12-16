@@ -53,14 +53,14 @@ describe('Oslovení (5. pád)', () => {
 describe('Šablona uvítacího e-mailu', () => {
   const e = (o = {}) => uvitaciEmail({ web, jmeno: 'Eva', frekvence: 'obe', odberUrl: `${web}/odber/?t=abc`, muzaUrl: `${web}/pridej-se/?muza=xyz`, heslo: HESLO, ...o });
 
-  it('obsahuje vše ze zadání: ráno/večer/obojí, psaní mimo výzvy, seriál, Dnes píšu, Poslat text, tip', () => {
+  it('obsahuje vše ze zadání: ráno/večer/obojí, psaní mimo výzvy, seriál, Poslat text, tip', () => {
     const { html, text, predmet } = e();
     expect(predmet).toBe('Evo, jsi součástí komunity. Vítej v Krajce a chilli');
-    for (const s of ['Ranní espresso · 8:00', 'Večerní šálek čaje · 20:00', 'Obojí', 'Výzvy nejsou povinné', 'Na pokračování', 'Dnes píšu', 'Poslat text', 'Tip na první večer']) {
+    for (const s of ['Ranní espresso · 8:00', 'Večerní šálek čaje · 20:00', 'Obojí', 'Výzvy nejsou povinné', 'Na pokračování', 'Poslat text', 'Tip na první večer']) {
       expect(html, s).toContain(s);
     }
     expect(html).toContain(TIP);
-    for (const s of ['Ranní espresso v 8:00', 'Večerní šálek čaje ve 20:00', 'Na pokračování', 'Dnes píšu', 'Poslat text', TIP]) expect(text, s).toContain(s);
+    for (const s of ['Ranní espresso v 8:00', 'Večerní šálek čaje ve 20:00', 'Na pokračování', 'Poslat text', TIP]) expect(text, s).toContain(s);
   });
   it('vyznačí zvolenou frekvenci a dá odkaz na změnu', () => {
     expect(e({ frekvence: 'rano' }).html).toMatch(/Ranní espresso · 8:00<\/span><\/span><\/span> <span[^>]*>· tvoje volba/);
@@ -81,7 +81,9 @@ describe('Šablona uvítacího e-mailu', () => {
     const { html } = e();
     expect(html).toContain('<meta name="color-scheme" content="light only">');
     expect(html).toContain(`${web}/email/hlavicka-rano.jpg`);
-    expect(html).toContain(`${web}/email/dnes-pisu-rano.png`);
+    expect(html).toContain(`${web}/email/poslat-text-rano.png`);
+    expect(html).not.toContain('dnes-pisu');
+    expect(html).not.toContain('Dnes píšu');
     expect(html).toContain('u + .body .t1');
     let hloubka = 0, max = 0;
     for (const m of html.matchAll(/<span class="t1">|<\/span><\/span><\/span>/g)) {

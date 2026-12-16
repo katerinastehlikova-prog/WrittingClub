@@ -245,11 +245,9 @@ article.text .meta a:hover { color: var(--karmin); border-color: var(--karmin); 
 .vyzva-detail .dalsi-vyzvy { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; font-family: var(--kniha); font-size: 1.1rem; }
 .vyzva-detail .dalsi-vyzvy a { color: var(--inkoust); }
 
-/* Výzva dne v archivu a na Dnes píšu */
+/* Výzva dne v archivu */
 .vyzvy-seznam li.dnes a { color: var(--karmin); }
 .vyzvy-seznam li.dnes a::after { content: 'dnes'; margin-left: 0.8rem; font-family: var(--tenke); font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; vertical-align: middle; }
-.dnesni-vyzva { font-family: var(--kniha); font-size: 1.2rem; }
-.dnesni-vyzva a { color: var(--karmin); }
 
 /* Lajky */
 .lajk, .sdilet-vetu { display: inline-flex; font-family: var(--tenke); letter-spacing: 0.08em; align-items: center; gap: 0.5rem; margin-top: 2rem; padding: 0.6rem 1.3rem; border: 1px solid var(--karmin); border-radius: 999px; background: transparent; color: var(--karmin); font-size: 0.95rem; cursor: pointer; transition: background .2s, color .2s; }

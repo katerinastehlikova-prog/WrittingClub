@@ -1,3 +1,6 @@
+# Zrušená sekce Dnes píšu (16. 12. 2026) → úvod s výzvou dne
+/dnes-pisu /#vyzva-dne 301
+/dnes-pisu/ /#vyzva-dne 301
 # Staré adresy výzev (do 16. 12. 2026 podle textu) → sekce Výzvy. Nové adresy jsou podle data: /vyzvy/YYYY-MM-DD/
 /vyzvy/napis-scenu-ktera-zacina-vetou-tohle-jsem-ti/ /vyzvy/ 301
 /vyzvy/postava-najde-v-kapse-ciziho-kabatu-dopis-adresovany/ /vyzvy/ 301

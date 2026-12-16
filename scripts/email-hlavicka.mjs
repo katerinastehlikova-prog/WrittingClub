@@ -1,6 +1,6 @@
 // Vyrenderuje hlavičky e-mailů: public/email/hlavicka.jpg (noční Budoár – noční stůl s lampou a čajem)
 // a public/email/hlavicka-rano.jpg (světlý Budoár – espresso, zápisník a pero na lněném ubruse), obě s logem KRAJKA & CHILLI.
-// Plus tlačítka pro noční (dnes-pisu, poslat-text) i světlý e-mail (dnes-pisu-rano, poslat-text-rano).
+// Plus tlačítko Poslat text pro noční (poslat-text) i světlý e-mail (poslat-text-rano).
 // Logo je obrázek schválně: Gmail webová písma neumí a v tmavém režimu na iPhonu přebarvuje text, obrázky ne.
 // Spuštění: node scripts/email-hlavicka.mjs (potřebuje Playwright s Chromiem).
 import { chromium } from 'playwright';
@@ -57,8 +57,8 @@ a{display:inline-flex;align-items:center;box-sizing:border-box;height:44px;paddi
 </style></head><body><a>${text}</a></body></html>`;
 
 const prohlizec = await chromium.launch();
-for (const [soubor, text, plne, svetle] of [['dnes-pisu', 'Dnes píšu', true], ['poslat-text', 'Poslat text', false],
-  ['dnes-pisu-rano', 'Dnes píšu', true, true], ['poslat-text-rano', 'Poslat text', false, true]]) {
+for (const [soubor, text, plne, svetle] of [['poslat-text', 'Poslat text', true],
+  ['poslat-text-rano', 'Poslat text', true, true]]) {
   const s = await prohlizec.newPage({ deviceScaleFactor: 2 });
   await s.setContent(tlacitko(text, plne, svetle));
   await s.evaluate(() => document.fonts.ready);

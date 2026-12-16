@@ -35,7 +35,9 @@ describe('Ranní e-mail', () => {
     const h = email();
     expect(h).toContain('<meta name="color-scheme" content="light only">');
     expect(h).toContain(`${web}/email/hlavicka-rano.jpg`);
-    expect(h).toContain(`${web}/email/dnes-pisu-rano.png`);
+    expect(h).toContain(`${web}/email/poslat-text-rano.png`);
+    expect(h).not.toContain('dnes-pisu');
+    expect(h).not.toContain('Dnes píšu');
     expect(h).toContain(`background-image:linear-gradient(${BARVY_RANO.pozadi},${BARVY_RANO.pozadi})`);
     expect(h).toContain('u + .body .t1 { background-image:linear-gradient(#fff,#fff); mix-blend-mode:multiply; }');
     expect(h).toContain('u + .body .ti { color:#e4e5e0 !important; }'); // negativ inkoustu #1b1a1f

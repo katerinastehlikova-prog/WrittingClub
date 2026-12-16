@@ -48,12 +48,12 @@ const zpravy = prijemci.map((c) => {
 });
 
 console.log(`Neděle: ${nedele}. Registrovaných: ${registrovani.length}, ze secretu: ${zSecretu.length}, dnes odesíláme: ${zpravy.length} (denně ${prijemci.filter(denne).length}, týdně ${prijemci.filter((c) => c.frekvence === 'tydne').length}).`);
-if (denni) console.log(`Denní: nové ${denni.nove.length}, za závěsem ${denni.zavesNove}, píšících ${denni.pisou.length}`);
-if (tydenni) console.log(`Týdenní: nové ${tydenni.nove.length}, za závěsem ${tydenni.zavesNove}, píšících ${tydenni.pisou.length}`);
+if (denni) console.log(`Denní: nové ${denni.nove.length}, za závěsem ${denni.zavesNove}`);
+if (tydenni) console.log(`Týdenní: nové ${tydenni.nove.length}, za závěsem ${tydenni.zavesNove}`);
 
 if (env.DRY_RUN) {
   if (zpravy[0]) console.log(`Předmět: ${zpravy[0].subject}\n${zpravy[0].html}`);
   else console.log(sestav(await obsah(24), false, '').html);
   process.exit(0);
 }
-await odesli(zpravy, ['hlavicka.jpg', 'dnes-pisu.png', 'poslat-text.png']);
+await odesli(zpravy, ['hlavicka.jpg', 'poslat-text.png']);
