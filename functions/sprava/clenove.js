@@ -15,26 +15,31 @@ export async function onRequestPost({ request, env }) {
   const raw = email && (await env.PISU.get(klicClena(email)));
   if (!raw) return Response.json({ chyba: 'Člen nenalezen.' }, { status: 404 });
   const c = JSON.parse(raw);
+  // Vracíme nový stav člena (bez tokenu), aby ho správa hned ukázala. Cloudflare KV může
+  // pár desítek sekund po zápisu ještě vracet starou hodnotu, takže znovunačtení nestačí.
+  const vystup = (extra = {}) => { const { token, ...bezTokenu } = c; return Response.json({ ok: true, clen: bezTokenu, ...extra }); };
   if (akce === 'schvalit') {
-    c.stav = 'aktivni';
-    c.schvaleno = Date.now();
-    await env.PISU.put(klicClena(email), JSON.stringify(c));
-    return Response.json({ ok: true });
+    if (c.stav !== 'aktivni') {
+      c.stav = 'aktivni';
+      c.schvaleno = Date.now();
+      await env.PISU.put(klicClena(email), JSON.stringify(c));
+    }
+    return vystup();
   }
   if (akce === 'pozastavit' || akce === 'obnovit') {
     if (c.stav === 'ceka') return Response.json({ chyba: 'Člena nejdřív schval.' }, { status: 400 });
     c.stav = akce === 'pozastavit' ? 'pozastaveno' : 'aktivni';
     await env.PISU.put(klicClena(email), JSON.stringify(c));
-    return Response.json({ ok: true, stav: c.stav });
+    return vystup({ stav: c.stav });
   }
   if (FREKVENCE.includes(akce)) {
     c.frekvence = akce;
     await env.PISU.put(klicClena(email), JSON.stringify(c));
-    return Response.json({ ok: true, frekvence: c.frekvence });
+    return vystup({ frekvence: c.frekvence });
   }
   if (akce === 'zamitnout' || akce === 'odebrat') {
     await smazClena(env, c);
-    return Response.json({ ok: true });
+    return Response.json({ ok: true, smazano: true });
   }
   return Response.json({ chyba: 'Neznámá akce.' }, { status: 400 });
 }

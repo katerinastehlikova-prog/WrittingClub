@@ -108,6 +108,62 @@ test('registrace → schválení → člen je v seznamu pro večerní e-mail', a
   expect(prijemci.map((p) => p.email)).toContain('eva@example.cz');
 });
 
+// Ostrý Cloudflare KV vrací po zápisu ještě chvíli starou hodnotu. Simulujeme to tím, že přehled členů
+// po schválení dál hlásí „čeká“. Schválená členka i tak musí hned zmizet z čekajících a objevit se mezi členy.
+test('schválení členky drží, i když přehled chvíli vrací starý stav (KV)', async ({ page }) => {
+  await page.goto('/pridej-se/');
+  await page.fill('input[name=jmeno]', 'Olga Pomalá');
+  await page.fill('input[name=email]', 'olga@example.cz');
+  await page.check('input[name=vek]');
+  await page.check('input[name=souhlas]');
+  await page.click('#formular button[type=submit]');
+  await expect(page.locator('#ok')).toBeVisible();
+
+  await page.goto('/sprava-vstup/');
+  await page.fill('input[name=heslo]', HESLA.sprava);
+  await page.click('button[type=submit]');
+  await page.click('[data-zalozka=clenove]');
+  const radek = page.locator('#registrace li', { hasText: 'olga@example.cz' });
+  await expect(radek).toBeVisible();
+
+  // Od teď přehled vrací starý stav: olga pořád „ceka“.
+  await page.route('**/sprava/prehled', async (route) => {
+    const r = await route.fetch();
+    const d = await r.json();
+    for (const c of d.clenove) if (c.email === 'olga@example.cz') c.stav = 'ceka';
+    await route.fulfill({ response: r, json: d });
+  });
+  const znovuNacteno = page.waitForResponse('**/sprava/prehled');
+  await radek.locator('[data-clen=schvalit]').click();
+  await expect(page.locator('#clenove-hlaska')).toContainText('Schváleno: Olga Pomalá');
+  await expect(page.locator('#registrace')).not.toContainText('olga@example.cz');
+  await expect(page.locator('#clenove')).toContainText('Olga Pomalá');
+  // Ani po dalším načtení přehledu (se starými daty) se nevrátí mezi čekající.
+  await znovuNacteno;
+  await expect(page.locator('#registrace')).not.toContainText('olga@example.cz');
+  await page.unroute('**/sprava/prehled');
+});
+
+test('vypršelé přihlášení do správy: schválení řekne proč, místo aby tiše nic neudělalo', async ({ page, context }) => {
+  await page.goto('/pridej-se/');
+  await page.fill('input[name=jmeno]', 'Petra Odhlášená');
+  await page.fill('input[name=email]', 'petra@example.cz');
+  await page.check('input[name=vek]');
+  await page.check('input[name=souhlas]');
+  await page.click('#formular button[type=submit]');
+
+  await page.goto('/sprava-vstup/');
+  await page.fill('input[name=heslo]', HESLA.sprava);
+  await page.click('button[type=submit]');
+  await page.click('[data-zalozka=clenove]');
+  const radek = page.locator('#registrace li', { hasText: 'petra@example.cz' });
+  await expect(radek).toBeVisible();
+  await context.clearCookies();
+  await radek.locator('[data-clen=schvalit]').click();
+  await expect(page.locator('#clenove-hlaska')).toContainText('Přihlášení do správy vypršelo');
+  await expect(radek.locator('[data-clen=schvalit]')).toBeEnabled();
+});
+
 test('pozvánka Přiveď múzu: odkaz → registrace → ve správě je vidět, kdo koho přivedl', async ({ page, request }) => {
   const eva = (await (await request.get(`/api/odber?klic=${HESLA.email}`)).json()).find((p) => p.email === 'eva@example.cz');
   expect(eva.kod).toMatch(/^[a-z2-9]{6}$/);

@@ -34,6 +34,7 @@ import Base from '../../layouts/Base.astro';
       <h2 id="clenove-nadpis">Členové</h2>
       <div class="dlazdice" id="dlazdice"></div>
       <p class="poznamka" id="clenove-stav"></p>
+      <p class="hlaska-clena" id="clenove-hlaska" role="status" hidden></p>
       <h3 class="podnadpis">Čeká na schválení</h3>
       <ul id="registrace" class="sprava-vydane"></ul>
       <h3 class="podnadpis">Všichni členové</h3>
@@ -103,6 +104,9 @@ import Base from '../../layouts/Base.astro';
   table.clenove button { font-size: 0.7rem; background: none; border: 0; color: var(--karmin); cursor: pointer; text-decoration: underline; padding: 0 0.3rem; }
   .sprava-vydane { font-family: var(--kniha); font-size: 1.15rem; padding-left: 1.2rem; }
   .sprava-vydane li { margin: 0.6rem 0; }
+  .hlaska-clena { font-size: 0.9rem; padding: 0.6rem 0.9rem; border-left: 3px solid var(--karmin); background: #fff; }
+  .hlaska-clena.chyba { color: var(--karmin); }
+  .sprava-vydane button:disabled, table.clenove button:disabled { opacity: 0.5; cursor: wait; }
   .sprava-vydane button { margin-left: 0.8rem; font-size: 0.7rem; background: none; border: 0; color: var(--karmin); cursor: pointer; text-decoration: underline; }
 </style>
 <script>
@@ -301,13 +305,53 @@ import Base from '../../layouts/Base.astro';
     odkud: (c) => c.odkud || '', privedl: (c) => c.privedl || 0,
   };
 
-  async function akceClena(akce: string, email: string) {
-    const r = await fetch('/sprava/clenove', {
-      method: 'POST', credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ akce, email }),
-    });
-    if (!r.ok) alert('Nepovedlo se: ' + ((await r.json().catch(() => ({}))).chyba || r.status));
-    await nactiClenove();
+  // Změny z posledních pár minut. Cloudflare KV po zápisu ještě chvíli vrací starou hodnotu,
+  // takže znovunačtený přehled by schválenou členku ukázal zase jako čekající. Proto má přednost to, co vrátil server.
+  const ZMENY_PLATI = 3 * 60 * 1000;
+  const zmeny = new Map<string, { kdy: number; clen: Partial<Clen> | null }>();
+  function upravPodleZmen(seznam: Clen[]) {
+    const ted = Date.now();
+    for (const [email, z] of zmeny) if (ted - z.kdy > ZMENY_PLATI) zmeny.delete(email);
+    return seznam.filter((c) => !(zmeny.has(c.email) && zmeny.get(c.email)!.clen === null))
+      .map((c) => (zmeny.get(c.email)?.clen ? { ...c, ...zmeny.get(c.email)!.clen } : c));
+  }
+  function hlaskaClena(text: string, chyba = false) {
+    const el = $('clenove-hlaska');
+    el.textContent = text; el.hidden = false; el.classList.toggle('chyba', chyba);
+  }
+  const HOTOVO_CLEN: Record<string, string> = {
+    schvalit: 'Schváleno', zamitnout: 'Zamítnuto', odebrat: 'Odebráno', pozastavit: 'E-maily pozastaveny', obnovit: 'E-maily obnoveny',
+  };
+
+  async function akceClena(akce: string, email: string, tlacitko?: HTMLElement) {
+    const jmeno = clenove.find((c) => c.email === email)?.jmeno || email;
+    const tlacitka = tlacitko?.closest('li, tr')?.querySelectorAll<HTMLButtonElement>('button, select') || [];
+    tlacitka.forEach((b) => { b.disabled = true; });
+    let r: Response;
+    try {
+      r = await fetch('/sprava/clenove', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ akce, email }),
+      });
+    } catch {
+      tlacitka.forEach((b) => { b.disabled = false; });
+      return hlaskaClena(`Nepovedlo se spojit se serverem (${jmeno}). Zkus to znovu.`, true);
+    }
+    // Vypršelé přihlášení: middleware přesměruje na /sprava-vstup/ a fetch dostane HTML místo JSON.
+    if (r.redirected || !(r.headers.get('Content-Type') || '').includes('json')) {
+      tlacitka.forEach((b) => { b.disabled = false; });
+      return hlaskaClena('Přihlášení do správy vypršelo. Obnov stránku, přihlas se a zkus to znovu.', true);
+    }
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) {
+      tlacitka.forEach((b) => { b.disabled = false; });
+      return hlaskaClena(`Nepovedlo se (${jmeno}): ${d.chyba || r.status}`, true);
+    }
+    zmeny.set(email, { kdy: Date.now(), clen: d.smazano ? null : d.clen });
+    clenove = upravPodleZmen(clenove);
+    vykresliClenove();
+    hlaskaClena(`${HOTOVO_CLEN[akce] || 'Uloženo'}: ${jmeno}.${akce === 'schvalit' ? ' Přesunuto mezi všechny členy, e-maily začnou chodit od nejbližšího rozesílání.' : ''}`);
+    nactiClenove();
   }
 
   function vykresliTabulku() {
@@ -339,8 +383,30 @@ import Base from '../../layouts/Base.astro';
     const r = await fetch('/sprava/prehled', { credentials: 'same-origin' });
     if (!r.ok) { $('clenove-stav').textContent = 'Členy se nepodařilo načíst.'; return; }
     const d: { souhrn: Record<string, number>; zdroje?: Record<string, number>; clenove: Clen[]; autoriMimo: (Clen['prispevky'] & { jmeno: string })[]; lajkyNeuplne: boolean } = await r.json();
-    const s = d.souhrn;
-    clenove = d.clenove;
+    clenove = upravPodleZmen(d.clenove);
+    souhrnClenu = d.souhrn; zdrojeClenu = d.zdroje || {}; lajkyNeuplne = d.lajkyNeuplne;
+    vykresliClenove();
+    $('mimo').innerHTML = d.autoriMimo.length
+      ? d.autoriMimo.map((a) => `<li>${esc(a.jmeno)} · ${a.textu + a.zaves} ${a.textu + a.zaves === 1 ? 'text' : 'textů'} · ${a.lajku} lajků</li>`).join('')
+      : '<li>Nikdo, všichni autoři jsou v klubu.</li>';
+  }
+
+  let souhrnClenu: Record<string, number> = {};
+  let zdrojeClenu: Record<string, number> = {};
+  let lajkyNeuplne = false;
+  // Souhrn se dopočítá z aktuálního seznamu, aby seděl i hned po schválení.
+  function vykresliClenove() {
+    const ted = Date.now(), TYDEN = 7 * 24 * 60 * 60 * 1000;
+    const aktivni = clenove.filter((c) => c.stav === 'aktivni');
+    const f = (k: string) => aktivni.filter((c) => c.frekvence === k).length;
+    const s = {
+      ...souhrnClenu,
+      aktivni: aktivni.length, ceka: clenove.filter((c) => c.stav === 'ceka').length,
+      pozastaveno: clenove.filter((c) => c.stav === 'pozastaveno').length,
+      noviTyden: clenove.filter((c) => ted - c.registrovano < TYDEN).length,
+      rano: f('rano'), denne: f('denne'), obe: f('obe'), tydne: f('tydne'),
+    };
+    const d = { zdroje: zdrojeClenu, lajkyNeuplne };
     $('dlazdice').innerHTML = [
       [s.aktivni, 'aktivních členů'], [s.noviTyden, 'nových za 7 dní'], [s.ceka, 'čeká na schválení'],
       [s.pisiciTyden, 'psalo za 7 dní'], [s.rano || 0, 'jen ráno'], [s.denne, 'jen večer'], [s.obe || 0, 'ráno i večer'], [s.tydne, 'e-mail v neděli'],
@@ -352,14 +418,11 @@ import Base from '../../layouts/Base.astro';
     $('registrace').innerHTML = ceka.length ? ceka.map((c) => `<li><strong>${esc(c.jmeno)}</strong> · ${esc(c.email)} · ${popisFrekvence[c.frekvence]} · ${puvod(c)} · ${new Date(c.registrovano).toLocaleDateString('cs-CZ')}
       <button data-clen="schvalit" data-email="${esc(c.email)}">schválit</button><button data-clen="zamitnout" data-email="${esc(c.email)}">zamítnout</button></li>`).join('') : '<li>Nic nečeká.</li>';
     vykresliTabulku();
-    $('mimo').innerHTML = d.autoriMimo.length
-      ? d.autoriMimo.map((a) => `<li>${esc(a.jmeno)} · ${a.textu + a.zaves} ${a.textu + a.zaves === 1 ? 'text' : 'textů'} · ${a.lajku} lajků</li>`).join('')
-      : '<li>Nikdo, všichni autoři jsou v klubu.</li>';
   }
 
   document.addEventListener('change', (e) => {
     const el = e.target as HTMLSelectElement;
-    if (el.dataset.frekvence !== undefined) akceClena(el.value, el.dataset.email!);
+    if (el.dataset.frekvence !== undefined) akceClena(el.value, el.dataset.email!, el);
   });
 
   document.addEventListener('click', (e) => {
@@ -370,7 +433,7 @@ import Base from '../../layouts/Base.astro';
     }
     if (el.dataset.clen) {
       if ((el.dataset.clen === 'odebrat' || el.dataset.clen === 'zamitnout') && !confirm('Opravdu? Údaje člena se smažou.')) return;
-      akceClena(el.dataset.clen, el.dataset.email!);
+      akceClena(el.dataset.clen, el.dataset.email!, el);
     }
   });
   // ---------- Záložky ----------
