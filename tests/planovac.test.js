@@ -1,37 +1,59 @@
-// Cloudflare plánovač denních e-mailů (workers/planovac).
-import { describe, it, expect, vi } from 'vitest';
-import planovac, { spust, hodinaVPraze } from '../workers/planovac/index.js';
+// Přesné spouštění denních e-mailů: Worker (cron) → /api/planovac → GitHub workflow_dispatch.
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { slot, onRequestPost } from '../functions/api/planovac.js';
+import { zavolej } from '../workers/planovac/index.js';
 
-const kdy = (iso) => ({ scheduledTime: Date.parse(iso) });
-const spustene = async (iso) => {
-  const volani = [];
-  globalThis.fetch = vi.fn(async (url, o) => { volani.push({ url, telo: JSON.parse(o.body) }); return new Response(null, { status: 204 }); });
-  const cekej = [];
-  await planovac.scheduled(kdy(iso), { GITHUB_TOKEN: 'x' }, { waitUntil: (p) => cekej.push(p) });
-  await Promise.all(cekej);
-  return volani;
-};
+const kv = () => { const m = new Map(); return { get: async (k) => m.get(k) ?? null, put: async (k, v) => m.set(k, v), delete: async (k) => m.delete(k), m }; };
+const env = () => ({ PISU: kv(), GITHUB_TOKEN: 't', GITHUB_REPO: 'o/r' });
 
-describe('plánovač e-mailů', () => {
-  it('v zimě spustí večerní v 19 UTC a ranní v 7 UTC, ostatní běhy nic', async () => {
-    expect((await spustene('2026-12-17T19:00:00Z'))[0].url).toMatch(/vecerni-email\.yml\/dispatches$/);
-    expect((await spustene('2026-12-17T07:00:00Z'))[0].url).toMatch(/ranni-email\.yml\/dispatches$/);
-    expect(await spustene('2026-12-17T18:00:00Z')).toEqual([]);
-    expect(await spustene('2026-12-17T06:00:00Z')).toEqual([]);
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+describe('slot', () => {
+  it('zima: 19:00 a 07:00 UTC spustí večer / ráno, 18:00 a 06:00 UTC nic', () => {
+    expect(slot(new Date('2026-12-17T19:00:30Z'))).toEqual({ nazev: 'vecer', workflow: 'vecerni-email.yml', datum: '2026-12-17' });
+    expect(slot(new Date('2026-12-17T07:01:00Z')).workflow).toBe('ranni-email.yml');
+    expect(slot(new Date('2026-12-17T18:00:00Z'))).toBeNull();
+    expect(slot(new Date('2026-12-17T06:00:00Z'))).toBeNull();
   });
-  it('v létě spustí v 18 a 6 UTC', async () => {
-    expect((await spustene('2027-07-01T18:00:00Z'))[0].url).toMatch(/vecerni-email/);
-    expect((await spustene('2027-07-01T06:00:00Z'))[0].url).toMatch(/ranni-email/);
-    expect(await spustene('2027-07-01T19:00:00Z')).toEqual([]);
+  it('léto: 18:00 a 06:00 UTC', () => {
+    expect(slot(new Date('2027-07-01T18:00:00Z')).nazev).toBe('vecer');
+    expect(slot(new Date('2027-07-01T06:00:00Z')).nazev).toBe('rano');
   });
-  it('posílá ostrý běh přes plánovač na main', async () => {
-    const [v] = await spustene('2026-12-17T19:00:00Z');
-    expect(v.telo).toEqual({ ref: 'main', inputs: { zkouska: false, jen_mne: false, planovac: true } });
-  });
-  it('při chybě tokenu to nezkouší dokola', async () => {
-    const f = vi.fn(async () => new Response('Bad credentials', { status: 401 }));
-    expect(await spust('vecerni-email.yml', 'x', f)).toBe(false);
+  it('po 15 minutách už ne', () => expect(slot(new Date('2026-12-17T19:15:00Z'))).toBeNull());
+});
+
+describe('/api/planovac', () => {
+  it('spustí workflow jen jednou denně', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-12-17T19:00:20Z'));
+    const f = vi.fn(async () => new Response(null, { status: 204 })); vi.stubGlobal('fetch', f);
+    const e = env();
+    expect((await onRequestPost({ env: e })).status).toBe(202);
+    expect((await onRequestPost({ env: e })).status).toBe(200);
     expect(f).toHaveBeenCalledTimes(1);
+    const [url, o] = f.mock.calls[0];
+    expect(url).toBe('https://api.github.com/repos/o/r/actions/workflows/vecerni-email.yml/dispatches');
+    expect(JSON.parse(o.body)).toEqual({ ref: 'main', inputs: { zkouska: false, jen_mne: false, planovac: true } });
   });
-  it('hodina v Praze', () => expect(hodinaVPraze(new Date('2026-12-17T19:00:00Z'))).toBe(20));
+  it('mimo slot nic nevolá', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-12-17T12:00:00Z'));
+    const f = vi.fn(); vi.stubGlobal('fetch', f);
+    expect((await onRequestPost({ env: env() })).status).toBe(200);
+    expect(f).not.toHaveBeenCalled();
+  });
+  it('při chybě GitHubu značku smaže, aby šel další pokus', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-12-17T07:00:20Z'));
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('Resource not accessible', { status: 403 })));
+    const e = env();
+    expect((await onRequestPost({ env: e })).status).toBe(502);
+    expect(e.PISU.m.size).toBe(0);
+  });
+});
+
+describe('Worker', () => {
+  it('při 5xx zkusí znovu, pak skončí', async () => {
+    const f = vi.fn().mockResolvedValueOnce(new Response('x', { status: 502 })).mockResolvedValueOnce(new Response('ok', { status: 202 }));
+    expect(await zavolej(f, async () => {})).toBe(202);
+    expect(f).toHaveBeenCalledTimes(2);
+    expect(f.mock.calls[0][0]).toBe('https://krajkachilli.cz/api/planovac');
+  });
 });

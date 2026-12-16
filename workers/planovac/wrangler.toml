@@ -1,5 +1,5 @@
-# Samostatný Worker (ne součást Pages). Nasazení: npx wrangler deploy -c workers/planovac/wrangler.toml
-# Token: npx wrangler secret put GITHUB_TOKEN -c workers/planovac/wrangler.toml
+# Samostatný Worker (ne součást Pages), bez tajemství. Nasazení: npx wrangler deploy -c workers/planovac/wrangler.toml
+# (nebo v dashboardu: Workers → Create → vložit index.js → Settings → Triggers → Cron).
 name = "krajkachilli-planovac"
 main = "index.js"
 compatibility_date = "2026-12-01"
