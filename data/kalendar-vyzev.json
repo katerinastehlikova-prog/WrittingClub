@@ -1,0 +1,1586 @@
+{
+ "temata": {
+  "2026-12": {
+   "tema": "Drzé Vánoce",
+   "popis": "Slunovrat, Vánoce a Silvestr. Drze, vesele a s chutí."
+  },
+  "2027-01": {
+   "tema": "Nový list",
+   "popis": "Nový rok, zima, ticho a předsevzetí."
+  },
+  "2027-02": {
+   "tema": "Maska a srdce",
+   "popis": "Masopust (9. 2.), Valentýn (14. 2.), přetvářka a odvaha."
+  },
+  "2027-03": {
+   "tema": "Kapitola první",
+   "popis": "Březen, měsíc knihy. Jaro, Den poezie (21. 3.), Velikonoce (26.–29. 3.)."
+  },
+  "2027-04": {
+   "tema": "Lži a kouzla",
+   "popis": "Apríl, jarní čáry, Den knihy (23. 4.) a pálení čarodějnic."
+  },
+  "2027-05": {
+   "tema": "Lásky čas",
+   "popis": "První máj, rozkvetlé stromy, Den matek (9. 5.)."
+  },
+  "2027-06": {
+   "tema": "Nejkratší noc",
+   "popis": "Začátek léta, slunovrat (21. 6.), svatojánská noc, konec školy."
+  },
+  "2027-07": {
+   "tema": "Pohlednice",
+   "popis": "Prázdniny, cesty, státní svátky 5. a 6. 7."
+  },
+  "2027-08": {
+   "tema": "Padající hvězda",
+   "popis": "Perseidy (12.–13. 8.), pátek 13., konec léta."
+  },
+  "2027-09": {
+   "tema": "Cizí deník",
+   "popis": "Návrat do školy a práce, babí léto, vinobraní, sv. Václav (28. 9.)."
+  },
+  "2027-10": {
+   "tema": "Co straší",
+   "popis": "Mlhy, 28. říjen, Halloween a změna času (31. 10.)."
+  },
+  "2027-11": {
+   "tema": "Měsíc románu",
+   "popis": "Každý den jeden krok k novele, výzvy ale fungují i samostatně. Dušičky, sv. Martin, 17. listopad."
+  },
+  "2027-12": {
+   "tema": "Dárek",
+   "popis": "Advent, Mikuláš, Lucie, Vánoce a Silvestr."
+  }
+ },
+ "dny": {
+  "2026-12-15": {
+   "vecer": "Popiš noc ve městě očima pouliční lampy.",
+   "rano": "Napiš první větu románu, který nikdy nedopíšeš."
+  },
+  "2026-12-16": {
+   "vecer": "Čarodějka odmítne zachránit království. Má lepší plán.",
+   "rano": "Jedna věta: drak si stěžuje na zákaznické lince."
+  },
+  "2026-12-17": {
+   "vecer": "Babička zakládá punkovou kapelu. První zkouška.",
+   "rano": "Ranní kafe jako superhrdina. Jaká je jeho slabina?"
+  },
+  "2026-12-18": {
+   "vecer": "Detektivka, kde se pachatel chce nechat chytit. Jenže ho nikdo nehledá.",
+   "rano": "Tři věty: detektiv se probudí a jeho klobouk je pryč."
+  },
+  "2026-12-19": {
+   "vecer": "Robot dostane výpověď a založí odbory.",
+   "rano": "Dialog dvou ponožek po praní. Třetí chybí."
+  },
+  "2026-12-20": {
+   "vecer": "Sousedi si vánočními světýlky blikají vzkazy. Co si píšou?",
+   "rano": "První věta románu o sněhulákovi s velkými ambicemi."
+  },
+  "2026-12-21": {
+   "vecer": "Nejdelší noc roku. Hvězdy stávkují a někdo musí svítit za ně.",
+   "rano": "Nejkratší den roku. Postava ho celý prožije v pěti větách."
+  },
+  "2026-12-22": {
+   "vecer": "Úřad pro splněná přání má otevřeno jen dnes. Fronta je dlouhá.",
+   "rano": "Popiš ulici očima mimozemšťana na první výpravě."
+  },
+  "2026-12-23": {
+   "vecer": "Ježíškova pošta. Jeden dopis je tak drzý, že se mu nedá odolat.",
+   "rano": "Inzerát: Čarodějnice hledá učně. Jaké má podmínky?"
+  },
+  "2026-12-24": {
+   "vecer": "Štědrý večer. Někdo u stolu konečně řekne, co si myslí. Všichni zatleskají.",
+   "rano": "Štědré ráno. Kapr ve vaně plánuje útěk."
+  },
+  "2026-12-25": {
+   "vecer": "Dárek pod stromkem otevře portál. Rodina ho chce reklamovat.",
+   "rano": "Rozhovor s vánočním stromkem, který se cítí jako rocková hvězda."
+  },
+  "2026-12-26": {
+   "vecer": "Den po Vánocích. Tři sourozenci plánují útěk od stolu jako bankovní loupež.",
+   "rano": "Skřítek píše recenzi na Santovu dílnu. Pět hvězd, nebo žádná."
+  },
+  "2026-12-27": {
+   "vecer": "Postava poprvé nahlas řekne, co chce. A dostane to.",
+   "rano": "Postava najde v kapse lístek, který tam nedala. Co na něm stojí?"
+  },
+  "2026-12-28": {
+   "vecer": "Někdo po městě tajně dělá dobré skutky. Policie po něm pátrá.",
+   "rano": "Inzerát: Rytíř hledá dobrodružství, nejpozději do pátku."
+  },
+  "2026-12-29": {
+   "vecer": "Kočka vede domácnost. Lidi jsou na zkušební době.",
+   "rano": "Ranní ulice jen zvuky. Jeden z nich do ní nepatří."
+  },
+  "2026-12-30": {
+   "vecer": "Vesmírná stanice slaví Nový rok podle šesti kalendářů. Hádka začíná.",
+   "rano": "Poslední zápis cestovatele v čase. Jen tři věty."
+  },
+  "2026-12-31": {
+   "vecer": "Silvestr. Deset minut do půlnoci a hrdinka stihne ještě jednu šílenost.",
+   "rano": "Poslední ráno roku. Postava zakope časovou schránku. Co do ní dá?"
+  },
+  "2027-01-01": {
+   "vecer": "Předsevzetí si strč za klobouk. Napiš, co uděláš místo nich.",
+   "rano": "Deset slov, která dnes nechceš slyšet. Udělej z nich báseň."
+  },
+  "2027-01-02": {
+   "vecer": "Poruš předsevzetí ještě dnes. Ve třech větách.",
+   "rano": "Co je v kapse kabátu, který jsi dlouho neměl(a) na sobě?"
+  },
+  "2027-01-03": {
+   "vecer": "Sníh, ticho a jedna stopa, která tu nemá co dělat.",
+   "rano": "Tvoje dnešní nálada jako předpověď počasí."
+  },
+  "2027-01-04": {
+   "vecer": "32. ledna. Nikdo si nevšiml. Kromě tebe.",
+   "rano": "Napiš pravidlo, které dnes porušíš."
+  },
+  "2027-01-05": {
+   "vecer": "Dopis sobě do prosince 2027. Ať je drzý.",
+   "rano": "Jedna postava, jedno tajemství, jedna věta."
+  },
+  "2027-01-06": {
+   "vecer": "Tři králové nesou dary. Ani jeden není legální.",
+   "rano": "Napiš odstavec bez písmene „e“."
+  },
+  "2027-01-07": {
+   "vecer": "Vyhozený stromek se mstí.",
+   "rano": "Popiš souseda tak, aby se nepoznal."
+  },
+  "2027-01-08": {
+   "vecer": "Dva lidé u krbu. Jeden lže úplně o všem.",
+   "rano": "Co si holub na parapetu myslí o tvém životě?"
+  },
+  "2027-01-09": {
+   "vecer": "Leden v posilovně očima stroje, který se směje.",
+   "rano": "Napiš řeč na vlastní rozlučce. Smí být vtipná."
+  },
+  "2027-01-10": {
+   "vecer": "Pod ledem něco klepe.",
+   "rano": "Haiku o pondělí. Zlé, ale slušné."
+  },
+  "2027-01-11": {
+   "vecer": "Báseň o sněhu, která nesmí být hezká.",
+   "rano": "Manifest lenochů. Tři body, víc se nechce."
+  },
+  "2027-01-12": {
+   "vecer": "Soused, lopata a válka, kterou nikdo nevyhlásil.",
+   "rano": "Popiš barvu, kterou ještě nikdo nepojmenoval."
+  },
+  "2027-01-13": {
+   "vecer": "Kolonie na Marsu slaví výročí. Někdo jim zkazí párty.",
+   "rano": "Dopis sobě před deseti lety. Nejvýš pět vět."
+  },
+  "2027-01-14": {
+   "vecer": "Scéna na jeden čaj. Pak už nikdo nepije čaj.",
+   "rano": "Vymysli slovo, které čeština potřebuje. I s definicí."
+  },
+  "2027-01-15": {
+   "vecer": "Hotel zapadaný sněhem. Jeden host není host.",
+   "rano": "Napiš reklamaci na dnešní počasí."
+  },
+  "2027-01-16": {
+   "vecer": "Člověk popsaný jen obsahem jeho kufru.",
+   "rano": "Kdo ti dnes ráno chyběl? Jedna věta, žádné jméno."
+  },
+  "2027-01-17": {
+   "vecer": "Mluví o počasí. Myslí na vraždu.",
+   "rano": "Popiš místnost, kde sedíš, jako místo činu."
+  },
+  "2027-01-18": {
+   "vecer": "Zimní královna zjistí, co je teplo. A nechce zpátky.",
+   "rano": "Titulek na první stranu novin o něčem banálním z tvého rána."
+  },
+  "2027-01-19": {
+   "vecer": "Sto slov. Poslední vločka. Žádný kýč.",
+   "rano": "Postava se probudí v cizím bytě. Co vidí jako první?"
+  },
+  "2027-01-20": {
+   "vecer": "Stěhuješ se. Co tu bývalému necháš schválně?",
+   "rano": "Seznam věcí, které jsi kdy ztratil(a). Poslední vymysli."
+  },
+  "2027-01-21": {
+   "vecer": "Fotoalbum v kontejneru. Kdo a proč?",
+   "rano": "Dva lidi ve výtahu. Ani jeden neřekne, co chce."
+  },
+  "2027-01-22": {
+   "vecer": "Lanovka se zasekla. Dva cizí lidé, hodina ticha.",
+   "rano": "Napiš větu, kterou by tvoje babička nerozdýchala."
+  },
+  "2027-01-23": {
+   "vecer": "Jak přežít leden. Bez jediné rady.",
+   "rano": "Popiš snídani jako přísný kritik z Michelinu."
+  },
+  "2027-01-24": {
+   "vecer": "Stopa ve sněhu vede tam. Zpátky ne.",
+   "rano": "Napiš konec pohádky, kde vyhraje drak."
+  },
+  "2027-01-25": {
+   "vecer": "Tři ráno. Nespíš ty a nespí ani ona.",
+   "rano": "Pět minut psaní tou horší rukou. Co vyleze?"
+  },
+  "2027-01-26": {
+   "vecer": "Zavolej mámě. A napiš, co jí nikdy neřekneš.",
+   "rano": "Co by na tvoje dnešní plány řekla tvoje šedesátiletá verze?"
+  },
+  "2027-01-27": {
+   "vecer": "Okna naproti. Někdo se dívá.",
+   "rano": "Napiš pozvánku na večírek, kam nikdo nechce jít."
+  },
+  "2027-01-28": {
+   "vecer": "Kočka píše stížnost. Na tebe.",
+   "rano": "Popiš zvuk, který tě dnes probudil. Nesmíš ho pojmenovat."
+  },
+  "2027-01-29": {
+   "vecer": "„Vím, co jsi dělala na Silvestra.“ Pokračuj.",
+   "rano": "Poslední zpráva v telefonu je první věta thrilleru. Pokračuj."
+  },
+  "2027-01-30": {
+   "vecer": "Vymaž si jednu zimu z hlavy. Kterou?",
+   "rano": "Napiš slib, který nedodržíš. Krásně."
+  },
+  "2027-01-31": {
+   "vecer": "Konec ledna. Konečně udělej tu blbost.",
+   "rano": "Postava lže. Napiš jen to, co říká."
+  },
+  "2027-02-01": {
+   "vecer": "Postava poprvé nasadí masku a zjistí, že se v ní cítí víc sama sebou.",
+   "rano": "Tvůj den jako upoutávka na film. Tři věty, hluboký hlas."
+  },
+  "2027-02-02": {
+   "vecer": "Hromnice: postava dostane navíc jednu hodinu světla denně. Co s ní udělá?",
+   "rano": "Proč dnes nepůjdeš do práce? Vymysli tu nejlepší výmluvu."
+  },
+  "2027-02-03": {
+   "vecer": "Detektivka: na plese mají všichni masky. Vrah taky.",
+   "rano": "Co stojí na lístku, který někdo zapomněl v knize z knihovny?"
+  },
+  "2027-02-04": {
+   "vecer": "Milostný dopis bez podpisu dorazí na špatnou adresu.",
+   "rano": "Popiš ruce někoho, koho jsi včera potkal(a)."
+  },
+  "2027-02-05": {
+   "vecer": "Masopustní průvod jde vesnicí a pod jednou maskou je někdo, kdo tam nemá být.",
+   "rano": "Napiš antimotivační citát. Ať to štípe."
+  },
+  "2027-02-06": {
+   "vecer": "Humor: nejhorší první rande v dějinách, vyprávěné oběma stranami.",
+   "rano": "Scéna, kde se nic nestane. A přesto je napínavá."
+  },
+  "2027-02-07": {
+   "vecer": "Napiš báseň o rukavici, která ztratila tu druhou.",
+   "rano": "Ráno ti volá neznámé číslo. Kdo to je?"
+  },
+  "2027-02-08": {
+   "vecer": "Sci-fi: seznamka páruje lidi podle snů. Postava dostane shodu sama se sebou.",
+   "rano": "Sedm slov o tvém městě. Žádné hezké."
+  },
+  "2027-02-09": {
+   "vecer": "Masopustní úterý: poslední noc, kdy se smí všechno. Zítra začíná půst.",
+   "rano": "Napiš smuteční řeč za věc, kterou dnes vyhodíš."
+  },
+  "2027-02-10": {
+   "vecer": "Popeleční středa: postava se na čtyřicet dní něčeho vzdá. Čeho a proč?",
+   "rano": "Co by o tobě řekla tvoje kočka? Nebo kaktus."
+  },
+  "2027-02-11": {
+   "vecer": "Dva lidé si v kavárně omylem vymění telefony.",
+   "rano": "Jedna věta pro cizího člověka. Zkus ji dnes říct nahlas."
+  },
+  "2027-02-12": {
+   "vecer": "Fantasy: kouzelník prodává lektvar lásky, ale působí jen na prodavače.",
+   "rano": "Začni větou „Tohle nikomu neříkej…“"
+  },
+  "2027-02-13": {
+   "vecer": "Postava kupuje květiny pro člověka, kterého nikdy neviděla.",
+   "rano": "Napiš první větu románu, který nikdy nedopíšeš."
+  },
+  "2027-02-14": {
+   "vecer": "Valentýn proti srsti: láska, která nemá šťastný konec, a přesto je krásná.",
+   "rano": "Popiš svoje ranní kafe, jako by to byl jed."
+  },
+  "2027-02-15": {
+   "vecer": "Humor: den po Valentýnu v obchodě se zlevněnými srdíčky.",
+   "rano": "Pět minut bez jediné tečky. Jen piš."
+  },
+  "2027-02-16": {
+   "vecer": "Postava najde staré milostné dopisy svých rodičů. Nejsou psané tomu druhému.",
+   "rano": "Napiš oficiální stížnost na budík. S razítkem."
+  },
+  "2027-02-17": {
+   "vecer": "Mikropovídka do 100 slov, která celá proběhne během jednoho pohledu.",
+   "rano": "Tři věci, které dnes neuděláš. A proč je to správně."
+  },
+  "2027-02-18": {
+   "vecer": "Detektiv se zamiluje do hlavní podezřelé. Ona to ví.",
+   "rano": "Vymysli jméno pro postavu, která tě dnes cestou naštve."
+  },
+  "2027-02-19": {
+   "vecer": "Dva lidé tančí, ačkoli ani jeden tančit neumí.",
+   "rano": "Napiš zprávu, kterou nikdy neodešleš."
+  },
+  "2027-02-20": {
+   "vecer": "Popiš polibek jen pomocí chuti.",
+   "rano": "Popiš svoje boty. Kam by šly, kdyby to bylo na nich?"
+  },
+  "2027-02-21": {
+   "vecer": "Sci-fi: robotka v domově seniorů se učí, co je stesk.",
+   "rano": "Jedna věta, sedm slov, žádné přídavné jméno."
+  },
+  "2027-02-22": {
+   "vecer": "Dvě sestry se po letech sejdou na pohřbu a dořeší starý spor.",
+   "rano": "Napiš dnešní horoskop. Krutě upřímný."
+  },
+  "2027-02-23": {
+   "vecer": "Napiš příběh ve formě inzerátu na seznamce.",
+   "rano": "Co by o tobě vypověděl tvůj polštář?"
+  },
+  "2027-02-24": {
+   "vecer": "Fantasy: drak, který místo zlata hromadí ztracené rukavice.",
+   "rano": "Napiš recept na dobrý den. Ingredience v gramech."
+  },
+  "2027-02-25": {
+   "vecer": "Postava zjistí, že partner má druhý život. Je lepší než ten první?",
+   "rano": "Vezmi první větu z knihy, co máš nejblíž, a odboč s ní jinam."
+  },
+  "2027-02-26": {
+   "vecer": "Noční vlak, kupé pro dva a cizinec, který zná tvoje jméno.",
+   "rano": "Popiš ranní ulici jen zvuky."
+  },
+  "2027-02-27": {
+   "vecer": "Báseň o lásce, ve které slovo „láska“ ani jednou nepadne.",
+   "rano": "Napiš inzerát: Prodám včerejšek, zachovalý."
+  },
+  "2027-02-28": {
+   "vecer": "Maska padá: postava řekne pravdu, kterou celý měsíc skrývala.",
+   "rano": "Dialog kávy a čaje. Kdo vyhraje?"
+  },
+  "2027-03-01": {
+   "vecer": "Napiš první kapitolu knihy, kterou nikdy nenapíšeš.",
+   "rano": "Napiš omluvu někomu, kdo si ji nezaslouží."
+  },
+  "2027-03-02": {
+   "vecer": "Postava najde v antikvariátu knihu, ve které je popsaný její vlastní život.",
+   "rano": "Deset slov, která dnes nechceš slyšet. Udělej z nich báseň."
+  },
+  "2027-03-03": {
+   "vecer": "Detektivka: z knihovny zmizela kniha, kterou si 40 let nikdo nepůjčil.",
+   "rano": "Co je v kapse kabátu, který jsi dlouho neměl(a) na sobě?"
+  },
+  "2027-03-04": {
+   "vecer": "Popiš první jarní den očima někoho, kdo celou zimu nevyšel z domu.",
+   "rano": "Tvoje dnešní nálada jako předpověď počasí."
+  },
+  "2027-03-05": {
+   "vecer": "Knihkupectví po zavírací době a dva lidé, kteří sáhli po stejné knize.",
+   "rano": "Napiš pravidlo, které dnes porušíš."
+  },
+  "2027-03-06": {
+   "vecer": "Humor: spisovatelka chce napsat jedinou větu a všechno se spiklo proti ní.",
+   "rano": "Jedna postava, jedno tajemství, jedna věta."
+  },
+  "2027-03-07": {
+   "vecer": "Dopis dorazí se zpožděním třiceti let.",
+   "rano": "Napiš odstavec bez písmene „e“."
+  },
+  "2027-03-08": {
+   "vecer": "MDŽ: žena během jednoho dne udělá věc, na kterou čekala celý život.",
+   "rano": "Popiš souseda tak, aby se nepoznal."
+  },
+  "2027-03-09": {
+   "vecer": "Sci-fi: knihy jsou zakázané a postava je pašuje ve vlastní paměti.",
+   "rano": "Co si holub na parapetu myslí o tvém životě?"
+  },
+  "2027-03-10": {
+   "vecer": "Napiš báseň o semínku, které nechce vyklíčit.",
+   "rano": "Napiš řeč na vlastní rozlučce. Smí být vtipná."
+  },
+  "2027-03-11": {
+   "vecer": "Postava píše deník a do každého zápisu schová jednu lež.",
+   "rano": "Haiku o pondělí. Zlé, ale slušné."
+  },
+  "2027-03-12": {
+   "vecer": "Fantasy: kniha kouzel funguje, jen když ji čte někdo zamilovaný.",
+   "rano": "Manifest lenochů. Tři body, víc se nechce."
+  },
+  "2027-03-13": {
+   "vecer": "Vypravěč osloví čtenáře přímo a něco po něm chce.",
+   "rano": "Popiš barvu, kterou ještě nikdo nepojmenoval."
+  },
+  "2027-03-14": {
+   "vecer": "Mikropovídka do 100 slov, kde každá věta začíná dalším písmenem abecedy.",
+   "rano": "Dopis sobě před deseti lety. Nejvýš pět vět."
+  },
+  "2027-03-15": {
+   "vecer": "Postava dostane zprávu od autora své oblíbené knihy. Autor je sto let mrtvý.",
+   "rano": "Vymysli slovo, které čeština potřebuje. I s definicí."
+  },
+  "2027-03-16": {
+   "vecer": "Humor: kniha píše recenzi na svého čtenáře.",
+   "rano": "Napiš reklamaci na dnešní počasí."
+  },
+  "2027-03-17": {
+   "vecer": "Dva cizí lidé si píšou vzkazy na okraje knihy z knihovny. Potkají se?",
+   "rano": "Kdo ti dnes ráno chyběl? Jedna věta, žádné jméno."
+  },
+  "2027-03-18": {
+   "vecer": "Detektivka: vrah nechává na místě činu verše.",
+   "rano": "Popiš místnost, kde sedíš, jako místo činu."
+  },
+  "2027-03-19": {
+   "vecer": "Březnová bouřka a na dveře zaklepe někdo promočený na kost.",
+   "rano": "Titulek na první stranu novin o něčem banálním z tvého rána."
+  },
+  "2027-03-20": {
+   "vecer": "Rovnodennost: napiš příběh ze dvou stejně dlouhých polovin, denní a noční.",
+   "rano": "Postava se probudí v cizím bytě. Co vidí jako první?"
+  },
+  "2027-03-21": {
+   "vecer": "Den poezie: báseň, která dává smysl i čtená po verších odzadu.",
+   "rano": "Seznam věcí, které jsi kdy ztratil(a). Poslední vymysli."
+  },
+  "2027-03-22": {
+   "vecer": "Popiš řeku, která se po zimě probouzí, jako by to byla postava.",
+   "rano": "Dva lidi ve výtahu. Ani jeden neřekne, co chce."
+  },
+  "2027-03-23": {
+   "vecer": "Postava má seznam věcí, které nikdy neřekla nahlas. Dnes jednu řekne.",
+   "rano": "Napiš větu, kterou by tvoje babička nerozdýchala."
+  },
+  "2027-03-24": {
+   "vecer": "Sci-fi: v roce 2127 někdo najde tvůj text z roku 2027. Co si z něj vyvodí?",
+   "rano": "Popiš snídani jako přísný kritik z Michelinu."
+  },
+  "2027-03-25": {
+   "vecer": "Babička peče a mezitím vypráví něco, co nikdo nesměl vědět.",
+   "rano": "Napiš konec pohádky, kde vyhraje drak."
+  },
+  "2027-03-26": {
+   "vecer": "Velký pátek: postava musí do neděle odčinit jednu velkou chybu.",
+   "rano": "Pět minut psaní tou horší rukou. Co vyleze?"
+  },
+  "2027-03-27": {
+   "vecer": "Bílá sobota: scéna, ve které se nic neděje, a přesto je napínavá.",
+   "rano": "Co by na tvoje dnešní plány řekla tvoje šedesátiletá verze?"
+  },
+  "2027-03-28": {
+   "vecer": "V noci se posunuly hodiny a postava ztratila hodinu. Kde byla?",
+   "rano": "Napiš pozvánku na večírek, kam nikdo nechce jít."
+  },
+  "2027-03-29": {
+   "vecer": "Humor: velikonoční zvyky vysvětlené mimozemšťanovi, který je bere až moc vážně.",
+   "rano": "Popiš zvuk, který tě dnes probudil. Nesmíš ho pojmenovat."
+  },
+  "2027-03-30": {
+   "vecer": "Napiš o něčem, co se znovu narodilo: strom, vztah nebo nápad.",
+   "rano": "Poslední zpráva v telefonu je první věta thrilleru. Pokračuj."
+  },
+  "2027-03-31": {
+   "vecer": "Konec měsíce knihy: napiš poslední stránku knihy, kterou jsi začala 1. března.",
+   "rano": "Napiš slib, který nedodržíš. Krásně."
+  },
+  "2027-04-01": {
+   "vecer": "Apríl: vypravěč celou dobu lže a čtenář to pozná až v poslední větě.",
+   "rano": "Postava lže. Napiš jen to, co říká."
+  },
+  "2027-04-02": {
+   "vecer": "Dva lidé se vsadí. Kdo prohraje, splní tomu druhému jedno přání.",
+   "rano": "Tvůj den jako upoutávka na film. Tři věty, hluboký hlas."
+  },
+  "2027-04-03": {
+   "vecer": "Humor: aprílový žert, který se úplně vymkl kontrole.",
+   "rano": "Proč dnes nepůjdeš do práce? Vymysli tu nejlepší výmluvu."
+  },
+  "2027-04-04": {
+   "vecer": "Postava zjistí, že jí nejlepší přítel roky lhal. Z dobrého důvodu.",
+   "rano": "Co stojí na lístku, který někdo zapomněl v knize z knihovny?"
+  },
+  "2027-04-05": {
+   "vecer": "Popiš jarní déšť tak, aby ho čtenář cítil na kůži.",
+   "rano": "Popiš ruce někoho, koho jsi včera potkal(a)."
+  },
+  "2027-04-06": {
+   "vecer": "Detektivka: alibi je dokonalé. Právě proto je podezřelé.",
+   "rano": "Napiš antimotivační citát. Ať to štípe."
+  },
+  "2027-04-07": {
+   "vecer": "Fantasy: v zemi, kde lež fyzicky bolí, někdo lže každý den.",
+   "rano": "Scéna, kde se nic nestane. A přesto je napínavá."
+  },
+  "2027-04-08": {
+   "vecer": "Výslech, kde vyšetřovatel ví víc, než přiznává.",
+   "rano": "Ráno ti volá neznámé číslo. Kdo to je?"
+  },
+  "2027-04-09": {
+   "vecer": "Večírek, kde každý hraje někoho jiného.",
+   "rano": "Sedm slov o tvém městě. Žádné hezké."
+  },
+  "2027-04-10": {
+   "vecer": "Báseň o stromě, který rozkvetl dřív, než měl.",
+   "rano": "Napiš smuteční řeč za věc, kterou dnes vyhodíš."
+  },
+  "2027-04-11": {
+   "vecer": "Postava se živí jako falešná snoubenka na objednávku. Tentokrát to přestává být hra.",
+   "rano": "Co by o tobě řekla tvoje kočka? Nebo kaktus."
+  },
+  "2027-04-12": {
+   "vecer": "Sci-fi: implantát pípne, když někdo lže. Postavě se rozbil.",
+   "rano": "Jedna věta pro cizího člověka. Zkus ji dnes říct nahlas."
+  },
+  "2027-04-13": {
+   "vecer": "Humor: v zahrádkářské kolonii se schyluje k válce o plot.",
+   "rano": "Začni větou „Tohle nikomu neříkej…“"
+  },
+  "2027-04-14": {
+   "vecer": "Mikropovídka do 100 slov s nespolehlivým vypravěčem.",
+   "rano": "Napiš první větu románu, který nikdy nedopíšeš."
+  },
+  "2027-04-15": {
+   "vecer": "Postava dostane dopis z budoucnosti s jediným varováním.",
+   "rano": "Popiš svoje ranní kafe, jako by to byl jed."
+  },
+  "2027-04-16": {
+   "vecer": "Věštkyně na jarmarku předpoví budoucnost a jedna věštba se splní hned.",
+   "rano": "Pět minut bez jediné tečky. Jen piš."
+  },
+  "2027-04-17": {
+   "vecer": "Napiš recept, ve kterém ingredience vyprávějí příběh rodiny.",
+   "rano": "Napiš oficiální stížnost na budík. S razítkem."
+  },
+  "2027-04-18": {
+   "vecer": "Humor: duch straší v domě, kde se nikdo nebojí.",
+   "rano": "Tři věci, které dnes neuděláš. A proč je to správně."
+  },
+  "2027-04-19": {
+   "vecer": "Dva lidé uvíznou v zahradnictví během jarní bouřky.",
+   "rano": "Vymysli jméno pro postavu, která tě dnes cestou naštve."
+  },
+  "2027-04-20": {
+   "vecer": "Detektivka: z vesnické soutěže v pečení zmizela první cena.",
+   "rano": "Napiš zprávu, kterou nikdy neodešleš."
+  },
+  "2027-04-21": {
+   "vecer": "Jediným svědkem zločinu je papoušek.",
+   "rano": "Popiš svoje boty. Kam by šly, kdyby to bylo na nich?"
+  },
+  "2027-04-22": {
+   "vecer": "Den Země: příběh z pohledu planety, která už má dost.",
+   "rano": "Jedna věta, sedm slov, žádné přídavné jméno."
+  },
+  "2027-04-23": {
+   "vecer": "Den knihy: postava vstoupí do své oblíbené knihy a zjistí, že se tam nikdo nemá dobře.",
+   "rano": "Napiš dnešní horoskop. Krutě upřímný."
+  },
+  "2027-04-24": {
+   "vecer": "Báseň o prvním dni bez kabátu.",
+   "rano": "Co by o tobě vypověděl tvůj polštář?"
+  },
+  "2027-04-25": {
+   "vecer": "Sci-fi: někdo pěstuje poslední včelu na světě.",
+   "rano": "Napiš recept na dobrý den. Ingredience v gramech."
+  },
+  "2027-04-26": {
+   "vecer": "Postava musí strávit celý den s člověkem, kterého nesnáší. Večer je všechno jinak.",
+   "rano": "Vezmi první větu z knihy, co máš nejblíž, a odboč s ní jinam."
+  },
+  "2027-04-27": {
+   "vecer": "Monolog čarodějnice, která se chystá na svou poslední noc.",
+   "rano": "Popiš ranní ulici jen zvuky."
+  },
+  "2027-04-28": {
+   "vecer": "Humor: rodinná porada o tom, kdo letos upálí čarodějnici.",
+   "rano": "Napiš inzerát: Prodám včerejšek, zachovalý."
+  },
+  "2027-04-29": {
+   "vecer": "Fantasy: čarodějnice se sejdou po sto letech a jedna chybí.",
+   "rano": "Dialog kávy a čaje. Kdo vyhraje?"
+  },
+  "2027-04-30": {
+   "vecer": "Pálení čarodějnic: ohně hoří, lidé tančí a někdo zmizí do lesa.",
+   "rano": "Napiš omluvu někomu, kdo si ji nezaslouží."
+  },
+  "2027-05-01": {
+   "vecer": "Polibek pod rozkvetlou třešní, který něco změní.",
+   "rano": "Deset slov, která dnes nechceš slyšet. Udělej z nich báseň."
+  },
+  "2027-05-02": {
+   "vecer": "Báseň, která začíná „Byl pozdní večer“ a pokračuje úplně jinak než Máj.",
+   "rano": "Co je v kapse kabátu, který jsi dlouho neměl(a) na sobě?"
+  },
+  "2027-05-03": {
+   "vecer": "Postava napíše milostný dopis, který nikdy neodešle. Někdo ho najde.",
+   "rano": "Tvoje dnešní nálada jako předpověď počasí."
+  },
+  "2027-05-04": {
+   "vecer": "Detektivka: mrtvola v altánu plném šeříku.",
+   "rano": "Napiš pravidlo, které dnes porušíš."
+  },
+  "2027-05-05": {
+   "vecer": "Sci-fi: na lásku se potřebuje licence. Postavě právě vypršela.",
+   "rano": "Jedna postava, jedno tajemství, jedna věta."
+  },
+  "2027-05-06": {
+   "vecer": "Humor: první máj očima třešně, která už toho má dost.",
+   "rano": "Napiš odstavec bez písmene „e“."
+  },
+  "2027-05-07": {
+   "vecer": "Dva bývalí milenci se potkají na svatbě společného přítele.",
+   "rano": "Popiš souseda tak, aby se nepoznal."
+  },
+  "2027-05-08": {
+   "vecer": "Den konce války: napiš konec, který byl zároveň začátkem.",
+   "rano": "Co si holub na parapetu myslí o tvém životě?"
+  },
+  "2027-05-09": {
+   "vecer": "Den matek: příběh matky, který její děti nikdy neslyšely.",
+   "rano": "Napiš řeč na vlastní rozlučce. Smí být vtipná."
+  },
+  "2027-05-10": {
+   "vecer": "Postava zasadí strom a vypráví mu, proč.",
+   "rano": "Haiku o pondělí. Zlé, ale slušné."
+  },
+  "2027-05-11": {
+   "vecer": "Mikropovídka do 100 slov: první slovo, které jsi kdy napsala.",
+   "rano": "Manifest lenochů. Tři body, víc se nechce."
+  },
+  "2027-05-12": {
+   "vecer": "Fantasy: víla, která nesnáší jaro.",
+   "rano": "Popiš barvu, kterou ještě nikdo nepojmenoval."
+  },
+  "2027-05-13": {
+   "vecer": "Zamilovaný člověk se snaží za každou cenu nevypadat zamilovaně.",
+   "rano": "Dopis sobě před deseti lety. Nejvýš pět vět."
+  },
+  "2027-05-14": {
+   "vecer": "Piknik u řeky a déšť, který přijde bez varování.",
+   "rano": "Vymysli slovo, které čeština potřebuje. I s definicí."
+  },
+  "2027-05-15": {
+   "vecer": "Rodinný recept na buchty obsahuje šifru.",
+   "rano": "Napiš reklamaci na dnešní počasí."
+  },
+  "2027-05-16": {
+   "vecer": "Humor: včela, která se bojí květin.",
+   "rano": "Kdo ti dnes ráno chyběl? Jedna věta, žádné jméno."
+  },
+  "2027-05-17": {
+   "vecer": "Sci-fi: vzpomínky se dají koupit. Postava si koupí cizí první lásku.",
+   "rano": "Popiš místnost, kde sedíš, jako místo činu."
+  },
+  "2027-05-18": {
+   "vecer": "Dva lidé na lavičce, kteří se znají jen podle jmen svých psů.",
+   "rano": "Titulek na první stranu novin o něčem banálním z tvého rána."
+  },
+  "2027-05-19": {
+   "vecer": "Detektivka: na zahradní párty zmizel snubní prsten. Podezřelých je pět.",
+   "rano": "Postava se probudí v cizím bytě. Co vidí jako první?"
+  },
+  "2027-05-20": {
+   "vecer": "Báseň o vůni posečené trávy.",
+   "rano": "Seznam věcí, které jsi kdy ztratil(a). Poslední vymysli."
+  },
+  "2027-05-21": {
+   "vecer": "Svatební noc, kdy nevěsta zjistí ženichovo tajemství.",
+   "rano": "Dva lidi ve výtahu. Ani jeden neřekne, co chce."
+  },
+  "2027-05-22": {
+   "vecer": "Postava se na jeden den stane člověkem, kterého obdivuje.",
+   "rano": "Napiš větu, kterou by tvoje babička nerozdýchala."
+  },
+  "2027-05-23": {
+   "vecer": "Dva cizí lidé se v autobuse pohádají a do konečné usmíří.",
+   "rano": "Popiš snídani jako přísný kritik z Michelinu."
+  },
+  "2027-05-24": {
+   "vecer": "Fantasy: zaklínadlo lásky se musí vyslovit pozpátku a postava ho splete.",
+   "rano": "Napiš konec pohádky, kde vyhraje drak."
+  },
+  "2027-05-25": {
+   "vecer": "Napiš příběh jako zápis z rodinné porady.",
+   "rano": "Pět minut psaní tou horší rukou. Co vyleze?"
+  },
+  "2027-05-26": {
+   "vecer": "Postava dostane druhou šanci na rozhovor, který kdysi pokazila.",
+   "rano": "Co by na tvoje dnešní plány řekla tvoje šedesátiletá verze?"
+  },
+  "2027-05-27": {
+   "vecer": "Humor: svědek na svatbě si splete proslov s pohřební řečí.",
+   "rano": "Napiš pozvánku na večírek, kam nikdo nechce jít."
+  },
+  "2027-05-28": {
+   "vecer": "Zahrada po půlnoci, kde kvete něco, co kvete jednou za sto let.",
+   "rano": "Popiš zvuk, který tě dnes probudil. Nesmíš ho pojmenovat."
+  },
+  "2027-05-29": {
+   "vecer": "Sci-fi: první rande na vesmírné stanici bez gravitace.",
+   "rano": "Poslední zpráva v telefonu je první věta thrilleru. Pokračuj."
+  },
+  "2027-05-30": {
+   "vecer": "Někdo naposledy zamyká dům, ve kterém vyrostl.",
+   "rano": "Napiš slib, který nedodržíš. Krásně."
+  },
+  "2027-05-31": {
+   "vecer": "Milostná báseň něčemu, co není člověk.",
+   "rano": "Postava lže. Napiš jen to, co říká."
+  },
+  "2027-06-01": {
+   "vecer": "Den dětí: příběh tvýma dětskýma očima, ale s jednou věcí, kterou víš dnes.",
+   "rano": "Tvůj den jako upoutávka na film. Tři věty, hluboký hlas."
+  },
+  "2027-06-02": {
+   "vecer": "Postava najde svůj dětský deník a v něm proroctví.",
+   "rano": "Proč dnes nepůjdeš do práce? Vymysli tu nejlepší výmluvu."
+  },
+  "2027-06-03": {
+   "vecer": "Detektivka: horké odpoledne u bazénu a utopený mobil plný důkazů.",
+   "rano": "Co stojí na lístku, který někdo zapomněl v knize z knihovny?"
+  },
+  "2027-06-04": {
+   "vecer": "Letní bouřka vyřadí proud v celém městě.",
+   "rano": "Popiš ruce někoho, koho jsi včera potkal(a)."
+  },
+  "2027-06-05": {
+   "vecer": "Humor: dovolená naplánovaná na minutu se pokazí v první hodině.",
+   "rano": "Napiš antimotivační citát. Ať to štípe."
+  },
+  "2027-06-06": {
+   "vecer": "Fantasy: drak, který se bojí ohně.",
+   "rano": "Scéna, kde se nic nestane. A přesto je napínavá."
+  },
+  "2027-06-07": {
+   "vecer": "Báseň o prvním koupání v roce.",
+   "rano": "Ráno ti volá neznámé číslo. Kdo to je?"
+  },
+  "2027-06-08": {
+   "vecer": "Postava se probudí v cizím městě a neví, jak se tam dostala.",
+   "rano": "Sedm slov o tvém městě. Žádné hezké."
+  },
+  "2027-06-09": {
+   "vecer": "Sci-fi: léto na planetě, kde slunce nikdy nezapadá.",
+   "rano": "Napiš smuteční řeč za věc, kterou dnes vyhodíš."
+  },
+  "2027-06-10": {
+   "vecer": "Na nádraží někdo čeká na vlak, který už dávno nejezdí.",
+   "rano": "Co by o tobě řekla tvoje kočka? Nebo kaktus."
+  },
+  "2027-06-11": {
+   "vecer": "Noční koupání v rybníce, které nikdo neplánoval.",
+   "rano": "Jedna věta pro cizího člověka. Zkus ji dnes říct nahlas."
+  },
+  "2027-06-12": {
+   "vecer": "Postava zdědí chalupu s jedinou zvláštní podmínkou.",
+   "rano": "Začni větou „Tohle nikomu neříkej…“"
+  },
+  "2027-06-13": {
+   "vecer": "Mikropovídka do 100 slov, kde hlavní roli hraje zmrzlina.",
+   "rano": "Napiš první větu románu, který nikdy nedopíšeš."
+  },
+  "2027-06-14": {
+   "vecer": "Detektivka: na sousedské grilovačce někdo otrávil klobásy.",
+   "rano": "Popiš svoje ranní kafe, jako by to byl jed."
+  },
+  "2027-06-15": {
+   "vecer": "Dopis ze školy v přírodě, který nikdy nedorazil domů.",
+   "rano": "Pět minut bez jediné tečky. Jen piš."
+  },
+  "2027-06-16": {
+   "vecer": "Fantasy: mořská panna se učí chodit po pražských dlažebních kostkách.",
+   "rano": "Napiš oficiální stížnost na budík. S razítkem."
+  },
+  "2027-06-17": {
+   "vecer": "Humor: komáři mají poradu o nejchutnějším táborníkovi.",
+   "rano": "Tři věci, které dnes neuděláš. A proč je to správně."
+  },
+  "2027-06-18": {
+   "vecer": "Střecha domu, víno a západ slunce, který trvá věčnost.",
+   "rano": "Vymysli jméno pro postavu, která tě dnes cestou naštve."
+  },
+  "2027-06-19": {
+   "vecer": "Postava na festivalu potká svůj idol a zjistí, jaký doopravdy je.",
+   "rano": "Napiš zprávu, kterou nikdy neodešleš."
+  },
+  "2027-06-20": {
+   "vecer": "U ohně se vyprávějí strašidelné historky. Jedna z nich je pravdivá.",
+   "rano": "Popiš svoje boty. Kam by šly, kdyby to bylo na nich?"
+  },
+  "2027-06-21": {
+   "vecer": "Slunovrat: celý příběh se odehraje mezi západem a východem slunce v nejkratší noci roku.",
+   "rano": "Jedna věta, sedm slov, žádné přídavné jméno."
+  },
+  "2027-06-22": {
+   "vecer": "Sci-fi: noc navíc se dá koupit. Kdo ji potřebuje nejvíc?",
+   "rano": "Napiš dnešní horoskop. Krutě upřímný."
+  },
+  "2027-06-23": {
+   "vecer": "Svatojánská noc: kapradí kvete a kdo najde květ, smí si něco přát.",
+   "rano": "Co by o tobě vypověděl tvůj polštář?"
+  },
+  "2027-06-24": {
+   "vecer": "Postava se vrací z noci, o které nikdy nikomu neřekne.",
+   "rano": "Napiš recept na dobrý den. Ingredience v gramech."
+  },
+  "2027-06-25": {
+   "vecer": "Stopařka nastoupí do auta k někomu, koho zná ze snů.",
+   "rano": "Vezmi první větu z knihy, co máš nejblíž, a odboč s ní jinam."
+  },
+  "2027-06-26": {
+   "vecer": "Báseň o vedru, které nedovolí spát.",
+   "rano": "Popiš ranní ulici jen zvuky."
+  },
+  "2027-06-27": {
+   "vecer": "Detektivka: soukromá vyšetřovatelka sleduje manžela s podezřele nudným životem.",
+   "rano": "Napiš inzerát: Prodám včerejšek, zachovalý."
+  },
+  "2027-06-28": {
+   "vecer": "Dvě rodiny v kempu válčí o místo u vody.",
+   "rano": "Dialog kávy a čaje. Kdo vyhraje?"
+  },
+  "2027-06-29": {
+   "vecer": "Humor: vysvědčení, které dítě napíše rodiči.",
+   "rano": "Napiš omluvu někomu, kdo si ji nezaslouží."
+  },
+  "2027-06-30": {
+   "vecer": "Poslední školní den. Postava odchází a ví, že už se nevrátí.",
+   "rano": "Deset slov, která dnes nechceš slyšet. Udělej z nich báseň."
+  },
+  "2027-07-01": {
+   "vecer": "Napiš příběh v pěti pohlednicích od jedné postavy druhé.",
+   "rano": "Co je v kapse kabátu, který jsi dlouho neměl(a) na sobě?"
+  },
+  "2027-07-02": {
+   "vecer": "Hotel u moře a pokoj, kde včera někdo zapomněl tajemství.",
+   "rano": "Tvoje dnešní nálada jako předpověď počasí."
+  },
+  "2027-07-03": {
+   "vecer": "Postavě se na letišti ztratí kufr a dostane cizí.",
+   "rano": "Napiš pravidlo, které dnes porušíš."
+  },
+  "2027-07-04": {
+   "vecer": "Humor: rodina jede autem a navigace začne mít vlastní názory.",
+   "rano": "Jedna postava, jedno tajemství, jedna věta."
+  },
+  "2027-07-05": {
+   "vecer": "Dva bratři přinesou do vesnice něco nového a ne všichni to chtějí.",
+   "rano": "Napiš odstavec bez písmene „e“."
+  },
+  "2027-07-06": {
+   "vecer": "Postava odmítne odvolat, i když ví, co ji čeká.",
+   "rano": "Popiš souseda tak, aby se nepoznal."
+  },
+  "2027-07-07": {
+   "vecer": "Báseň o mapě, na které chybí jedno místo.",
+   "rano": "Co si holub na parapetu myslí o tvém životě?"
+  },
+  "2027-07-08": {
+   "vecer": "Sci-fi: výlety do minulosti jsou povolené jen jako pozorovatel. Postava zasáhne.",
+   "rano": "Napiš řeč na vlastní rozlučce. Smí být vtipná."
+  },
+  "2027-07-09": {
+   "vecer": "Letní láska s datem spotřeby: za týden odjíždí.",
+   "rano": "Haiku o pondělí. Zlé, ale slušné."
+  },
+  "2027-07-10": {
+   "vecer": "Detektivka: vražda na výletní lodi po Vltavě.",
+   "rano": "Manifest lenochů. Tři body, víc se nechce."
+  },
+  "2027-07-11": {
+   "vecer": "Průvodkyně na hradě přestane v půlce prohlídky lhát turistům.",
+   "rano": "Popiš barvu, kterou ještě nikdo nepojmenoval."
+  },
+  "2027-07-12": {
+   "vecer": "Mikropovídka do 100 slov z pohledu kufru.",
+   "rano": "Dopis sobě před deseti lety. Nejvýš pět vět."
+  },
+  "2027-07-13": {
+   "vecer": "Fantasy: cestovatelka sbírá ztracená jména měst.",
+   "rano": "Vymysli slovo, které čeština potřebuje. I s definicí."
+  },
+  "2027-07-14": {
+   "vecer": "Postava pošle pohlednici sama sobě a ta dorazí za dvacet let.",
+   "rano": "Napiš reklamaci na dnešní počasí."
+  },
+  "2027-07-15": {
+   "vecer": "Humor: rodina staví stan poprvé bez návodu.",
+   "rano": "Kdo ti dnes ráno chyběl? Jedna věta, žádné jméno."
+  },
+  "2027-07-16": {
+   "vecer": "Cizí město, cizí jazyk a jediný člověk, kterému rozumíš.",
+   "rano": "Popiš místnost, kde sedíš, jako místo činu."
+  },
+  "2027-07-17": {
+   "vecer": "Benzinka uprostřed noci a zákazník, který nechce odejít.",
+   "rano": "Titulek na první stranu novin o něčem banálním z tvého rána."
+  },
+  "2027-07-18": {
+   "vecer": "Sci-fi: poslední prázdniny na Zemi před odletem kolonie.",
+   "rano": "Postava se probudí v cizím bytě. Co vidí jako první?"
+  },
+  "2027-07-19": {
+   "vecer": "Postava zjistí, že její dovolená je ve skutečnosti útěk.",
+   "rano": "Seznam věcí, které jsi kdy ztratil(a). Poslední vymysli."
+  },
+  "2027-07-20": {
+   "vecer": "Detektivka: v pronajaté chatě je místnost, která je pořád zamčená.",
+   "rano": "Dva lidi ve výtahu. Ani jeden neřekne, co chce."
+  },
+  "2027-07-21": {
+   "vecer": "Báseň o rozpáleném asfaltu a prvních kapkách deště.",
+   "rano": "Napiš větu, kterou by tvoje babička nerozdýchala."
+  },
+  "2027-07-22": {
+   "vecer": "Dvě kamarádky jedou stopem a pohádají se o to podstatné.",
+   "rano": "Popiš snídani jako přísný kritik z Michelinu."
+  },
+  "2027-07-23": {
+   "vecer": "Taneční lekce na letní terase a učitel, který si všimne jen tebe.",
+   "rano": "Napiš konec pohádky, kde vyhraje drak."
+  },
+  "2027-07-24": {
+   "vecer": "Fantasy: brána do jiného světa je hned za stánkem s langoši.",
+   "rano": "Pět minut psaní tou horší rukou. Co vyleze?"
+  },
+  "2027-07-25": {
+   "vecer": "Postava píše cestovní deník pro někoho, kdo už nežije.",
+   "rano": "Co by na tvoje dnešní plány řekla tvoje šedesátiletá verze?"
+  },
+  "2027-07-26": {
+   "vecer": "Humor: děda vysvětluje vnoučatům, jak se cestovalo bez mobilu.",
+   "rano": "Napiš pozvánku na večírek, kam nikdo nechce jít."
+  },
+  "2027-07-27": {
+   "vecer": "U táboráku zazní píseň, kterou nikdo nezná, a všichni znají slova.",
+   "rano": "Popiš zvuk, který tě dnes probudil. Nesmíš ho pojmenovat."
+  },
+  "2027-07-28": {
+   "vecer": "Sci-fi: cestovka nabízí dovolenou ve snech jiných lidí.",
+   "rano": "Poslední zpráva v telefonu je první věta thrilleru. Pokračuj."
+  },
+  "2027-07-29": {
+   "vecer": "Postava se vrátí z cesty a doma je všechno o kousek jinak.",
+   "rano": "Napiš slib, který nedodržíš. Krásně."
+  },
+  "2027-07-30": {
+   "vecer": "Noční trh v cizím městě a prodavač, který nabízí něco, co se nedá koupit.",
+   "rano": "Postava lže. Napiš jen to, co říká."
+  },
+  "2027-07-31": {
+   "vecer": "Poslední pohlednice z prázdnin, kterou nikdo nečekal.",
+   "rano": "Tvůj den jako upoutávka na film. Tři věty, hluboký hlas."
+  },
+  "2027-08-01": {
+   "vecer": "Někdo si něco přeje a přání se splní doslova.",
+   "rano": "Proč dnes nepůjdeš do práce? Vymysli tu nejlepší výmluvu."
+  },
+  "2027-08-02": {
+   "vecer": "Postava leží v trávě a počítá hvězdy. Jedna se pohne.",
+   "rano": "Co stojí na lístku, který někdo zapomněl v knize z knihovny?"
+  },
+  "2027-08-03": {
+   "vecer": "Humor: astroložka, jejíž horoskopy se začnou plnit do písmene.",
+   "rano": "Popiš ruce někoho, koho jsi včera potkal(a)."
+  },
+  "2027-08-04": {
+   "vecer": "Detektivka: noc pozorování na hvězdárně a zmizelý dalekohled.",
+   "rano": "Napiš antimotivační citát. Ať to štípe."
+  },
+  "2027-08-05": {
+   "vecer": "Báseň o srpnovém teple, které už voní koncem.",
+   "rano": "Scéna, kde se nic nestane. A přesto je napínavá."
+  },
+  "2027-08-06": {
+   "vecer": "Žně, vedro a sousedův syn, který se vrátil z ciziny.",
+   "rano": "Ráno ti volá neznámé číslo. Kdo to je?"
+  },
+  "2027-08-07": {
+   "vecer": "Sci-fi: kometa nese zprávu. Rozluštit ji umí jen dítě.",
+   "rano": "Sedm slov o tvém městě. Žádné hezké."
+  },
+  "2027-08-08": {
+   "vecer": "Postava se rozhodne celý den mluvit jen pravdu.",
+   "rano": "Napiš smuteční řeč za věc, kterou dnes vyhodíš."
+  },
+  "2027-08-09": {
+   "vecer": "Fantasy: na zahradu spadne hvězda. Je to dívka, která chce zpátky.",
+   "rano": "Co by o tobě řekla tvoje kočka? Nebo kaktus."
+  },
+  "2027-08-10": {
+   "vecer": "Koupaliště na konci léta, kde se loučí první láska.",
+   "rano": "Jedna věta pro cizího člověka. Zkus ji dnes říct nahlas."
+  },
+  "2027-08-11": {
+   "vecer": "Mikropovídka do 100 slov: přání, které si nikdo nepřál.",
+   "rano": "Začni větou „Tohle nikomu neříkej…“"
+  },
+  "2027-08-12": {
+   "vecer": "Noc Perseid: každá postava si něco přeje a dvě přání se navzájem vylučují.",
+   "rano": "Napiš první větu románu, který nikdy nedopíšeš."
+  },
+  "2027-08-13": {
+   "vecer": "Pátek třináctého: všechno, co se může pokazit, se pokazí. Až na jednu věc.",
+   "rano": "Popiš svoje ranní kafe, jako by to byl jed."
+  },
+  "2027-08-14": {
+   "vecer": "Humor: černý kocour, který nosí smůlu úplně záměrně.",
+   "rano": "Pět minut bez jediné tečky. Jen piš."
+  },
+  "2027-08-15": {
+   "vecer": "Postava najde vzkaz v láhvi, kterou sama hodila do moře před lety.",
+   "rano": "Napiš oficiální stížnost na budík. S razítkem."
+  },
+  "2027-08-16": {
+   "vecer": "Detektivka: zloděj krade jen v noci, kdy padají hvězdy.",
+   "rano": "Tři věci, které dnes neuděláš. A proč je to správně."
+  },
+  "2027-08-17": {
+   "vecer": "Ve vlaku se potkají lidé, kteří jedou na stejný pohřeb a neznají se.",
+   "rano": "Vymysli jméno pro postavu, která tě dnes cestou naštve."
+  },
+  "2027-08-18": {
+   "vecer": "Sci-fi: astronautka se po roce vrací na Zemi a nic nepoznává.",
+   "rano": "Napiš zprávu, kterou nikdy neodešleš."
+  },
+  "2027-08-19": {
+   "vecer": "Báseň o jablku, které spadlo dřív, než dozrálo.",
+   "rano": "Popiš svoje boty. Kam by šly, kdyby to bylo na nich?"
+  },
+  "2027-08-20": {
+   "vecer": "Letní kino pod širým nebem a dvě sedadla v poslední řadě.",
+   "rano": "Jedna věta, sedm slov, žádné přídavné jméno."
+  },
+  "2027-08-21": {
+   "vecer": "Fantasy: čaroděj zavařuje zvuky léta do sklenic na zimu.",
+   "rano": "Napiš dnešní horoskop. Krutě upřímný."
+  },
+  "2027-08-22": {
+   "vecer": "Postava musí do večera napsat dopis, který změní něčí rozhodnutí.",
+   "rano": "Co by o tobě vypověděl tvůj polštář?"
+  },
+  "2027-08-23": {
+   "vecer": "Humor: rodinná oslava narozenin, kde všichni zapomněli, kdo slaví.",
+   "rano": "Napiš recept na dobrý den. Ingredience v gramech."
+  },
+  "2027-08-24": {
+   "vecer": "Vinice den před první sklizní.",
+   "rano": "Vezmi první větu z knihy, co máš nejblíž, a odboč s ní jinam."
+  },
+  "2027-08-25": {
+   "vecer": "Zaléváš sousedovi květiny a v jeho bytě najdeš něco zvláštního.",
+   "rano": "Popiš ranní ulici jen zvuky."
+  },
+  "2027-08-26": {
+   "vecer": "Postava balí a odchází. Napiš, co si nevezme.",
+   "rano": "Napiš inzerát: Prodám včerejšek, zachovalý."
+  },
+  "2027-08-27": {
+   "vecer": "Poslední noc na chatě před koncem léta.",
+   "rano": "Dialog kávy a čaje. Kdo vyhraje?"
+  },
+  "2027-08-28": {
+   "vecer": "Sci-fi: v budoucnosti se léto kupuje na splátky.",
+   "rano": "Napiš omluvu někomu, kdo si ji nezaslouží."
+  },
+  "2027-08-29": {
+   "vecer": "Báseň o posledním dni prázdnin.",
+   "rano": "Deset slov, která dnes nechceš slyšet. Udělej z nich báseň."
+  },
+  "2027-08-30": {
+   "vecer": "Dítě poprvé balí aktovku a dospělý u toho vzpomíná.",
+   "rano": "Co je v kapse kabátu, který jsi dlouho neměl(a) na sobě?"
+  },
+  "2027-08-31": {
+   "vecer": "Konec léta: postava zakope na zahradě tajemství. Kdo ho vykope?",
+   "rano": "Tvoje dnešní nálada jako předpověď počasí."
+  },
+  "2027-09-01": {
+   "vecer": "Postava najde cizí deník. Střídej úryvky z deníku a její reakce.",
+   "rano": "Napiš pravidlo, které dnes porušíš."
+  },
+  "2027-09-02": {
+   "vecer": "První školní den očima učitelky.",
+   "rano": "Jedna postava, jedno tajemství, jedna věta."
+  },
+  "2027-09-03": {
+   "vecer": "Nový kolega, se kterým si nemáš rozumět.",
+   "rano": "Napiš odstavec bez písmene „e“."
+  },
+  "2027-09-04": {
+   "vecer": "Humor: rodičovská schůzka, kde se rodiče chovají hůř než děti.",
+   "rano": "Popiš souseda tak, aby se nepoznal."
+  },
+  "2027-09-05": {
+   "vecer": "Detektivka: zmizelá třídní kniha a deset podezřelých puberťáků.",
+   "rano": "Co si holub na parapetu myslí o tvém životě?"
+  },
+  "2027-09-06": {
+   "vecer": "Báseň o pavučině v ranní rose.",
+   "rano": "Napiš řeč na vlastní rozlučce. Smí být vtipná."
+  },
+  "2027-09-07": {
+   "vecer": "Sci-fi: škola, kde se učí zapomínat.",
+   "rano": "Haiku o pondělí. Zlé, ale slušné."
+  },
+  "2027-09-08": {
+   "vecer": "Postava se přihlásí na kurz, na který se roky bála jít.",
+   "rano": "Manifest lenochů. Tři body, víc se nechce."
+  },
+  "2027-09-09": {
+   "vecer": "Fantasy: akademie magie přijme studentku, která žádnou magii nemá.",
+   "rano": "Popiš barvu, kterou ještě nikdo nepojmenoval."
+  },
+  "2027-09-10": {
+   "vecer": "Dopis od dávné lásky dorazí o dvacet let později.",
+   "rano": "Dopis sobě před deseti lety. Nejvýš pět vět."
+  },
+  "2027-09-11": {
+   "vecer": "Dva lidé se seznámí v čekárně u lékaře.",
+   "rano": "Vymysli slovo, které čeština potřebuje. I s definicí."
+  },
+  "2027-09-12": {
+   "vecer": "Mikropovídka do 100 slov: babí léto.",
+   "rano": "Napiš reklamaci na dnešní počasí."
+  },
+  "2027-09-13": {
+   "vecer": "Humor: dospělý poprvé v tanečních.",
+   "rano": "Kdo ti dnes ráno chyběl? Jedna věta, žádné jméno."
+  },
+  "2027-09-14": {
+   "vecer": "Postava čte cizí e-maily a zjistí, že jsou o ní.",
+   "rano": "Popiš místnost, kde sedíš, jako místo činu."
+  },
+  "2027-09-15": {
+   "vecer": "Detektivka: jedinou stopou je vůně parfému, který se už nevyrábí.",
+   "rano": "Titulek na první stranu novin o něčem banálním z tvého rána."
+  },
+  "2027-09-16": {
+   "vecer": "Při sklizni jablek se rodina pohádá o dědictví.",
+   "rano": "Postava se probudí v cizím bytě. Co vidí jako první?"
+  },
+  "2027-09-17": {
+   "vecer": "Na sraz po dvaceti letech přijde spolužák, do kterého jsi byla zamilovaná.",
+   "rano": "Seznam věcí, které jsi kdy ztratil(a). Poslední vymysli."
+  },
+  "2027-09-18": {
+   "vecer": "Fantasy: vlaštovky odlétají a jedna zůstane.",
+   "rano": "Dva lidi ve výtahu. Ani jeden neřekne, co chce."
+  },
+  "2027-09-19": {
+   "vecer": "Postava dostane od neznámého klíč a adresu.",
+   "rano": "Napiš větu, kterou by tvoje babička nerozdýchala."
+  },
+  "2027-09-20": {
+   "vecer": "Sci-fi: umělá inteligence si píše deník a začne v něm pochybovat.",
+   "rano": "Popiš snídani jako přísný kritik z Michelinu."
+  },
+  "2027-09-21": {
+   "vecer": "Báseň o prvním žlutém listu.",
+   "rano": "Napiš konec pohádky, kde vyhraje drak."
+  },
+  "2027-09-22": {
+   "vecer": "Dva lidé vyhodí svoje deníky do stejného kontejneru ve stejný den.",
+   "rano": "Pět minut psaní tou horší rukou. Co vyleze?"
+  },
+  "2027-09-23": {
+   "vecer": "Rovnodennost: příběh o rovnováze, která se zhroutí.",
+   "rano": "Co by na tvoje dnešní plány řekla tvoje šedesátiletá verze?"
+  },
+  "2027-09-24": {
+   "vecer": "Vinobraní, burčák a tanec na návsi.",
+   "rano": "Napiš pozvánku na večírek, kam nikdo nechce jít."
+  },
+  "2027-09-25": {
+   "vecer": "Humor: houbaři tají své místo jako státní tajemství.",
+   "rano": "Popiš zvuk, který tě dnes probudil. Nesmíš ho pojmenovat."
+  },
+  "2027-09-26": {
+   "vecer": "Detektivka: otrava houbami, nebo vražda?",
+   "rano": "Poslední zpráva v telefonu je první věta thrilleru. Pokračuj."
+  },
+  "2027-09-27": {
+   "vecer": "Postava odpustí někomu, kdo o odpuštění nikdy nežádal.",
+   "rano": "Napiš slib, který nedodržíš. Krásně."
+  },
+  "2027-09-28": {
+   "vecer": "Svatý Václav: rytíři spící v hoře se probudí ve špatnou dobu.",
+   "rano": "Postava lže. Napiš jen to, co říká."
+  },
+  "2027-09-29": {
+   "vecer": "Příběh v deníkových zápisech, kde je každý kratší než ten předchozí.",
+   "rano": "Tvůj den jako upoutávka na film. Tři věty, hluboký hlas."
+  },
+  "2027-09-30": {
+   "vecer": "Postava dočte cizí deník a napíše do něj poslední zápis.",
+   "rano": "Proč dnes nepůjdeš do práce? Vymysli tu nejlepší výmluvu."
+  },
+  "2027-10-01": {
+   "vecer": "Strach vznikne z úplně obyčejné věci.",
+   "rano": "Co stojí na lístku, který někdo zapomněl v knize z knihovny?"
+  },
+  "2027-10-02": {
+   "vecer": "Postava se nastěhuje do bytu, kde předchozí nájemník nechal úplně všechno.",
+   "rano": "Popiš ruce někoho, koho jsi včera potkal(a)."
+  },
+  "2027-10-03": {
+   "vecer": "Báseň o mlze, která spolkne město.",
+   "rano": "Napiš antimotivační citát. Ať to štípe."
+  },
+  "2027-10-04": {
+   "vecer": "Detektivka: na dýňové slavnosti zmizí vítězná dýně.",
+   "rano": "Scéna, kde se nic nestane. A přesto je napínavá."
+  },
+  "2027-10-05": {
+   "vecer": "Sci-fi: chytrá domácnost se začne bát své majitelky.",
+   "rano": "Ráno ti volá neznámé číslo. Kdo to je?"
+  },
+  "2027-10-06": {
+   "vecer": "Postava slyší v noci kroky nad sebou. Bydlí v posledním patře.",
+   "rano": "Sedm slov o tvém městě. Žádné hezké."
+  },
+  "2027-10-07": {
+   "vecer": "Humor: duch nemůže strašit, protože má trému.",
+   "rano": "Napiš smuteční řeč za věc, kterou dnes vyhodíš."
+  },
+  "2027-10-08": {
+   "vecer": "Gotický zámek, bouře a hostitel, který nikdy nejí.",
+   "rano": "Co by o tobě řekla tvoje kočka? Nebo kaktus."
+  },
+  "2027-10-09": {
+   "vecer": "Fantasy: čarodějnice otevře obchod s lektvary na nespavost.",
+   "rano": "Jedna věta pro cizího člověka. Zkus ji dnes říct nahlas."
+  },
+  "2027-10-10": {
+   "vecer": "Postava dostane hlasovou zprávu od sebe samé, kterou si nepamatuje.",
+   "rano": "Začni větou „Tohle nikomu neříkej…“"
+  },
+  "2027-10-11": {
+   "vecer": "Mikropovídka do 100 slov, která skončí zvukem.",
+   "rano": "Napiš první větu románu, který nikdy nedopíšeš."
+  },
+  "2027-10-12": {
+   "vecer": "Hřbitov za soumraku a někdo, kdo čeká na schůzku.",
+   "rano": "Popiš svoje ranní kafe, jako by to byl jed."
+  },
+  "2027-10-13": {
+   "vecer": "Detektivka: v domově seniorů mají všichni alibi a nikdo si ho nepamatuje.",
+   "rano": "Pět minut bez jediné tečky. Jen piš."
+  },
+  "2027-10-14": {
+   "vecer": "Báseň o lucerně v okně.",
+   "rano": "Napiš oficiální stížnost na budík. S razítkem."
+  },
+  "2027-10-15": {
+   "vecer": "Taxikář zná cestu, kterou mu nikdo neřekl.",
+   "rano": "Tři věci, které dnes neuděláš. A proč je to správně."
+  },
+  "2027-10-16": {
+   "vecer": "Sci-fi: strach jde vypnout. Postava ho chce zpátky.",
+   "rano": "Vymysli jméno pro postavu, která tě dnes cestou naštve."
+  },
+  "2027-10-17": {
+   "vecer": "Humor: rodina vybírá halloweenský kostým pro psa.",
+   "rano": "Napiš zprávu, kterou nikdy neodešleš."
+  },
+  "2027-10-18": {
+   "vecer": "Sklep, kam se nikdo roky nepodíval.",
+   "rano": "Popiš svoje boty. Kam by šly, kdyby to bylo na nich?"
+  },
+  "2027-10-19": {
+   "vecer": "Fantasy: upírka, která přestala pít krev, chodí na terapii.",
+   "rano": "Jedna věta, sedm slov, žádné přídavné jméno."
+  },
+  "2027-10-20": {
+   "vecer": "Na půdě je krabice s tvým jménem a datem, které ještě nenastalo.",
+   "rano": "Napiš dnešní horoskop. Krutě upřímný."
+  },
+  "2027-10-21": {
+   "vecer": "Detektivka: vrah nechává na místě činu kaštany.",
+   "rano": "Co by o tobě vypověděl tvůj polštář?"
+  },
+  "2027-10-22": {
+   "vecer": "Mlha nad rybníkem a cizinec, který v ní prý zabloudil.",
+   "rano": "Napiš recept na dobrý den. Ingredience v gramech."
+  },
+  "2027-10-23": {
+   "vecer": "Vypravěč se bojí, ale čtenář až do konce neví čeho.",
+   "rano": "Vezmi první větu z knihy, co máš nejblíž, a odboč s ní jinam."
+  },
+  "2027-10-24": {
+   "vecer": "Báseň o listí, které šeptá jména.",
+   "rano": "Popiš ranní ulici jen zvuky."
+  },
+  "2027-10-25": {
+   "vecer": "Sci-fi: virtuální strašidelný dům, ze kterého nejde odejít.",
+   "rano": "Napiš inzerát: Prodám včerejšek, zachovalý."
+  },
+  "2027-10-26": {
+   "vecer": "Zvoní telefon v telefonní budce. Postava ho zvedne.",
+   "rano": "Dialog kávy a čaje. Kdo vyhraje?"
+  },
+  "2027-10-27": {
+   "vecer": "Humor: upír na dietě.",
+   "rano": "Napiš omluvu někomu, kdo si ji nezaslouží."
+  },
+  "2027-10-28": {
+   "vecer": "28. říjen: malá země udělá velké rozhodnutí.",
+   "rano": "Deset slov, která dnes nechceš slyšet. Udělej z nich báseň."
+  },
+  "2027-10-29": {
+   "vecer": "Halloweenský večírek a host, jehož kostým není kostým.",
+   "rano": "Co je v kapse kabátu, který jsi dlouho neměl(a) na sobě?"
+  },
+  "2027-10-30": {
+   "vecer": "Fantasy: brána mezi světy se otevírá jednu noc v roce. Postava na ni čekala celý život.",
+   "rano": "Tvoje dnešní nálada jako předpověď počasí."
+  },
+  "2027-10-31": {
+   "vecer": "Halloween a k tomu hodina navíc. Co se stane v hodině, která proběhne dvakrát?",
+   "rano": "Napiš pravidlo, které dnes porušíš."
+  },
+  "2027-11-01": {
+   "vecer": "Představ hlavní postavu jednou větou, kterou by o sobě nikdy neřekla.",
+   "rano": "Jedna postava, jedno tajemství, jedna věta."
+  },
+  "2027-11-02": {
+   "vecer": "Dušičky: postava zapálí svíčku na hrobě někoho, koho nikdy neznala.",
+   "rano": "Napiš odstavec bez písmene „e“."
+  },
+  "2027-11-03": {
+   "vecer": "Tvoje postava chce něco, co nemůže mít.",
+   "rano": "Popiš souseda tak, aby se nepoznal."
+  },
+  "2027-11-04": {
+   "vecer": "Představ protivníka. Má pravdu, aspoň trochu.",
+   "rano": "Co si holub na parapetu myslí o tvém životě?"
+  },
+  "2027-11-05": {
+   "vecer": "Postava dostane nabídku, která zní až příliš dobře.",
+   "rano": "Napiš řeč na vlastní rozlučce. Smí být vtipná."
+  },
+  "2027-11-06": {
+   "vecer": "Popiš místo děje tak, aby bylo samo postavou.",
+   "rano": "Haiku o pondělí. Zlé, ale slušné."
+  },
+  "2027-11-07": {
+   "vecer": "Báseň o prvním mrazu.",
+   "rano": "Manifest lenochů. Tři body, víc se nechce."
+  },
+  "2027-11-08": {
+   "vecer": "Do příběhu vstoupí cizinec s tajemstvím.",
+   "rano": "Popiš barvu, kterou ještě nikdo nepojmenoval."
+  },
+  "2027-11-09": {
+   "vecer": "Humor: tvoje postava si stěžuje autorce na scénář.",
+   "rano": "Dopis sobě před deseti lety. Nejvýš pět vět."
+  },
+  "2027-11-10": {
+   "vecer": "Všechno se začne kazit.",
+   "rano": "Vymysli slovo, které čeština potřebuje. I s definicí."
+  },
+  "2027-11-11": {
+   "vecer": "Svatý Martin měl přijet na bílém koni. Přijel někdo úplně jiný.",
+   "rano": "Napiš reklamaci na dnešní počasí."
+  },
+  "2027-11-12": {
+   "vecer": "Polovina románu: postavy, které se nesnášejí, musí spolupracovat.",
+   "rano": "Kdo ti dnes ráno chyběl? Jedna věta, žádné jméno."
+  },
+  "2027-11-13": {
+   "vecer": "Flashback, který jednu věc vysvětlí a jinou zatají.",
+   "rano": "Popiš místnost, kde sedíš, jako místo činu."
+  },
+  "2027-11-14": {
+   "vecer": "V příběhu se objeví mrtvola. I když to není detektivka.",
+   "rano": "Titulek na první stranu novin o něčem banálním z tvého rána."
+  },
+  "2027-11-15": {
+   "vecer": "Mikropovídka do 100 slov: shrň svůj román tak, aby ho chtěl číst každý.",
+   "rano": "Postava se probudí v cizím bytě. Co vidí jako první?"
+  },
+  "2027-11-16": {
+   "vecer": "Sci-fi: přenes postavu o sto let dopředu. Co zůstane stejné?",
+   "rano": "Seznam věcí, které jsi kdy ztratil(a). Poslední vymysli."
+  },
+  "2027-11-17": {
+   "vecer": "17. listopad: postava poprvé nahlas řekne, s čím nesouhlasí.",
+   "rano": "Dva lidi ve výtahu. Ani jeden neřekne, co chce."
+  },
+  "2027-11-18": {
+   "vecer": "Postava ztratí to nejcennější, co měla.",
+   "rano": "Napiš větu, kterou by tvoje babička nerozdýchala."
+  },
+  "2027-11-19": {
+   "vecer": "Nejtemnější chvíle: postava je úplně sama.",
+   "rano": "Popiš snídani jako přísný kritik z Michelinu."
+  },
+  "2027-11-20": {
+   "vecer": "Dopis, který jedna postava píše druhé a nikdy ho nepošle.",
+   "rano": "Napiš konec pohádky, kde vyhraje drak."
+  },
+  "2027-11-21": {
+   "vecer": "Fantasy: do příběhu na jednu scénu vstoupí magie.",
+   "rano": "Pět minut psaní tou horší rukou. Co vyleze?"
+  },
+  "2027-11-22": {
+   "vecer": "Humor: scéna z tvého románu jako reklama z teleshoppingu.",
+   "rano": "Co by na tvoje dnešní plány řekla tvoje šedesátiletá verze?"
+  },
+  "2027-11-23": {
+   "vecer": "Báseň z pohledu vedlejší postavy.",
+   "rano": "Napiš pozvánku na večírek, kam nikdo nechce jít."
+  },
+  "2027-11-24": {
+   "vecer": "Scéna bez dialogu, jen gesta a pohledy.",
+   "rano": "Popiš zvuk, který tě dnes probudil. Nesmíš ho pojmenovat."
+  },
+  "2027-11-25": {
+   "vecer": "Postava udělá rozhodnutí, které změní konec.",
+   "rano": "Poslední zpráva v telefonu je první věta thrilleru. Pokračuj."
+  },
+  "2027-11-26": {
+   "vecer": "Finále se blíží: všechny postavy v jedné místnosti.",
+   "rano": "Napiš slib, který nedodržíš. Krásně."
+  },
+  "2027-11-27": {
+   "vecer": "Napiš vyvrcholení. Bez slitování.",
+   "rano": "Postava lže. Napiš jen to, co říká."
+  },
+  "2027-11-28": {
+   "vecer": "První adventní neděle: po bouři se v příběhu konečně rozsvítí.",
+   "rano": "Tvůj den jako upoutávka na film. Tři věty, hluboký hlas."
+  },
+  "2027-11-29": {
+   "vecer": "Poslední kapitola. Konec nemusí být šťastný, ale musí být pravdivý.",
+   "rano": "Proč dnes nepůjdeš do práce? Vymysli tu nejlepší výmluvu."
+  },
+  "2027-11-30": {
+   "vecer": "Měsíc románu končí: napiš první větu pokračování.",
+   "rano": "Co stojí na lístku, který někdo zapomněl v knize z knihovny?"
+  },
+  "2027-12-01": {
+   "vecer": "Dárek, který neměl být otevřen.",
+   "rano": "Popiš ruce někoho, koho jsi včera potkal(a)."
+  },
+  "2027-12-02": {
+   "vecer": "Postava vybírá dárek pro někoho, koho skoro nezná.",
+   "rano": "Napiš antimotivační citát. Ať to štípe."
+  },
+  "2027-12-03": {
+   "vecer": "Firemní večírek a kolega, který nikdy nemluví.",
+   "rano": "Scéna, kde se nic nestane. A přesto je napínavá."
+  },
+  "2027-12-04": {
+   "vecer": "Barborka: třešňová větvička rozkvete jen tomu, kdo si to opravdu přeje.",
+   "rano": "Ráno ti volá neznámé číslo. Kdo to je?"
+  },
+  "2027-12-05": {
+   "vecer": "Mikuláš, čert a anděl se pohádají těsně před nadílkou.",
+   "rano": "Sedm slov o tvém městě. Žádné hezké."
+  },
+  "2027-12-06": {
+   "vecer": "Humor: při vánočním úklidu se najde něco, co se mělo ztratit navždy.",
+   "rano": "Napiš smuteční řeč za věc, kterou dnes vyhodíš."
+  },
+  "2027-12-07": {
+   "vecer": "Detektivka: z vánočních trhů zmizel celý stánek i s prodavačem.",
+   "rano": "Co by o tobě řekla tvoje kočka? Nebo kaktus."
+  },
+  "2027-12-08": {
+   "vecer": "Báseň o vůni cukroví, která se line chodbou.",
+   "rano": "Jedna věta pro cizího člověka. Zkus ji dnes říct nahlas."
+  },
+  "2027-12-09": {
+   "vecer": "Sci-fi: Vánoce na vesmírné stanici, kam nedorazila zásobovací loď.",
+   "rano": "Začni větou „Tohle nikomu neříkej…“"
+  },
+  "2027-12-10": {
+   "vecer": "Kluziště v noci, když už všichni odešli.",
+   "rano": "Napiš první větu románu, který nikdy nedopíšeš."
+  },
+  "2027-12-11": {
+   "vecer": "Postava píše Ježíškovi dopis jako dospělá.",
+   "rano": "Popiš svoje ranní kafe, jako by to byl jed."
+  },
+  "2027-12-12": {
+   "vecer": "Mikropovídka do 100 slov: rozbitá ozdoba.",
+   "rano": "Pět minut bez jediné tečky. Jen piš."
+  },
+  "2027-12-13": {
+   "vecer": "Svatá Lucie noci upije: nejdelší noci přicházejí a někdo je chce prodloužit.",
+   "rano": "Napiš oficiální stížnost na budík. S razítkem."
+  },
+  "2027-12-14": {
+   "vecer": "Fantasy: skřítek ze Santovy dílny dá výpověď.",
+   "rano": "Tři věci, které dnes neuděláš. A proč je to správně."
+  },
+  "2027-12-15": {
+   "vecer": "Humor: rodina se dohaduje o kapra ve vaně.",
+   "rano": "Vymysli jméno pro postavu, která tě dnes cestou naštve."
+  },
+  "2027-12-16": {
+   "vecer": "Postava dostane anonymní dárek, který prozrazuje, že dárce zná její tajemství.",
+   "rano": "Napiš zprávu, kterou nikdy neodešleš."
+  },
+  "2027-12-17": {
+   "vecer": "Sněhová bouře zavře letiště a dva cizinci sdílí poslední volný pokoj.",
+   "rano": "Popiš svoje boty. Kam by šly, kdyby to bylo na nich?"
+  },
+  "2027-12-18": {
+   "vecer": "Detektivka: kdo snědl cukroví, které bylo pro tchyni?",
+   "rano": "Jedna věta, sedm slov, žádné přídavné jméno."
+  },
+  "2027-12-19": {
+   "vecer": "4. advent: vrací se někdo, na koho už nikdo nečekal.",
+   "rano": "Napiš dnešní horoskop. Krutě upřímný."
+  },
+  "2027-12-20": {
+   "vecer": "Báseň o sněhu, který napadne až po Vánocích.",
+   "rano": "Co by o tobě vypověděl tvůj polštář?"
+  },
+  "2027-12-21": {
+   "vecer": "Humor: navigace vede Ježíška a cestou se ztratí.",
+   "rano": "Napiš recept na dobrý den. Ingredience v gramech."
+  },
+  "2027-12-22": {
+   "vecer": "Zimní slunovrat: postava se rozhodne nečekat na světlo.",
+   "rano": "Vezmi první větu z knihy, co máš nejblíž, a odboč s ní jinam."
+  },
+  "2027-12-23": {
+   "vecer": "Poslední nákup před Štědrým dnem.",
+   "rano": "Popiš ranní ulici jen zvuky."
+  },
+  "2027-12-24": {
+   "vecer": "Štědrý večer, prázdné místo u stolu pro nečekaného hosta. A on přijde.",
+   "rano": "Napiš inzerát: Prodám včerejšek, zachovalý."
+  },
+  "2027-12-25": {
+   "vecer": "O Vánocích se někdo usmíří.",
+   "rano": "Dialog kávy a čaje. Kdo vyhraje?"
+  },
+  "2027-12-26": {
+   "vecer": "Den po: co zbude, když jsou dárky rozbalené.",
+   "rano": "Napiš omluvu někomu, kdo si ji nezaslouží."
+  },
+  "2027-12-27": {
+   "vecer": "Sci-fi: technologie dovolí zopakovat jeden den roku. Který a proč?",
+   "rano": "Deset slov, která dnes nechceš slyšet. Udělej z nich báseň."
+  },
+  "2027-12-28": {
+   "vecer": "Postava si přečte všechno, co za rok napsala, a najde v tom vzkaz pro sebe.",
+   "rano": "Co je v kapse kabátu, který jsi dlouho neměl(a) na sobě?"
+  },
+  "2027-12-29": {
+   "vecer": "Fantasy: mezi svátky se otevírá čas, který nepatří do žádného roku.",
+   "rano": "Tvoje dnešní nálada jako předpověď počasí."
+  },
+  "2027-12-30": {
+   "vecer": "Seznam předsevzetí, kde každé vypráví kus příběhu.",
+   "rano": "Napiš pravidlo, které dnes porušíš."
+  },
+  "2027-12-31": {
+   "vecer": "Silvestr: deset minut do půlnoci a postava musí něco stihnout.",
+   "rano": "Jedna postava, jedno tajemství, jedna věta."
+  }
+ }
+}

@@ -296,13 +296,38 @@ test('lajk u veřejného textu: počet se uloží, podruhé už nejde', async ({
   expect(r.status()).toBe(404);
 });
 
-test('výzva dne na úvodu odpovídá dnešnímu datu', async ({ page }) => {
+test('výzva dne na úvodu i v sekci Výzvy je stejná jako v e-mailu (kalendář)', async ({ page }) => {
   const { readFileSync } = await import('node:fs');
-  const { vyzvaDne } = await import('../../data/vyzva-dne.js');
-  const vyzvy = JSON.parse(readFileSync('data/vyzvy.json', 'utf8'));
+  const { vyzvaDne, ranniVyzva, datumPraha } = await import('../../data/vyzva-dne.js');
+  const kal = JSON.parse(readFileSync('data/kalendar-vyzev.json', 'utf8')).dny;
+  const vecer = vyzvaDne(kal, JSON.parse(readFileSync('data/vyzvy.json', 'utf8')));
   await page.goto('/');
-  await expect(page.locator('#vyzva-dne')).toHaveText(`„${vyzvaDne(vyzvy)}“`);
+  await expect(page.locator('#vyzva-dne')).toHaveText(`„${vecer}“`);
+  await page.goto('/dnes-pisu/');
+  await expect(page.locator('#dnesni-vyzva')).toHaveText(`„${vecer}“`);
   await page.goto('/vyzvy/');
-  const { SVATKY, datumPraha } = await import('../../data/vyzva-dne.js');
-  if (!SVATKY.vecer[datumPraha()]) await expect(page.locator('.vyzvy-seznam li.dnes')).toHaveText(vyzvaDne(vyzvy));
+  const dnes = page.locator('.vyzvy-seznam li.dnes');
+  if (kal[datumPraha()]) {
+    await expect(dnes.locator('a')).toContainText(vecer);
+    await expect(dnes.locator('.rano')).toContainText(ranniVyzva(kal, JSON.parse(readFileSync('data/vyzvy-rano.json', 'utf8'))));
+  }
+});
+
+test('správa: záložka Výzvy ukáže měsíc z kalendáře a variantu Za závěsem uloží', async ({ page }) => {
+  const { readFileSync } = await import('node:fs');
+  const kal = JSON.parse(readFileSync('data/kalendar-vyzev.json', 'utf8')).dny;
+  await page.goto('/sprava-vstup/');
+  await page.fill('input[name=heslo]', HESLA.sprava);
+  await page.click('button[type=submit]');
+  await expect(page).toHaveURL(/\/sprava\/$/);
+  await page.goto('/sprava/#vyzvy');
+  await page.selectOption('#vy-mesic', '2026-12');
+  const den = page.locator('form.vy-den[data-datum="2026-12-16"]');
+  await expect(den.locator('textarea[name=vecer]')).toHaveValue(kal['2026-12-16'].vecer);
+  await expect(den.locator('textarea[name=rano]')).toHaveValue(kal['2026-12-16'].rano);
+  await expect(page.locator('form.vy-den')).toHaveCount(31);
+  // Bez GitHubu (test) se večer/ráno neuloží, ale chyba se ukáže srozumitelně
+  await den.locator('textarea[name=zaves]').fill('Testovací varianta');
+  await den.locator('button').click();
+  await expect(den.locator('.vy-hlaska')).toContainText('GITHUB_TOKEN');
 });
