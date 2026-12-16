@@ -262,6 +262,10 @@ describe('Registrace a odběr', () => {
 
     expect((await odberPost({ request: json('/api/odber', { t: clen.token, akce: 'tydne' }), env })).status).toBe(200);
     expect(JSON.parse(env.PISU.data.get('clen:eva@example.cz')).frekvence).toBe('tydne');
+    for (const akce of ['rano', 'obe', 'denne']) {
+      expect((await odberPost({ request: json('/api/odber', { t: clen.token, akce }), env })).status).toBe(200);
+      expect(JSON.parse(env.PISU.data.get('clen:eva@example.cz')).frekvence).toBe(akce);
+    }
 
     await odberPost({ request: json('/api/odber', { t: clen.token, akce: 'odhlasit' }), env });
     expect(env.PISU.data.size).toBe(0); // údaje smazané (GDPR)

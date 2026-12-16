@@ -20,3 +20,10 @@ export function indexVyzvy(vyzvy, datum = datumPraha()) {
 export function vyzvaDne(vyzvy, datum = datumPraha()) {
   return vyzvy[indexVyzvy(vyzvy, datum)];
 }
+
+// Ranní espresso: vlastní sada krátkých rozcviček (data/vyzvy-rano.json), rotace od stejné kotvy (15. 12. 2026 = první).
+// Nové rozcvičky přidávej na konec, jinak se rotace posune.
+export function ranniVyzva(vyzvy, datum = datumPraha()) {
+  const n = vyzvy.length;
+  return vyzvy[(((dny(datum) - dny(KOTVA.datum)) % n) + n) % n];
+}

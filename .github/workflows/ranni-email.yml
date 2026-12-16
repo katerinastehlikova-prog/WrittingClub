@@ -1,0 +1,39 @@
+name: Ranní e-mail
+
+on:
+  schedule:
+    # 8:00 v Praze: v zimě 7:00 UTC, v létě 6:00 UTC. Skript sám pozná, který běh je ten pravý.
+    - cron: '0 6 * * *'
+    - cron: '0 7 * * *'
+  workflow_dispatch:
+    inputs:
+      zkouska:
+        description: 'Jen vypsat e-mail, nic neposílat'
+        type: boolean
+        default: true
+      jen_mne:
+        description: 'Zkouška nanečisto: poslat jen adresám ze secretu CLENOVE (obrázky přibalené)'
+        type: boolean
+        default: false
+
+jobs:
+  poslat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 100  # git log kvůli novým textům za 24 h
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/ranni-email.mjs
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          CLENOVE: ${{ secrets.CLENOVE }}  # nepovinné, hlavní seznam je registrace na webu
+          ODESILATEL: ${{ vars.ODESILATEL }}
+          ODPOVEDI_NA: ${{ vars.ODPOVEDI_NA }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          EMAIL_KLIC: ${{ secrets.EMAIL_KLIC }}
+          VYNUTIT: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.zkouska && '1' || '' }}
+          TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.jen_mne && '1' || '' }}
