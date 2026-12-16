@@ -70,7 +70,7 @@ export const KALENDAR = {
   "2027-01-14": "Scéna na jeden čaj. Pak už nikdo nepije čaj.",
   "2027-01-15": "Hotel zapadaný sněhem. Jeden host není host.",
   "2027-01-16": "Člověk popsaný jen obsahem jeho kufru.",
-  "2027-01-17": "Mluví o počasí. Myslí na sex. Nebo na vraždu.",
+  "2027-01-17": "Mluví o počasí. Myslí na vraždu.",
   "2027-01-18": "Zimní královna zjistí, co je teplo. A nechce zpátky.",
   "2027-01-19": "Sto slov. Poslední vločka. Žádný kýč.",
   "2027-01-20": "Stěhuješ se. Co tu bývalému necháš schválně?",
