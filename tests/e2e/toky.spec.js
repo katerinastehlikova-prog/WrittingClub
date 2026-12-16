@@ -218,6 +218,24 @@ test('vypršelé přihlášení do správy: schválení řekne proč, místo aby
   await expect(radek.locator('[data-clen=schvalit]')).toBeEnabled();
 });
 
+test('po registraci hezké potvrzení: co bude dál, zvolená frekvence, spam @mobil', async ({ page }, info) => {
+  await page.goto('/pridej-se/');
+  await page.fill('input[name=jmeno]', 'Bára Potvrzená');
+  await page.fill('input[name=email]', `bara-${info.project.name}@example.cz`);
+  await page.check('input[value=obe]');
+  await page.check('input[name=vek]');
+  await page.check('input[name=souhlas]');
+  await page.click('#formular button[type=submit]');
+  const ok = page.locator('#ok');
+  await expect(ok).toBeVisible();
+  await expect(ok).toContainText('Jsi na prahu.');
+  await expect(ok).toContainText('Vybral(a) sis: Ranní espresso v 8:00 i Večerní šálek čaje ve 20:00.');
+  await expect(ok).toContainText('spamu');
+  await expect(page.locator('#formular')).toBeHidden();
+  await expect(page.locator('#nadpis')).toBeHidden();
+  await expect(ok).toBeFocused();
+});
+
 test('uvítací e-mail: nastavení ve správě, náhled a hláška po schválení', async ({ page, context }) => {
   await page.goto('/pridej-se/');
   await page.fill('input[name=jmeno]', 'Klára Vítaná');

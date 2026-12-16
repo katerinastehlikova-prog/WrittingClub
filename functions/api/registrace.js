@@ -14,7 +14,7 @@ export async function onRequestPost({ request, env }) {
     return presmeruj('/pridej-se/?chyba=1');
   }
   const existujici = await env.PISU.get(klicClena(email));
-  if (existujici) return presmeruj('/pridej-se/?ok=1'); // neprozrazujeme, kdo už je členem
+  if (existujici) return presmeruj(`/pridej-se/?ok=1&f=${frekvence}`); // neprozrazujeme, kdo už je členem
   const t = token();
   // Kdo ho přivedl: kód z odkazu ?muza=… (jen existující člen, ne on sám).
   const muza = normKod(f.get('muza'));
@@ -27,5 +27,5 @@ export async function onRequestPost({ request, env }) {
   await env.PISU.put(klicClena(email), JSON.stringify(clen));
   await env.PISU.put(`token:${t}`, email);
   await zajistiKod(env, clen);
-  return presmeruj('/pridej-se/?ok=1');
+  return presmeruj(`/pridej-se/?ok=1&f=${frekvence}`);
 }

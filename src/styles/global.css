@@ -109,6 +109,7 @@ article.text .konec .carka { margin: 0 auto; }
 .list ol li { margin: 0.7rem 0; padding-left: 0.3rem; }
 .list ol li::marker { color: var(--karmin); font-style: italic; }
 form.formular { display: grid; gap: 1.5rem; position: relative; }
+[hidden] { display: none !important; } /* atribut hidden má vždy vyhrát nad display (formulář po odeslání zůstával vidět) */
 form.formular label { display: grid; gap: 0.4rem; font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--sediva); }
 form.formular label span { font-family: var(--kniha); font-size: 1.15rem; letter-spacing: 0; text-transform: none; color: var(--inkoust); }
 form.formular input:not([type=checkbox]), form.formular select, form.formular textarea {

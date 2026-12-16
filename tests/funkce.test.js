@@ -303,7 +303,7 @@ describe('Registrace a odběr', () => {
     await registrace({ request: formular('/api/registrace', zaklad), env });
     await clenovePost({ request: json('/sprava/clenove', { akce: 'schvalit', email: 'eva@example.cz' }), env });
     const r = await registrace({ request: formular('/api/registrace', { ...zaklad, jmeno: 'Útočník' }), env });
-    expect(r.headers.get('Location')).toBe('/pridej-se/?ok=1');
+    expect(r.headers.get('Location')).toBe('/pridej-se/?ok=1&f=denne');
     expect(JSON.parse(env.PISU.data.get('clen:eva@example.cz')).jmeno).toBe('Eva');
   });
 
