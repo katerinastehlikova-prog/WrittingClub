@@ -30,6 +30,7 @@ export async function onRequestPost({ request, env }) {
   }
   if (akce === 'stahnout') {
     await env.ZAVES.delete(`text:${id}`);
+    await env.ZAVES.delete(`lajk:${id}`);
     await ulozIndex(env, (await nactiIndex(env)).filter((x) => x.id !== id));
     return Response.json({ ok: true });
   }

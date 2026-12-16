@@ -16,7 +16,7 @@ const LIMIT_EMAILU = 20; // za den; Resend Free má 100/den společně s večern
 const odpoved = (data, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
 
 // ---------- GitHub ----------
-async function gh(env, cesta, metoda = 'GET', telo) {
+export async function gh(env, cesta, metoda = 'GET', telo) {
   const r = await fetch(`https://api.github.com/repos/${env.GITHUB_REPO}${cesta}`, {
     method: metoda,
     headers: {
@@ -35,7 +35,7 @@ async function gh(env, cesta, metoda = 'GET', telo) {
   return r.status === 204 ? null : r.json();
 }
 
-const maGithub = (env) => Boolean(env.GITHUB_TOKEN && env.GITHUB_REPO);
+export const maGithub = (env) => Boolean(env.GITHUB_TOKEN && env.GITHUB_REPO);
 
 // Údaje z popisu PR: nové PR nesou strojová data v komentáři, starší se čtou z řádků „**Autor:** …“.
 export function metaZPopisu(popis = '') {

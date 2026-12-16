@@ -36,7 +36,10 @@ export function noveTexty(hodin) {
     return [...new Set(soubory)].flatMap((s) => {
       try {
         const id = s.split('/').pop().replace(/\.md$/, '');
-        return [{ ...frontmatter(s), url: `${web}/texty/${id}/` }];
+        const fm = frontmatter(s);
+        // Text obnovený ve správě (vrácený ze src/content/skryte) má staré datum: není nový, nehlásit.
+        if (fm.datum && Date.parse(fm.datum) < Date.now() - (hodin + 48) * 3600 * 1000) return [];
+        return [{ ...fm, url: `${web}/texty/${id}/` }];
       } catch { return []; }
     });
   } catch (e) { console.warn('Nepodařilo se načíst git historii:', e.message); return []; }

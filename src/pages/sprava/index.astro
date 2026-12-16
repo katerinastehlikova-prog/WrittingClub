@@ -3,29 +3,75 @@ import Base from '../../layouts/Base.astro';
 ---
 <Base titulek="Správa" skryt>
   <section class="list sprava">
-    <h2>Ke schválení</h2>
-    <p class="poznamka">Všechny poslané texty na jednom místě: běžné i Za závěsem. Otevři, přečti, případně uprav, pak Schválit, Vrátit nebo Zamítnout. E-mail autorovi se nabídne sám.</p>
-    <p class="chyba" id="chyby" hidden></p>
-    <p class="prazdno" id="stav">Načítám…</p>
-    <div id="fronta"></div>
-    <h2 style="margin-top:5rem">Vrácené Za závěsem</h2>
-    <p class="poznamka">Vrácené texty Za závěsem tu leží 30 dní, kdyby je autor potřeboval zpátky (e-mailem je posílat nesmíme).</p>
-    <ul id="vracene" class="sprava-vydane"></ul>
-    <h2 style="margin-top:5rem">Vydané Za závěsem</h2>
-    <ul id="vydane" class="sprava-vydane"></ul>
-    <h2 style="margin-top:5rem" id="clenove-nadpis">Členové</h2>
-    <div class="dlazdice" id="dlazdice"></div>
-    <p class="poznamka" id="clenove-stav"></p>
-    <h3 class="podnadpis">Čeká na schválení</h3>
-    <ul id="registrace" class="sprava-vydane"></ul>
-    <h3 class="podnadpis">Všichni členové</h3>
-    <div class="tabulka-obal"><table class="clenove" id="clenove"></table></div>
-    <h3 class="podnadpis">Píšou, ale nejsou v klubu</h3>
-    <p class="poznamka">Autoři textů, které se nepodařilo spárovat s žádným členem (podle jména). Tipy, koho pozvat.</p>
-    <ul id="mimo" class="sprava-vydane"></ul>
+    <nav class="zalozky" role="tablist" aria-label="Části správy">
+      <a href="#schvalovani" role="tab" data-zalozka="fronta">Ke schválení <span id="pocet-fronta"></span></a>
+      <a href="#publikovano" role="tab" data-zalozka="publikovane">Publikované</a>
+      <a href="#lide" role="tab" data-zalozka="clenove">Členové</a>
+    </nav>
+    <div class="panel" data-panel="fronta">
+      <h2>Ke schválení</h2>
+      <p class="poznamka">Všechny poslané texty na jednom místě: běžné i Za závěsem. Otevři, přečti, případně uprav, pak Schválit, Vrátit nebo Zamítnout. E-mail autorovi se nabídne sám.</p>
+      <p class="chyba" id="chyby" hidden></p>
+      <p class="prazdno" id="stav">Načítám…</p>
+      <div id="fronta"></div>
+      <h2 style="margin-top:5rem">Vrácené Za závěsem</h2>
+      <p class="poznamka">Vrácené texty Za závěsem tu leží 30 dní, kdyby je autor potřeboval zpátky (e-mailem je posílat nesmíme).</p>
+      <ul id="vracene" class="sprava-vydane"></ul>
+    </div>
+    <div class="panel" data-panel="publikovane" hidden>
+      <h2>Publikované</h2>
+      <p class="poznamka"><strong>Skrýt</strong> stáhne text z webu, ale nic se neztratí: jde kdykoli vrátit tlačítkem Obnovit (i s lajky). <strong>Smazat</strong> text odstraní nadobro i s lajky. Profily autorů a žebříček se upraví samy. Běžné texty zmizí z webu do pár minut (web se přestaví), Za závěsem hned.</p>
+      <p class="chyba" id="pub-chyby" hidden></p>
+      <div class="filtry">
+        <input id="pub-hledat" type="search" placeholder="Hledat název nebo autora" aria-label="Hledat">
+        <select id="pub-stav" aria-label="Stav"><option value="">Na webu i skryté</option><option value="verejny">Jen na webu</option><option value="skryty">Jen skryté</option></select>
+        <select id="pub-zdroj" aria-label="Kde"><option value="">Web i Za závěsem</option><option value="web">Jen web</option><option value="zaves">Jen Za závěsem</option></select>
+      </div>
+      <p class="prazdno" id="pub-stav-text">Načítám…</p>
+      <ul id="publikovane" class="publikovane"></ul>
+    </div>
+    <div class="panel" data-panel="clenove" hidden>
+      <h2 id="clenove-nadpis">Členové</h2>
+      <div class="dlazdice" id="dlazdice"></div>
+      <p class="poznamka" id="clenove-stav"></p>
+      <h3 class="podnadpis">Čeká na schválení</h3>
+      <ul id="registrace" class="sprava-vydane"></ul>
+      <h3 class="podnadpis">Všichni členové</h3>
+      <div class="tabulka-obal"><table class="clenove" id="clenove"></table></div>
+      <h3 class="podnadpis">Píšou, ale nejsou v klubu</h3>
+      <p class="poznamka">Autoři textů, které se nepodařilo spárovat s žádným členem (podle jména). Tipy, koho pozvat.</p>
+      <ul id="mimo" class="sprava-vydane"></ul>
+    </div>
   </section>
 </Base>
 <style is:global>
+  .zalozky { display: flex; gap: 0.4rem; flex-wrap: wrap; border-bottom: 1px solid var(--linka); margin: 0 0 2.5rem; }
+  .zalozky a { font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; text-decoration: none; color: var(--svetla); padding: 0.8rem 1.1rem; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .zalozky a[aria-selected="true"] { color: var(--karmin); border-bottom-color: var(--karmin); }
+  .zalozky span:not(:empty) { display: inline-block; min-width: 1.3rem; padding: 0 0.3rem; margin-left: 0.3rem; background: var(--karmin); color: #fff; border-radius: 1rem; font-size: 0.65rem; letter-spacing: 0; text-align: center; }
+  .panel[hidden] { display: none; }
+  .filtry { display: flex; gap: 0.6rem; flex-wrap: wrap; margin: 1.5rem 0 0.5rem; }
+  .filtry input, .filtry select { font: inherit; font-size: 0.95rem; padding: 0.45rem 0.6rem; border: 1px solid var(--linka); background: #fff; }
+  .filtry input { flex: 1 1 14rem; }
+  .publikovane { list-style: none; padding: 0; margin: 1rem 0; }
+  .publikovane > li { border-top: 1px solid var(--linka); padding: 1.1rem 0; display: grid; grid-template-columns: 1fr auto; gap: 0.4rem 1rem; align-items: start; }
+  .publikovane > li.skryty .nazev { color: var(--svetla); text-decoration: line-through; text-decoration-thickness: 1px; }
+  .publikovane .nazev { font-family: var(--kniha); font-size: 1.35rem; line-height: 1.25; }
+  .publikovane .nazev a { color: inherit; }
+  .publikovane .meta { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--svetla); margin-top: 0.25rem; }
+  .publikovane .zdroj { display: inline-block; font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; border: 1px solid currentColor; padding: 0.05rem 0.45rem; margin-right: 0.5rem; vertical-align: middle; }
+  .publikovane .zdroj.zaves { color: var(--karmin); }
+  .publikovane .stitek { display: inline-block; font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 0.1rem 0.5rem; margin-left: 0.5rem; background: var(--linka); color: var(--text, #333); vertical-align: middle; }
+  .publikovane .tlacitka { display: flex; gap: 0.5rem; }
+  .publikovane .tlacitka button { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; background: #fff; border: 1px solid var(--linka); padding: 0.45rem 0.8rem; cursor: pointer; }
+  .publikovane .tlacitka button:hover { border-color: var(--karmin); color: var(--karmin); }
+  .publikovane .tlacitka button.smazat { color: var(--karmin); }
+  .publikovane .tlacitka button:disabled { opacity: 0.5; cursor: wait; }
+  .publikovane .potvrzeni { grid-column: 1 / -1; border-left: 3px solid var(--karmin); background: #fff; padding: 0.8rem 1rem; font-size: 0.95rem; }
+  .publikovane .potvrzeni p { margin: 0 0 0.7rem; }
+  .publikovane .potvrzeni button { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.45rem 0.9rem; margin-right: 0.5rem; cursor: pointer; border: 1px solid var(--karmin); background: #fff; color: var(--karmin); }
+  .publikovane .potvrzeni button.ano { background: var(--karmin); color: #fff; }
+  @media (max-width: 40rem) { .publikovane > li { grid-template-columns: 1fr; } }
   .sprava-text { border-top: 1px solid var(--linka); padding: 2rem 0; }
   .sprava-text h3 { font-family: var(--kniha); font-size: 1.7rem; margin: 0.3rem 0; }
   .sprava-text .meta { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--svetla); }
@@ -119,14 +165,10 @@ import Base from '../../layouts/Base.astro';
     $('stav').textContent = (d.polozky.length ? `Čeká ${d.polozky.length}.` : 'Nic nečeká. Hezký večer.')
       + (d.email.zapnuto ? ` E-maily dnes: ${d.email.dnes}/${d.email.limit}.` : ' E-maily autorům zatím nejdou přímo odsud (chybí Resend), nabídnu ti je otevřít ve tvé poště.');
     $('fronta').innerHTML = d.polozky.map(karta).join('');
+    $('pocet-fronta').textContent = d.polozky.length ? String(d.polozky.length) : '';
     $('vracene').innerHTML = d.vracene.length
       ? d.vracene.map((p) => `<li>${esc(p.nazev)} · ${esc(p.autor)}<button data-vraceny="${esc(p.id)}">zkopírovat text</button></li>`).join('')
       : '<li>Nic.</li>';
-    const v = await fetch('/sprava/data', { credentials: 'same-origin' });
-    const vydane: ZavesText[] = v.ok ? (await v.json()).vydane : [];
-    $('vydane').innerHTML = vydane.length
-      ? vydane.map((t) => `<li><a href="${odkaz(t.id)}">${esc(t.nazev)}</a> · ${esc(t.autor)}<button data-stahnout="${esc(t.id)}">stáhnout</button></li>`).join('')
-      : '<li>Zatím nic.</li>';
   }
 
   async function nactiText(p: Polozka) {
@@ -330,11 +372,112 @@ import Base from '../../layouts/Base.astro';
       if ((el.dataset.clen === 'odebrat' || el.dataset.clen === 'zamitnout') && !confirm('Opravdu? Údaje člena se smažou.')) return;
       akceClena(el.dataset.clen, el.dataset.email!);
     }
-    if (el.dataset.stahnout && confirm('Stáhnout text z webu? Smaže se.')) {
-      fetch('/sprava/data', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ akce: 'stahnout', id: el.dataset.stahnout }) }).then(nacti);
-    }
   });
+  // ---------- Záložky ----------
+  // Adresa (#publikovano) → panel. Kotvy jsou jiné než id prvků, aby prohlížeč neskákal dolů.
+  const ZALOZKY: Record<string, string> = { schvalovani: 'fronta', publikovano: 'publikovane', lide: 'clenove' };
+  let publikovaneNacteno = false;
+  function prepni(kotva: string) {
+    const z = ZALOZKY[kotva] || 'fronta';
+    document.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== z; });
+    document.querySelectorAll<HTMLElement>('[data-zalozka]').forEach((a) => a.setAttribute('aria-selected', String(a.dataset.zalozka === z)));
+    if (z === 'publikovane' && !publikovaneNacteno) { publikovaneNacteno = true; nactiPublikovane(); }
+  }
+  window.addEventListener('hashchange', () => prepni(location.hash.slice(1)));
+
+  // ---------- Publikované: skrýt, obnovit, smazat ----------
+  type Publikovany = {
+    zdroj: 'web' | 'zaves'; id: string; stav: 'verejny' | 'skryty'; nazev: string; autor: string; zanr: string; forma: string;
+    datum: number | null; serie: string; dil: number | null; dilu?: number; slov: number | null; lajku: number | null; prestavuje: boolean;
+  };
+  let publikovane: Publikovany[] = [];
+  const pklic = (t: Publikovany) => `${t.zdroj}:${t.id}`;
+  const datumText = (t: number | null) => (t ? new Date(t).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric' }) : '');
+
+  function radekPublikovaneho(t: Publikovany) {
+    const zanr = t.zdroj === 'zaves' ? '' : (ZANRY as Record<string, { nazev: string }>)[t.zanr]?.nazev || '';
+    const forma = (FORMY as Record<string, string>)[t.forma] || '';
+    const serie = t.serie ? `${t.serie}${t.dil ? `, díl ${t.dil}` : ''}` : '';
+    const meta = [esc(t.autor), datumText(t.datum), esc(zanr), esc(forma), esc(serie), t.slov != null ? `${t.slov} slov` : '', t.lajku != null ? `♥ ${t.lajku}` : '']
+      .filter(Boolean).join(' · ');
+    const url = t.zdroj === 'zaves' ? odkaz(t.id) : `/texty/${t.id}/`;
+    const nazev = t.stav === 'verejny' && !t.prestavuje ? `<a href="${url}" target="_blank" rel="noopener">${esc(t.nazev)}</a>` : esc(t.nazev);
+    const stitky = (t.stav === 'skryty' ? '<span class="stitek">skryto</span>' : '')
+      + (t.prestavuje ? '<span class="stitek" title="Změna je uložená, web ji ukáže do pár minut.">web se přestavuje</span>' : '');
+    return `<li class="${t.stav}" data-pub="${esc(pklic(t))}">
+      <div>
+        <div class="nazev"><span class="zdroj ${t.zdroj}">${t.zdroj === 'zaves' ? 'Za závěsem' : 'web'}</span>${nazev}${stitky}</div>
+        <div class="meta">${meta}</div>
+      </div>
+      <div class="tlacitka">
+        ${t.stav === 'verejny' ? '<button data-pub-akce="skryt">Skrýt</button>' : '<button data-pub-akce="obnovit">Obnovit</button>'}
+        <button class="smazat" data-pub-akce="smazat">Smazat</button>
+      </div>
+    </li>`;
+  }
+
+  function vykresliPublikovane() {
+    const hledat = ($('pub-hledat') as HTMLInputElement).value.trim().toLocaleLowerCase('cs');
+    const stav = ($('pub-stav') as HTMLSelectElement).value;
+    const zdroj = ($('pub-zdroj') as HTMLSelectElement).value;
+    const vyber = publikovane.filter((t) => (!stav || t.stav === stav) && (!zdroj || t.zdroj === zdroj)
+      && (!hledat || `${t.nazev} ${t.autor} ${t.serie}`.toLocaleLowerCase('cs').includes(hledat)));
+    const naWebu = publikovane.filter((t) => t.stav === 'verejny').length;
+    $('pub-stav-text').textContent = `Na webu ${naWebu}, skrytých ${publikovane.length - naWebu}.`
+      + (vyber.length !== publikovane.length ? ` Zobrazeno ${vyber.length}.` : '');
+    $('publikovane').innerHTML = vyber.length ? vyber.map(radekPublikovaneho).join('') : '<li>Nic tu není.</li>';
+  }
+
+  async function nactiPublikovane() {
+    const r = await fetch('/sprava/publikovane', { credentials: 'same-origin' });
+    if (!r.ok) { $('pub-stav-text').textContent = 'Seznam se nepodařilo načíst.'; return; }
+    const d: { texty: Publikovany[]; chyby: string[]; lajkyNeuplne: boolean } = await r.json();
+    publikovane = d.texty;
+    $('pub-chyby').hidden = !d.chyby.length;
+    $('pub-chyby').textContent = d.chyby.join(' ');
+    vykresliPublikovane();
+  }
+
+  function potvrzeniPublikovaneho(li: HTMLElement, t: Publikovany, akce: string) {
+    li.querySelector('.potvrzeni')?.remove();
+    const serie = t.serie && (t.dilu || 0) > 1
+      ? ` Je to ${t.dil ? `díl ${t.dil}` : 'díl'} série „${esc(t.serie)}“ (na webu ${t.dilu} dílů). Ostatní díly zůstanou, jen tenhle v sérii chybí.` : '';
+    const lajky = t.lajku ? ` Smažou se i lajky (${t.lajku}).` : '';
+    const text = akce === 'smazat'
+      ? `<strong>Smazat „${esc(t.nazev)}“ nadobro?</strong> Nejde to vrátit.${lajky}${serie}${t.stav === 'verejny' ? ' Když si nejsi jistá, dej radši Skrýt.' : ''}`
+      : `<strong>Skrýt „${esc(t.nazev)}“?</strong> Zmizí z webu, z profilu autora i ze žebříčku. Lajky zůstanou a vrátíš ho tlačítkem Obnovit.${serie}`;
+    li.insertAdjacentHTML('beforeend', `<div class="potvrzeni"><p>${text}</p>
+      <button class="ano" data-pub-potvrdit="${akce}">${akce === 'smazat' ? 'Ano, smazat' : 'Ano, skrýt'}</button><button data-pub-potvrdit="">Ne</button></div>`);
+  }
+
+  async function provedPublikovane(li: HTMLElement, t: Publikovany, akce: string) {
+    li.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+    const r = await fetch('/sprava/publikovane', {
+      method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ akce, zdroj: t.zdroj, id: t.id }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { alert('Nepovedlo se: ' + (d.chyba || r.status)); li.querySelectorAll('button').forEach((b) => { b.disabled = false; }); return; }
+    await nactiPublikovane();
+    const hotovo = { skryt: 'Skryto', obnovit: 'Obnoveno', smazat: 'Smazáno' }[akce as 'skryt'];
+    $('pub-stav-text').textContent = `${hotovo}: ${t.nazev}.${t.zdroj === 'web' ? ' Web se přestaví do pár minut.' : ''} ` + $('pub-stav-text').textContent;
+  }
+
+  ['pub-hledat', 'pub-stav', 'pub-zdroj'].forEach((id) => $(id).addEventListener('input', vykresliPublikovane));
+
+  document.addEventListener('click', async (e) => {
+    const el = e.target as HTMLElement;
+    const li = el.closest<HTMLElement>('[data-pub]');
+    if (!li || !(el.dataset.pubAkce !== undefined || el.dataset.pubPotvrdit !== undefined)) return;
+    const t = publikovane.find((x) => pklic(x) === li.dataset.pub);
+    if (!t) return;
+    if (el.dataset.pubAkce === 'obnovit') return provedPublikovane(li, t, 'obnovit');
+    if (el.dataset.pubAkce) return potvrzeniPublikovaneho(li, t, el.dataset.pubAkce);
+    if (el.dataset.pubPotvrdit) return provedPublikovane(li, t, el.dataset.pubPotvrdit);
+    li.querySelector('.potvrzeni')?.remove();
+  });
+
+  prepni(location.hash.slice(1));
   nacti();
   nactiClenove();
 </script>
