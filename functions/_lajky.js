@@ -3,6 +3,7 @@
 // Ochrana: prohlížeč si pamatuje lajk v localStorage, server pustí z jedné IP nejvýš MAX_NA_IP lajků na text
 // (víc lidí na jedné wifi). IP se neukládá, jen zkrácený solený otisk.
 export const MAX_NA_IP = 3;
+export const MAX_AKCI_NA_IP = 12; // lajk + odlajkování dohromady na IP a text (ať přepínání nevyčerpá denní zápisy KV)
 const PAMET_IP = 500;   // kolik posledních otisků IP si záznam pamatuje
 const MAX_ID = 20;      // kolik textů jde načíst jedním GET
 
@@ -25,15 +26,43 @@ export async function pocty(kv, request) {
   return json(vysledek);
 }
 
-// POST {"id": "..."} → { n, novy }. existuje(id) ověří, že text opravdu existuje (žádné smetí v KV).
+// POST {"id": "..."} → { n, novy }; {"id", "zpet": true} → { n, zpet } (odlajkování). existuje(id) ověří, že text opravdu existuje (žádné smetí v KV).
 export async function lajkuj(kv, request, env, existuje) {
-  if (!(request.headers.get('Content-Type') || '').includes('application/json')) return json({ chyba: 'Čekám JSON.' }, 415);
-  let id;
-  try { ({ id } = await request.json()); } catch { return json({ chyba: 'Neplatný požadavek.' }, 400); }
+  const typ = request.headers.get('Content-Type') || '';
+  let id, zpet = false;
+  if (typ.includes('application/json')) {
+    try { ({ id, zpet = false } = await request.json()); } catch { return json({ chyba: 'Neplatný požadavek.' }, 400); }
+  } else if (typ.includes('form')) {
+    // Záloha pro prohlížeče, které fetch nepustí: obyčejný formulář do skrytého rámu.
+    // Jen z vlastního webu (formulář vždy posílá Origin a cizí stránka ho podvrhnout neumí).
+    const origin = request.headers.get('Origin');
+    if (!origin || origin !== new URL(request.url).origin) return json({ chyba: 'Špatný požadavek.' }, 403);
+    const f = await request.formData().catch(() => null);
+    id = f?.get('id');
+    zpet = f?.get('zpet') === '1';
+  } else return json({ chyba: 'Čekám JSON.' }, 415);
   if (!platneId(id) || !(await existuje(id))) return json({ chyba: 'Text nenalezen.' }, 404);
 
   const z = await nacti(kv, id);
   const o = await otiskIp(request, env.LAJK_SUL || env.EMAIL_KLIC || 'krajka-a-chilli');
+  z.a ||= {};
+  if ((z.a[o] || 0) >= MAX_AKCI_NA_IP) return json({ n: z.n, novy: false, limit: true }, 429);
+  z.a[o] = (z.a[o] || 0) + 1;
+  for (const k of Object.keys(z.a).slice(0, Math.max(0, Object.keys(z.a).length - PAMET_IP))) delete z.a[k];
+
+  if (zpet) {
+    // Odlajkovat jde jen lajk, který z této IP opravdu přišel. Cizí lajky nikdo nesmaže.
+    if (!z.ip[o]) return json({ n: z.n, zpet: false });
+    z.ip[o] -= 1;
+    if (!z.ip[o]) delete z.ip[o];
+    z.n = Math.max(0, z.n - 1);
+    try { await kv.put(`lajk:${id}`, JSON.stringify(z)); } catch (e) {
+      console.warn('Odlajkování se neuložilo:', e);
+      return json({ chyba: 'Teď to nejde, zkus to za chvíli.' }, 503);
+    }
+    return json({ n: z.n, zpet: true });
+  }
+
   if ((z.ip[o] || 0) >= MAX_NA_IP) return json({ n: z.n, novy: false, limit: true }, 429);
 
   z.n += 1;

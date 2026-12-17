@@ -253,7 +253,7 @@ article.text .meta a:hover { color: var(--karmin); border-color: var(--karmin); 
 .lajk, .sdilet-vetu { display: inline-flex; font-family: var(--tenke); letter-spacing: 0.08em; align-items: center; gap: 0.5rem; margin-top: 2rem; padding: 0.6rem 1.3rem; border: 1px solid var(--karmin); border-radius: 999px; background: transparent; color: var(--karmin); font-size: 0.95rem; cursor: pointer; transition: background .2s, color .2s; }
 .lajk:hover:not(:disabled), .sdilet-vetu:hover { background: var(--karmin); color: #fff; }
 .lajk .srdce, .sdilet-vetu .srdce { font-size: 1.2rem; line-height: 1; }
-.lajk[aria-pressed="true"] { background: var(--karmin); color: #fff; cursor: default; }
+.lajk[aria-pressed="true"] { background: var(--karmin); color: #fff; }
 .lajk:disabled { opacity: 1; }
 .lajk .pocet::before { content: "·"; margin-right: 0.5rem; opacity: .7; }
 .lajk .pocet:empty { display: none; }

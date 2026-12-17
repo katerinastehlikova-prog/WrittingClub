@@ -6,7 +6,7 @@ import { vyzvaDne, indexVyzvy, datumPraha } from '../data/vyzva-dne.js';
 import { onRequestGet as lajkyGet, onRequestPost as lajkyPost } from '../functions/api/lajky.js';
 import { onRequestGet as zavesLajkyGet, onRequestPost as zavesLajkyPost } from '../functions/za-zavesem/lajky.js';
 import { onRequest as middleware } from '../functions/_middleware.js';
-import { MAX_NA_IP } from '../functions/_lajky.js';
+import { MAX_NA_IP, MAX_AKCI_NA_IP } from '../functions/_lajky.js';
 
 const vyzvy = JSON.parse(readFileSync('data/vyzvy.json', 'utf8'));
 
@@ -67,9 +67,36 @@ describe('Lajky veřejných textů', () => {
     }
     expect(env.PISU.data.size).toBe(0);
   });
-  it('bez JSON hlavičky odmítne (formulář z cizího webu)', async () => {
-    const req = new Request('https://test.local/api/lajky', { method: 'POST', body: 'id=ukazka', headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
-    expect((await lajkyPost({ request: req, env })).status).toBe(415);
+  it('formulář z cizího webu nebo bez Origin odmítne', async () => {
+    for (const origin of [null, 'https://zly.example']) {
+      const h = { 'Content-Type': 'application/x-www-form-urlencoded', ...(origin ? { Origin: origin } : {}) };
+      const req = new Request('https://test.local/api/lajky', { method: 'POST', body: 'id=ukazka', headers: h });
+      expect((await lajkyPost({ request: req, env })).status, String(origin)).toBe(403);
+    }
+    const jiny = new Request('https://test.local/api/lajky', { method: 'POST', body: 'id=ukazka', headers: { 'Content-Type': 'text/plain' } });
+    expect((await lajkyPost({ request: jiny, env })).status).toBe(415);
+    expect(env.PISU.data.size).toBe(0);
+  });
+  it('formulář z vlastního webu lajk uloží (záloha, když prohlížeč nepustí fetch)', async () => {
+    const req = new Request('https://test.local/api/lajky', { method: 'POST', body: 'id=ukazka&zpet=0',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: 'https://test.local', ...ip('4.4.4.4') } });
+    expect(await (await lajkyPost({ request: req, env })).json()).toEqual({ n: 1, novy: true });
+  });
+  it('odlajkování vezme zpět jen vlastní lajk', async () => {
+    await lajkyPost({ request: json('/api/lajky', { id: 'ukazka' }, 'POST', ip('5.5.5.5')), env });
+    const cizi = await lajkyPost({ request: json('/api/lajky', { id: 'ukazka', zpet: true }, 'POST', ip('6.6.6.6')), env });
+    expect(await cizi.json()).toEqual({ n: 1, zpet: false });
+    const moje = await lajkyPost({ request: json('/api/lajky', { id: 'ukazka', zpet: true }, 'POST', ip('5.5.5.5')), env });
+    expect(await moje.json()).toEqual({ n: 0, zpet: true });
+    const znovu = await lajkyPost({ request: json('/api/lajky', { id: 'ukazka', zpet: true }, 'POST', ip('5.5.5.5')), env });
+    expect(await znovu.json()).toEqual({ n: 0, zpet: false });
+  });
+  it('přepínání lajku z jedné IP má strop (šetří zápisy KV)', async () => {
+    let r;
+    for (let i = 0; i < MAX_AKCI_NA_IP + 1; i++) {
+      r = await lajkyPost({ request: json('/api/lajky', { id: 'ukazka', zpet: i % 2 === 1 }, 'POST', ip('7.7.7.7')), env });
+    }
+    expect(r.status).toBe(429);
   });
   it('přetížené KV vrátí 503 místo pádu', async () => {
     env.PISU.put = async () => { throw new Error('429 Too Many Requests'); };
