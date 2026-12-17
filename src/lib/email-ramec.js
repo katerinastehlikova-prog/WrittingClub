@@ -167,7 +167,7 @@ export const BARVY_RANO = {
   papir: '#ffffff',
   inkoust: '#1b1a1f',
   sediva: '#6d6870',
-  svetla: '#8b8590',
+  svetla: '#75707a',
   linka: '#e2dbd4',
   karmin: '#b3122b',
 };
