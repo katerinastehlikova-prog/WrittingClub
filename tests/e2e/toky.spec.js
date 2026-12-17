@@ -25,7 +25,13 @@ test('18+ brána před heslem, pak prázdná sekce', async ({ page }) => {
   await prihlasZaves(page);
   await expect(page).toHaveURL(/\/za-zavesem\/$/);
   await expect(page.locator('#brana')).toBeHidden(); // souhlas si prohlížeč pamatuje
-  await expect(page.locator('#stav')).toHaveText('Zatím prázdno.');
+  // Sekce se načte: buď „Zatím prázdno.“, nebo seznam (při opakování testu v CI už tam je text z jiného testu).
+  // Delší limit: první volání funkce ve Wrangleru v CI občas trvá přes 5 s.
+  await expect.poll(() => page.evaluate(() => {
+    const stav = document.getElementById('stav');
+    if (!stav) return document.querySelectorAll('#seznam > *').length ? 'seznam' : 'nic';
+    return stav.textContent;
+  }), { timeout: 15_000 }).toMatch(/^(Zatím prázdno\.|seznam)$/);
 });
 
 test('text Za závěsem: formulář → schválení ve správě → čtení pod heslem', async ({ page, context }) => {
@@ -366,7 +372,11 @@ test('správa: záložka Výzvy ukáže měsíc z kalendáře a variantu Za záv
   await page.click('button[type=submit]');
   await expect(page).toHaveURL(/\/sprava\/$/);
   await page.goto('/sprava/#vyzvy');
+  // Správa si měsíc načte sama po otevření záložky. Počkat na to, jinak druhé načtení (po výběru měsíce)
+  // přepíše formulář až po vyplnění a tlačítko Uložit zůstane zakázané (CI 16. 12.).
+  await expect(page.locator('form.vy-den').first()).toBeVisible();
   await page.selectOption('#vy-mesic', '2026-12');
+  await expect(page.locator('#vy-stav')).toBeHidden();
   const den = page.locator('form.vy-den[data-datum="2026-12-16"]');
   await expect(den.locator('textarea[name=vecer]')).toHaveValue(kal['2026-12-16'].vecer);
   await expect(den.locator('textarea[name=rano]')).toHaveValue(kal['2026-12-16'].rano);

@@ -38,6 +38,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      # Testovací text, ať E2E testy mají co otevřít, i když kurátorka ve správě smaže všechny texty.
+      # Jen pro tenhle build v CI, na web se nedostane.
+      - run: cp tests/e2e/fixtures/*.md src/content/texty/
       - run: npm run build
       - run: npx playwright test --trace off
         env:
