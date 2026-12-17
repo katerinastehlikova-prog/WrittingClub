@@ -1,15 +1,15 @@
 ---
 import '../styles/global.css';
 // skryt = noindex (soukromé a pomocné stránky). brana18 = sekce Za závěsem: noindex + označení 18+ jen tam,
-// aby SafeSearch nefiltroval celý web. celyTitulek = titulek bez přípony „| Krajka a chilli“.
+// aby SafeSearch nefiltroval celý web. celyTitulek = titulek bez přípony „| Krajka & chilli“.
 // obrazek = náhled při sdílení odkazu (1200×630, viz src/pages/og/). Za závěsem vždy jen obecný náhled klubu.
 interface Props { titulek?: string; celyTitulek?: string; popis?: string; brana18?: boolean; skryt?: boolean; jsonld?: object; obrazek?: string; obrazekPopis?: string; typ?: 'website' | 'article'; }
 const { titulek, celyTitulek, skryt = false, jsonld, obrazek: vlastniObrazek, obrazekPopis, typ = 'website', brana18 = false, popis = 'Český klub psaní pro dospělé. Každý den výzva na deset minut psaní, ráno v 8:00 nebo večer ve 20:00: tady a teď, pro fantazii i lehčí hlavu.' } = Astro.props;
-const plnyTitulek = celyTitulek ?? (titulek ? `${titulek} | Krajka a chilli` : 'Krajka a chilli · Klub psaní a výzvy ke psaní každý den');
+const plnyTitulek = celyTitulek ?? (titulek ? `${titulek} | Krajka & chilli` : 'Krajka & chilli · Klub psaní a výzvy ke psaní každý den');
 const kanonicka = new URL(Astro.url.pathname, Astro.site).href;
 const obrazek = brana18 || !vlastniObrazek ? '/og/klub.jpg' : vlastniObrazek;
 const obrazekUrl = new URL(obrazek, Astro.site).href;
-const obrazekAlt = (!brana18 && obrazekPopis) || 'Krajka a chilli: klub tvůrčího psaní. Každý den – ráno či večer. Jedna výzva, deset minut psaní.';
+const obrazekAlt = (!brana18 && obrazekPopis) || 'Krajka & chilli: klub tvůrčího psaní. Každý den – ráno či večer. Jedna výzva, deset minut psaní.';
 const neindexovat = skryt || brana18;
 ---
 <!doctype html>
@@ -23,7 +23,7 @@ const neindexovat = skryt || brana18;
     {neindexovat && <meta name="robots" content="noindex" />}
     {!neindexovat && <link rel="canonical" href={kanonicka} />}
     <meta property="og:type" content={typ} />
-    <meta property="og:site_name" content="Krajka a chilli" />
+    <meta property="og:site_name" content="Krajka & chilli" />
     <meta property="og:locale" content="cs_CZ" />
     <meta property="og:title" content={plnyTitulek} />
     <meta property="og:description" content={popis} />
@@ -70,7 +70,7 @@ const neindexovat = skryt || brana18;
       // Pozvánka „Přiveď múzu“: kód z odkazu si zapamatujeme, i když člověk nejdřív projde web.
       try { var m = new URLSearchParams(location.search).get('muza'); if (m) localStorage.setItem('kac_muza', m.slice(0, 12)); } catch (e) {}
     </script>
-    <footer class="pata">Krajka &amp; Chilli · Příběh · Touha · Pokušení · Za závěsem jen pro dospělé 18+</footer>
+    <footer class="pata">Krajka &amp; chilli · Příběh · Touha · Pokušení · Za závěsem jen pro dospělé 18+</footer>
 
     {brana18 && (<>
     <div id="brana" role="dialog" aria-modal="true" aria-labelledby="brana-nadpis">

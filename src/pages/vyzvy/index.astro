@@ -6,7 +6,7 @@ import { zverejneneMesice } from '../../lib/kalendar';
 const mesice = zverejneneMesice();
 const pocet = mesice.reduce((n, m) => n + m.dny.length * 2, 0);
 ---
-<Base celyTitulek="Výzvy ke psaní: nápady na povídku na každý den | Krajka a chilli" popis={`${pocet} nápadů na psaní: každý den večerní výzva na povídku a ranní rozcvička. E-mailem ráno v 8:00 nebo večer ve 20:00.`}>
+<Base celyTitulek="Výzvy ke psaní: nápady na povídku na každý den | Krajka & chilli" popis={`${pocet} nápadů na psaní: každý den večerní výzva na povídku a ranní rozcvička. E-mailem ráno v 8:00 nebo večer ve 20:00.`}>
   <section class="sekce">
     <NadpisSekce titulek="Výzvy ke psaní" podtitul="Každý den večerní výzva a ranní rozcvička. Přesně ty, které chodí členům e-mailem. Nová sada vychází vždy prvního." />
     {mesice.map((m, i) => (

@@ -1,4 +1,4 @@
-// Večerní e-mail klubu Krajka a chilli (Večerní šálek čaje, 20:00). Spouští GitHub Actions (viz .github/workflows).
+// Večerní e-mail klubu Krajka & chilli (Večerní šálek čaje, 20:00). Spouští GitHub Actions (viz .github/workflows).
 // Příjemci: členové registrovaní na webu (/pridej-se/, schválení na /sprava/) s frekvencí „denne“ (jen večer) nebo „obe“
 // (ráno i večer) + případně secret CLENOVE (ti dostávají denně). Členové „tydne“ dostanou jen v neděli souhrn za 7 dní.
 // Ranní espresso v 8:00 posílá scripts/ranni-email.mjs.

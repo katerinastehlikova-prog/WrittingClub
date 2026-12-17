@@ -5,7 +5,7 @@ import Karta from '../../components/Karta.astro';
 import { verejneTexty } from '../../lib/texty';
 const texty = await verejneTexty();
 ---
-<Base titulek="Povídky a texty členů klubu" popis="Povídky, básně, novely a texty na pokračování od českých autorů z klubu psaní Krajka a chilli.">
+<Base titulek="Povídky a texty členů klubu" popis="Povídky, básně, novely a texty na pokračování od českých autorů z klubu psaní Krajka & chilli.">
   <section class="sekce">
     <NadpisSekce titulek="Všechny texty" podtitul="Co členové klubu napsali" />
     <div class="mrizka">{texty.map((t) => <Karta text={t} />)}</div>

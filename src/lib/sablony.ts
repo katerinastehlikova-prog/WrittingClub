@@ -16,7 +16,7 @@ díky za „{nazev}“. Právě jsem ho vydala, za pár minut bude na webu:
 Těším se na další. Piš dál, klidně každý den.
 
 kurátorka
-Krajka a chilli`,
+Krajka & chilli`,
   },
   vratit: {
     predmet: 'K textu „{nazev}“: jedna úprava a vydám ho',
@@ -30,20 +30,20 @@ Upravenou verzi pošli znovu přes formulář:
 {poslat}
 
 kurátorka
-Krajka a chilli`,
+Krajka & chilli`,
   },
   zamitnout: {
     predmet: 'K textu „{nazev}“',
     telo: `Ahoj {jmeno},
 
-díky, že jsi poslal(a) „{nazev}“. Tentokrát ho nevydám.
+díky za „{nazev}“. Tentokrát ho nevydám.
 
 [Sem napiš proč, jednou větou. Třeba: „Nesedí do žádného z našich žánrů.“]
 
 Budu ráda za další text. Výzva dne čeká na webu každý den.
 
 kurátorka
-Krajka a chilli`,
+Krajka & chilli`,
   },
 };
 

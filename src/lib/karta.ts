@@ -68,7 +68,7 @@ export async function nakresliKartu(platno: HTMLCanvasElement, o: { veta: string
   ctx.fillStyle = B.karmin; ctx.fillRect(48, 48, 10, VYSKA - 96);
 
   ctx.fillStyle = B.inkoust; ctx.font = `600 30px ${tenke}`;
-  kapitalky(ctx, 'Krajka & Chilli', SIRKA / 2, 170, 9);
+  kapitalky(ctx, 'Krajka & chilli', SIRKA / 2, 170, 9);
   ctx.fillStyle = B.karmin; ctx.fillRect(SIRKA / 2 - 40, 200, 80, 2);
 
   // věta: velikost podle délky, ať se vejde

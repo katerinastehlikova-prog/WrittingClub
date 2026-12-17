@@ -1,4 +1,4 @@
-// Ranní espresso klubu Krajka a chilli (8:00): krátká rozcvička na 5 minut ve světlém vzhledu. Spouští GitHub Actions.
+// Ranní espresso klubu Krajka & chilli (8:00): krátká rozcvička na 5 minut ve světlém vzhledu. Spouští GitHub Actions.
 // Příjemci: registrovaní členové s frekvencí „rano“ (jen ráno) nebo „obe“ (ráno i večer).
 // Členové „jen ráno“ dostanou navíc novinky z webu za 24 h a večerní výzvu „na později“ (večerní e-mail jim nechodí).
 // Proměnné stejné jako u večerního e-mailu (viz scripts/vecerni-email.mjs). TEST=1 pošle zkoušku adresám ze secretu CLENOVE.
