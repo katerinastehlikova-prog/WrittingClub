@@ -257,9 +257,6 @@ article.text .meta a:hover { color: var(--karmin); border-color: var(--karmin); 
 .lajk:disabled { opacity: 1; }
 .lajk .pocet::before { content: "·"; margin-right: 0.5rem; opacity: .7; }
 .lajk .pocet:empty { display: none; }
-.lajk-srdce { position: fixed; z-index: 50; pointer-events: none; color: var(--karmin); font-size: 5rem; line-height: 1; transform: translate(-50%, -50%) scale(0); animation: lajk-srdce .9s ease-out forwards; text-shadow: 0 4px 18px rgba(0,0,0,.25); }
-@keyframes lajk-srdce { 15% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; } 30% { transform: translate(-50%, -50%) scale(.95); } 70% { transform: translate(-50%, -60%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -110%) scale(1); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .lajk-srdce { animation-duration: .01s; } }
 
 /* Kalendář výzev po měsících (/vyzvy/) */
 .mesic-vyzev { max-width: 46rem; margin: 2.5rem auto 0; }

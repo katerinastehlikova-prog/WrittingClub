@@ -421,45 +421,6 @@ test('lajk, který neprojde, to řekne a jde zkusit znovu', async ({ page }) => 
   await expect(lajk.locator('.popis')).toHaveText('Líbí se ti');
 });
 
-// Jiný text než ostatní testy lajků: z jedné IP jdou jen 3 lajky na text.
-test('dvojklik do textu dá lajk a ukáže srdce, podruhé už nepřičte', async ({ page }) => {
-  await page.goto('/texty/');
-  await page.locator('a.karta').nth(1).click();
-  const lajk = page.locator('article.text .lajk');
-  await expect(lajk).toBeVisible();
-  await page.waitForLoadState('networkidle');
-  const pred = Number(await lajk.locator('.pocet').textContent()) || 0;
-  const ulozeno = page.waitForResponse((r) => r.url().endsWith('/api/lajky') && r.request().method() === 'POST');
-  await page.locator('article.text .telo p').first().dblclick();
-  await expect(page.locator('.lajk-srdce')).toHaveCount(1);
-  await ulozeno;
-  await expect(lajk).toHaveAttribute('aria-pressed', 'true');
-  await expect(lajk.locator('.pocet')).toHaveText(String(pred + 1));
-  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe('');
-  // Dvojklik lajk jen dává, nikdy nebere: druhý dvojklik nic nezmění
-  await page.waitForTimeout(700);
-  await page.locator('article.text .telo p').first().dblclick();
-  await page.waitForTimeout(300);
-  await expect(lajk).toHaveAttribute('aria-pressed', 'true');
-  await expect(lajk.locator('.pocet')).toHaveText(String(pred + 1));
-});
-
-test('dvojťuk do textu na mobilu dá lajk @mobil', async ({ page }, info) => {
-  test.skip(info.project.name !== 'mobil', 'dotyk jen na mobilu');
-  await page.goto('/texty/');
-  await page.locator('a.karta').nth(2).click();
-  const lajk = page.locator('article.text .lajk');
-  await expect(lajk).toBeVisible();
-  const odstavec = page.locator('article.text .telo p').first();
-  await odstavec.scrollIntoViewIfNeeded();
-  const box = await odstavec.boundingBox();
-  const x = box.x + box.width / 2, y = box.y + box.height / 2;
-  await page.touchscreen.tap(x, y);
-  await page.touchscreen.tap(x, y);
-  await expect(page.locator('.lajk-srdce')).toHaveCount(1);
-  await expect(lajk).toHaveAttribute('aria-pressed', 'true');
-});
-
 test('výzva dne na úvodu i v sekci Výzvy je stejná jako v e-mailu (kalendář)', async ({ page }) => {
   const { readFileSync } = await import('node:fs');
   const { vyzvaDne, ranniVyzva, datumPraha } = await import('../../data/vyzva-dne.js');

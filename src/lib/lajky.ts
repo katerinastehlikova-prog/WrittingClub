@@ -44,7 +44,7 @@ export function zapojLajk(tlacitko: HTMLButtonElement, id: string) {
     tlacitko.setAttribute('aria-pressed', String(moje));
     srdce.textContent = moje ? '♥' : '♡';
     popis.textContent = moje ? 'Líbí se ti' : 'Líbí se mi';
-    tlacitko.title = moje ? 'Klikni znovu a lajk vezmeš zpět' : 'Nebo dvakrát klikni do textu';
+    tlacitko.title = moje ? 'Klikni znovu a lajk vezmeš zpět' : '';
   };
   // Když to neprojde ani formulářem, řekneme to. Dřív se tlačítko potichu vrátilo a vypadalo rozbitě.
   let casovac: ReturnType<typeof setTimeout> | undefined;
@@ -86,44 +86,9 @@ export function zapojLajk(tlacitko: HTMLButtonElement, id: string) {
       selhalo(pred, zpet);
     } catch { selhalo(pred, zpet); } finally { bezi = false; }
   };
-  const lajkni = () => akce(false);
-  // Počet ze serveru načteme na pozadí, ať tlačítko i dvojklik fungují hned.
+  // Počet ze serveru načteme na pozadí, ať tlačítko funguje hned.
   fetch(`${api}?id=${encodeURIComponent(id)}`, { credentials: 'same-origin' })
     .then(async (r) => { if (r.ok && !bezi) nastav((await r.json())[id] ?? 0, pamet().includes(klic)); })
     .catch(() => {});
   tlacitko.addEventListener('click', () => akce(pamet().includes(klic)));
-
-  // Dvojklik (na mobilu dvojťuk) kamkoli do textu = lajk, jako na Instagramu. Srdce vyskočí v místě kliknutí.
-  const plocha = tlacitko.closest('article');
-  if (!plocha) return;
-  const mimo = (t: EventTarget | null) => t instanceof Element && Boolean(t.closest('a, button, input, textarea, select, dialog, summary'));
-  let naposled = 0;
-  const dvojklik = (x: number, y: number) => {
-    const ted = Date.now();
-    if (ted - naposled < 600) return; // dvojťuk a následný dblclick téhož gesta jen jednou
-    naposled = ted;
-    window.getSelection()?.removeAllRanges(); // dvojklik označí slovo, to tu nechceme
-    srdceNa(x, y);
-    lajkni();
-  };
-  plocha.addEventListener('dblclick', (e) => { if (!mimo(e.target)) dvojklik(e.clientX, e.clientY); });
-  let tuk = { cas: 0, x: 0, y: 0 };
-  plocha.addEventListener('pointerup', (e) => {
-    if (e.pointerType !== 'touch' || mimo(e.target)) return;
-    const blizko = Math.abs(e.clientX - tuk.x) < 40 && Math.abs(e.clientY - tuk.y) < 40;
-    if (e.timeStamp - tuk.cas < 350 && blizko) { tuk.cas = 0; dvojklik(e.clientX, e.clientY); }
-    else tuk = { cas: e.timeStamp, x: e.clientX, y: e.clientY };
-  });
-}
-
-function srdceNa(x: number, y: number) {
-  const s = document.createElement('span');
-  s.className = 'lajk-srdce';
-  s.textContent = '♥';
-  s.setAttribute('aria-hidden', 'true');
-  s.style.left = `${x}px`;
-  s.style.top = `${y}px`;
-  document.body.append(s);
-  s.addEventListener('animationend', () => s.remove());
-  setTimeout(() => s.remove(), 1500);
 }
