@@ -1,6 +1,7 @@
 import { klicClena, zajistiKod } from '../_lib.js';
 import { posliEmail, emailZapnuty } from '../_email.js';
 import { uvitaciEmail } from '../../src/lib/uvitani.js';
+import { textyEmailu } from '../_texty-emailu.js';
 
 // Uvítací e-mail novým členům. Chráněno middlewarem (SPRAVA_HESLO).
 // Odchází sám po schválení člena (functions/sprava/clenove.js), pokud ho kurátorka ve správě nevypnula.
@@ -19,7 +20,8 @@ export async function nastaveniUvitani(env) {
 
 const adresaWebu = (env, request) => (env.SITE_URL || (request ? new URL(request.url).origin : '')).replace(/\/$/, '');
 
-export function sestavUvitani(env, web, clen, nastaveni) {
+// texty = texty uvítání ze správy (/sprava/#emaily), bez nich výchozí.
+export function sestavUvitani(env, web, clen, nastaveni, texty) {
   return uvitaciEmail({
     web,
     jmeno: clen.jmeno,
@@ -27,6 +29,7 @@ export function sestavUvitani(env, web, clen, nastaveni) {
     odberUrl: clen.token ? `${web}/odber/?t=${clen.token}` : '',
     muzaUrl: clen.kod ? `${web}/pridej-se/?muza=${clen.kod}` : '',
     heslo: nastaveni.heslo ? env.ZAVES_HESLO || '' : '',
+    texty,
   });
 }
 
@@ -35,7 +38,7 @@ export async function posliUvitani(env, clen, request) {
   const web = adresaWebu(env, request);
   if (!web) return 'bez-webu';
   await zajistiKod(env, clen);
-  const e = sestavUvitani(env, web, clen, await nastaveniUvitani(env));
+  const e = sestavUvitani(env, web, clen, await nastaveniUvitani(env), (await textyEmailu(env)).uvitani);
   const stav = await posliEmail(env, { komu: clen.email, predmet: e.predmet, text: e.text, html: e.html });
   if (stav === 'odeslano') {
     clen.uvitano = Date.now();
@@ -52,7 +55,7 @@ export async function onRequestGet({ request, env }) {
     const raw = email && env.PISU ? await env.PISU.get(klicClena(email)) : null;
     const clen = raw ? JSON.parse(raw) : { jmeno: 'Eva', frekvence: 'denne', token: 'ukazka-odkazu-na-odber', kod: 'ukazka' };
     const web = adresaWebu(env, request);
-    const e = sestavUvitani(env, web, clen, nastaveni);
+    const e = sestavUvitani(env, web, clen, nastaveni, (await textyEmailu(env)).uvitani);
     // Jen náhled: nic se neposílá ani neukládá
     return new Response(e.html.replace('<head>', `<head><title>${e.predmet.replace(/[<&]/g, '')}</title>`), {
       headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' },

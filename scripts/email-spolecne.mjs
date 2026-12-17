@@ -1,6 +1,7 @@
 // Společné kousky ranního (scripts/ranni-email.mjs) a večerního (scripts/vecerni-email.mjs) e-mailu.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
+import { sloucTexty } from '../src/lib/texty-emailu.js';
 
 export const env = process.env;
 export const web = (env.SITE_URL || '').replace(/\/$/, '');
@@ -67,6 +68,11 @@ export async function api(cesta, vychozi) {
     console.warn(`${cesta}: HTTP ${r.status}`);
   } catch (e) { console.warn(`${cesta} nedostupné:`, e.message); }
   return vychozi;
+}
+
+// Texty e-mailů ze správy (/sprava/#emaily, KV). Web nedostupný nebo bez klíče → výchozí texty z repa.
+export async function textyEmailu() {
+  return sloucTexty(await api('/api/texty-emailu', {}));
 }
 
 // Nové texty a Za závěsem (jen počet).

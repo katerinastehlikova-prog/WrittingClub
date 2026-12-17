@@ -9,7 +9,8 @@ import { readFileSync } from 'node:fs';
 import { vyzvaDne, datumPraha, denTydne } from '../data/vyzva-dne.js';
 import { ZAVES_VYZVY } from '../functions/_zaves-vyzvy.js';
 import { vecerniEmail } from '../src/lib/email-ramec.js';
-import { env, web, hlidejHodinu, obsah, vsichniClenove, odkazy, zkrat, odesli, zprava } from './email-spolecne.mjs';
+import { denKlic, doplnOsloveni } from '../src/lib/texty-emailu.js';
+import { env, web, hlidejHodinu, obsah, vsichniClenove, odkazy, zkrat, odesli, zprava, textyEmailu } from './email-spolecne.mjs';
 
 hlidejHodinu(20, 'Večerní šálek čaje');
 const ted = new Date();
@@ -28,9 +29,11 @@ const zavesStreda = denTydne(dnes) === 3 && Boolean(ZAVES_VYZVY[dnes]);
 const nedele = ted.toLocaleDateString('en-GB', { timeZone: 'Europe/Prague', weekday: 'long' }) === 'Sunday';
 
 // Za závěsem jen počet a odkaz: Resend explicitní obsah zakazuje.
+// Úvod pro dnešní den v týdnu ze správy (nedělní souhrn bere neděli), {oslovení} = jméno v 5. pádě.
+const uvodDne = (await textyEmailu()).vecer[denKlic(dnes)];
 const datum = ted.toLocaleDateString('cs-CZ', { timeZone: 'Europe/Prague', weekday: 'long', day: 'numeric', month: 'long' });
-function sestav(obsahOkna, tydenni, odberUrl, muzaUrl = '') {
-  const html = vecerniEmail({ web, vyzva, datum, tydenni, odberUrl, muzaUrl, mesic: tydenni ? null : mesic, zavesStreda: zavesStreda && !tydenni, ...obsahOkna });
+function sestav(obsahOkna, tydenni, odberUrl, muzaUrl = '', jmeno = '') {
+  const html = vecerniEmail({ web, vyzva, datum, uvod: doplnOsloveni(uvodDne, jmeno), tydenni, odberUrl, muzaUrl, mesic: tydenni ? null : mesic, zavesStreda: zavesStreda && !tydenni, ...obsahOkna });
   return { predmet: `${tydenni ? 'Nedělní souhrn' : 'Večerní šálek čaje'}: ${zkrat(vyzva)}`, html };
 }
 
@@ -43,7 +46,7 @@ const tydenni = prijemci.some((c) => c.frekvence === 'tydne') ? await obsah(168)
 const zpravy = prijemci.map((c) => {
   const { odberUrl, muzaUrl } = odkazy(c);
   const tyden = c.frekvence === 'tydne';
-  const { predmet, html } = sestav(tyden ? tydenni : denni, tyden, odberUrl, muzaUrl);
+  const { predmet, html } = sestav(tyden ? tydenni : denni, tyden, odberUrl, muzaUrl, c.jmeno);
   return zprava(c, predmet, html, odberUrl);
 });
 

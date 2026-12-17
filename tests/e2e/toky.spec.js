@@ -431,3 +431,38 @@ test('správa: záložka Výzvy ukáže měsíc z kalendáře a variantu Za záv
   await den.locator('button').click();
   await expect(den.locator('.vy-hlaska')).toContainText('GITHUB_TOKEN');
 });
+
+// Texty e-mailů ve správě: upravit pondělní ranní úvod, náhled s oslovením, vrátit výchozí. Kateřina píše z iPhonu.
+test('správa: texty e-mailů po dnech, náhled s oslovením a výchozí text @mobil', async ({ page }, info) => {
+  const klik = (l) => (info.project.name === 'mobil' ? l.tap() : l.click());
+  await page.goto('/sprava-vstup/');
+  await page.fill('input[name=heslo]', HESLA.sprava);
+  await page.click('button[type=submit]');
+  await klik(page.locator('[data-zalozka=emaily]'));
+  const pondeli = page.locator('#em-pole form[data-klic=po]');
+  await expect(pondeli.locator('textarea')).toHaveValue('{oslovení}, pět minut, než ti den sebere slova.');
+  await expect(page.locator('#em-pole form')).toHaveCount(7);
+
+  const text = `Pondělí ${info.project.name}. `;
+  await pondeli.locator('textarea').fill(text);
+  await klik(pondeli.locator('[data-em=osloveni]'));
+  await klik(pondeli.locator('button[type=submit]'));
+  await expect(pondeli.locator('.vy-hlaska')).toContainText('Uloženo');
+  await expect(pondeli.locator('.stitek')).toHaveText('upraveno');
+
+  await page.fill('#em-jmeno', 'Petr');
+  await klik(pondeli.locator('[data-em=nahled]'));
+  await expect(pondeli.frameLocator('iframe').locator('body')).toContainText(`Pondělí ${info.project.name}. Petře`);
+  // Tlačítka aspoň 44 px (palec na iPhonu)
+  expect((await pondeli.locator('button[type=submit]').boundingBox()).height).toBeGreaterThanOrEqual(44);
+
+  await klik(pondeli.locator('[data-em=vychozi]'));
+  await klik(pondeli.locator('button[type=submit]'));
+  await expect(pondeli.locator('.stitek')).toHaveText('výchozí');
+
+  // Uvítání: předmět s oslovením v náhledu
+  await klik(page.locator('[data-em-typ=uvitani]'));
+  const predmet = page.locator('#em-pole form[data-klic=predmet]');
+  await klik(predmet.locator('[data-em=nahled]'));
+  await expect(predmet.locator('.em-nahled p')).toHaveText('Předmět: Petře, pojď dál do světa slov a příběhů.');
+});

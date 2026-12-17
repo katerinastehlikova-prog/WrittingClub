@@ -8,6 +8,7 @@ import Base from '../../layouts/Base.astro';
       <a href="#publikovano" role="tab" data-zalozka="publikovane">Publikované</a>
       <a href="#lide" role="tab" data-zalozka="clenove">Členové</a>
       <a href="#vyzvy" role="tab" data-zalozka="vyzvy">Výzvy</a>
+      <a href="#emaily" role="tab" data-zalozka="emaily">E-maily</a>
     </nav>
     <div class="panel" data-panel="fronta">
       <h2>Ke schválení</h2>
@@ -66,9 +67,44 @@ import Base from '../../layouts/Base.astro';
       <p class="prazdno" id="vy-stav">Načítám…</p>
       <div id="vy-dny"></div>
     </div>
+    <div class="panel" data-panel="emaily" hidden>
+      <h2>Texty e-mailů</h2>
+      <p class="poznamka">Úvod ranního a večerního e-mailu zvlášť pro každý den v týdnu a texty uvítání. Místo <b>{'{oslovení}'}</b> dosadíme jméno v 5. pádě (Eva → Evo). Kdo jméno nemá, dostane větu bez něj. Uložený text jde ven od dalšího e-mailu. Výzvy samotné upravíš v záložce Výzvy.</p>
+      <div class="em-typy" role="group" aria-label="Který e-mail">
+        <button type="button" data-em-typ="rano" aria-pressed="true">Ranní espresso</button>
+        <button type="button" data-em-typ="vecer" aria-pressed="false">Večerní šálek</button>
+        <button type="button" data-em-typ="uvitani" aria-pressed="false">Uvítání</button>
+      </div>
+      <label class="em-jmeno">Náhled pro jméno <input id="em-jmeno" value="Eva" autocomplete="off" autocapitalize="words"></label>
+      <p class="prazdno" id="em-stav">Načítám…</p>
+      <div id="em-pole"></div>
+    </div>
   </section>
 </Base>
 <style is:global>
+  .em-typy { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem 0 1rem; }
+  .em-typy button { min-height: 44px; padding: 0.5rem 1rem; font: inherit; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; border: 1px solid var(--karmin); background: #fff; color: var(--karmin); cursor: pointer; touch-action: manipulation; }
+  .em-typy button[aria-pressed="true"] { background: var(--karmin); color: #fff; }
+  .em-jmeno { display: flex; align-items: center; gap: 0.6rem; font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--svetla); margin: 0 0 1rem; }
+  .em-jmeno input { font: inherit; font-size: 16px; letter-spacing: 0; text-transform: none; padding: 0.4rem 0.6rem; border: 1px solid var(--linka); width: 10rem; min-height: 40px; box-sizing: border-box; }
+  .em-pole { border-top: 1px solid var(--linka); padding: 1.1rem 0; }
+  .em-pole.dnes { background: #fff; box-shadow: -0.6rem 0 0 #fff, 0.6rem 0 0 #fff; }
+  .em-hlava { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.7rem; margin-bottom: 0.5rem; }
+  .em-hlava b { font-family: var(--kniha); font-size: 1.45rem; font-weight: 500; }
+  .em-hlava .stitek { font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 0.1rem 0.5rem; background: var(--linka); }
+  .em-hlava .stitek.upraveno { background: var(--karmin); color: #fff; }
+  .em-pole textarea { width: 100%; box-sizing: border-box; font-family: var(--kniha); font-size: max(16px, 1.1rem); line-height: 1.45; padding: 0.5rem 0.7rem; border: 1px solid var(--linka); resize: vertical; min-height: 4.5rem; }
+  .em-pole details { font-size: 0.85rem; color: var(--svetla); margin-top: 0.3rem; }
+  .em-pole details p { font-family: var(--kniha); font-size: 1rem; white-space: pre-line; margin: 0.4rem 0 0; }
+  .em-akce { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.6rem; }
+  .em-akce button { min-height: 44px; padding: 0.5rem 0.9rem; font: inherit; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; border: 1px solid var(--linka); background: #fff; cursor: pointer; touch-action: manipulation; }
+  .em-akce button.plne { background: var(--karmin); border-color: var(--karmin); color: #fff; }
+  .em-akce button:disabled { opacity: 0.4; cursor: default; }
+  .em-akce button[data-em="osloveni"] { text-transform: none; letter-spacing: 0; font-size: 0.85rem; }
+  .em-nahled { margin-top: 0.8rem; border: 1px solid var(--linka); background: #fff; }
+  .em-nahled p { margin: 0; padding: 0.6rem 0.8rem; font-size: 0.85rem; border-bottom: 1px solid var(--linka); }
+  .em-nahled iframe { display: block; width: 100%; height: 40rem; border: 0; }
+  .em-nahled[hidden] { display: none; }
   .vy-tema { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; margin: 0 0 1rem; }
   .vy-tema input { font: inherit; padding: 0.45rem 0.6rem; border: 1px solid var(--linka); flex: 1 1 14rem; }
   .vy-den { border-top: 1px solid var(--linka); padding: 1rem 0; display: grid; grid-template-columns: 5.5rem 1fr; gap: 0.3rem 1rem; }
@@ -596,7 +632,8 @@ import Base from '../../layouts/Base.astro';
   });
   // ---------- Záložky ----------
   // Adresa (#publikovano) → panel. Kotvy jsou jiné než id prvků, aby prohlížeč neskákal dolů.
-  const ZALOZKY: Record<string, string> = { schvalovani: 'fronta', publikovano: 'publikovane', lide: 'clenove', vyzvy: 'vyzvy' };
+  const ZALOZKY: Record<string, string> = { schvalovani: 'fronta', publikovano: 'publikovane', lide: 'clenove', vyzvy: 'vyzvy', emaily: 'emaily' };
+  let emailyNacteno = false;
   let vyzvyNacteno = false;
   let publikovaneNacteno = false;
   function prepni(kotva: string) {
@@ -605,7 +642,155 @@ import Base from '../../layouts/Base.astro';
     document.querySelectorAll<HTMLElement>('[data-zalozka]').forEach((a) => a.setAttribute('aria-selected', String(a.dataset.zalozka === z)));
     if (z === 'publikovane' && !publikovaneNacteno) { publikovaneNacteno = true; nactiPublikovane(); }
     if (z === 'vyzvy' && !vyzvyNacteno) { vyzvyNacteno = true; nactiVyzvy(); }
+    if (z === 'emaily' && !emailyNacteno) { emailyNacteno = true; nactiEmaily(); }
   }
+
+  // ---------- Texty e-mailů: 7 × ráno, 7 × večer, uvítání ----------
+  type TypEmailu = 'rano' | 'vecer' | 'uvitani';
+  type Sada = Record<TypEmailu, Record<string, string>>;
+  const DNY_EM: [string, string][] = [['po', 'Pondělí'], ['ut', 'Úterý'], ['st', 'Středa'], ['ct', 'Čtvrtek'], ['pa', 'Pátek'], ['so', 'Sobota'], ['ne', 'Neděle']];
+  const POLE_UV: [string, string][] = [['predmet', 'Předmět a nadpis'], ['podtitul', 'Podtitul pod nadpisem'], ['vyzvy', 'Odstavec Výzvy nejsou povinné'],
+    ['knoflik', 'Odstavec Knoflík, který se bude hodit'], ['tip', 'Tip na první večer'], ['zaver', 'Závěrečná věta'], ['podpis', 'Podpis']];
+  const RADEK = ['predmet', 'podpis'];
+  let em: { texty: Sada; vychozi: Sada; upraveno: Record<TypEmailu, string[]> } | null = null;
+  let emTyp: TypEmailu = 'rano';
+
+  function vykresliEmaily() {
+    if (!em) return;
+    const pole = emTyp === 'uvitani' ? POLE_UV : DNY_EM;
+    const dnes = DNY_EM[(new Date(new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' }) + 'T12:00:00Z').getUTCDay() + 6) % 7][0];
+    const max = emTyp === 'uvitani' ? 600 : 600;
+    $('em-stav').textContent = emTyp === 'uvitani'
+      ? 'Uvítání odchází po schválení člena. Nadpisy sekcí, časy e-mailů a heslo se doplní samy. **slovo** = tučně.'
+      : `${emTyp === 'rano' ? 'Ranní espresso v 8:00' : 'Večerní šálek čaje ve 20:00 (v neděli i nedělní souhrn)'}: úvod pod hlavičkou, nad výzvou dne. Prázdný řádek = nový odstavec.`;
+    $('em-pole').innerHTML = pole.map(([k, nazev]) => {
+      const upr = em!.upraveno[emTyp].includes(k);
+      const radek = emTyp === 'uvitani' && RADEK.includes(k);
+      return `<form class="em-pole${emTyp !== 'uvitani' && k === dnes ? ' dnes' : ''}" data-klic="${k}">
+        <div class="em-hlava"><b>${nazev}</b><span class="stitek${upr ? ' upraveno' : ''}">${upr ? 'upraveno' : 'výchozí'}</span>${emTyp !== 'uvitani' && k === dnes ? '<span class="poznamka">dnes</span>' : ''}</div>
+        <textarea name="text" rows="${radek ? 1 : 3}" maxlength="${max}" aria-label="${esc(nazev)}" spellcheck="true">${esc(em!.texty[emTyp][k])}</textarea>
+        ${upr ? `<details><summary>Výchozí text</summary><p>${esc(em!.vychozi[emTyp][k])}</p></details>` : ''}
+        <div class="em-akce">
+          <button type="button" data-em="osloveni" title="Vložit oslovení na místo kurzoru">+ {oslovení}</button>
+          <button type="submit" class="plne" disabled>Uložit</button>
+          <button type="button" data-em="nahled">Náhled</button>
+          ${upr ? '<button type="button" data-em="vychozi">Vrátit výchozí</button>' : ''}
+          <span class="vy-hlaska" role="status"></span>
+        </div>
+        <div class="em-nahled" hidden><p></p><iframe title="Náhled e-mailu" sandbox="allow-same-origin" loading="lazy"></iframe></div>
+      </form>`;
+    }).join('');
+    $('em-pole').querySelectorAll('textarea').forEach(vyska);
+  }
+
+  // Políčko roste s textem (na mobilu se v malém okně špatně posouvá).
+  function vyska(ta: HTMLTextAreaElement) {
+    ta.style.height = 'auto';
+    ta.style.height = `${ta.scrollHeight + 2}px`;
+  }
+
+  async function nactiEmaily() {
+    $('em-stav').textContent = 'Načítám…';
+    const r = await fetch('/sprava/texty-emailu', { credentials: 'same-origin' }).catch(() => null);
+    const d = r?.ok ? await r.json().catch(() => null) : null;
+    if (!d) { $('em-stav').textContent = 'Texty e-mailů se nepodařilo načíst. Obnov stránku.'; return; }
+    em = d;
+    vykresliEmaily();
+  }
+
+  function hlaskaEm(form: HTMLElement, text: string, chyba = false) {
+    const h = form.querySelector('.vy-hlaska')!;
+    h.className = `vy-hlaska${chyba ? ' chyba' : ''}`;
+    h.textContent = text;
+  }
+
+  async function postEm(telo: Record<string, unknown>) {
+    const r = await fetch('/sprava/texty-emailu', {
+      method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(telo), signal: AbortSignal.timeout(20000),
+    });
+    if (r.redirected || !(r.headers.get('Content-Type') || '').includes('json')) throw new Error('Přihlášení do správy vypršelo. Obnov stránku a přihlas se.');
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.chyba || 'Nepovedlo se.');
+    return d;
+  }
+
+  async function nahledEm(form: HTMLFormElement) {
+    const box = form.querySelector<HTMLElement>('.em-nahled')!;
+    const klic = form.dataset.klic!;
+    const telo: Record<string, unknown> = { akce: 'nahled', typ: emTyp, klic, jmeno: ($('em-jmeno') as HTMLInputElement).value.trim() };
+    if (emTyp === 'uvitani') {
+      // Náhled celého uvítání: všechna pole tak, jak jsou teď rozepsaná (i neuložená).
+      const texty: Record<string, string> = {};
+      $('em-pole').querySelectorAll<HTMLFormElement>('form').forEach((f) => { texty[f.dataset.klic!] = f.querySelector('textarea')!.value; });
+      telo.texty = texty;
+    } else telo.text = form.querySelector('textarea')!.value;
+    hlaskaEm(form, 'Připravuju náhled…');
+    try {
+      const d = await postEm(telo);
+      box.hidden = false;
+      box.querySelector('p')!.textContent = `Předmět: ${d.predmet}`;
+      const iframe = box.querySelector('iframe')!;
+      iframe.onload = () => { const h = iframe.contentDocument?.documentElement.scrollHeight; if (h) iframe.style.height = `${h}px`; };
+      iframe.srcdoc = d.html;
+      hlaskaEm(form, '');
+      box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (err) { hlaskaEm(form, (err as Error).message, true); }
+  }
+
+  async function ulozEm(form: HTMLFormElement) {
+    const tl = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    tl.disabled = true;
+    hlaskaEm(form, 'Ukládám…');
+    try {
+      const d = await postEm({ akce: 'ulozit', typ: emTyp, klic: form.dataset.klic, text: form.querySelector('textarea')!.value });
+      em = d;
+      const klic = form.dataset.klic!;
+      const otevreny = !form.querySelector<HTMLElement>('.em-nahled')!.hidden;
+      vykresliEmaily();
+      const novy = $('em-pole').querySelector<HTMLFormElement>(`form[data-klic="${klic}"]`)!;
+      hlaskaEm(novy, em!.upraveno[emTyp].includes(klic) ? 'Uloženo. Platí od dalšího e-mailu.' : 'Uloženo, je to výchozí text.');
+      if (otevreny) nahledEm(novy);
+    } catch (err) {
+      hlaskaEm(form, (err as Error).message, true);
+      tl.disabled = false;
+    }
+  }
+
+  document.querySelector('.em-typy')!.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-em-typ]');
+    if (!b) return;
+    const rozepsano = [...$('em-pole').querySelectorAll<HTMLButtonElement>('button[type="submit"]')].some((x) => !x.disabled);
+    if (rozepsano && !confirm('Máš tu neuložené změny. Přepnout i tak?')) return;
+    emTyp = b.dataset.emTyp as TypEmailu;
+    document.querySelectorAll<HTMLElement>('[data-em-typ]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    vykresliEmaily();
+  });
+  $('em-pole').addEventListener('input', (e) => {
+    const form = (e.target as HTMLElement).closest('form');
+    if (form) { form.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled = false; hlaskaEm(form, ''); vyska(form.querySelector('textarea')!); }
+  });
+  $('em-pole').addEventListener('submit', (e) => { e.preventDefault(); ulozEm(e.target as HTMLFormElement); });
+  $('em-pole').addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-em]');
+    const form = b?.closest<HTMLFormElement>('form');
+    if (!b || !form) return;
+    const ta = form.querySelector('textarea')!;
+    if (b.dataset.em === 'osloveni') {
+      // Na iPhonu se složené závorky píšou špatně: vložit na místo kurzoru.
+      const [a, z] = [ta.selectionStart ?? ta.value.length, ta.selectionEnd ?? ta.value.length];
+      ta.setRangeText('{oslovení}', a, z, 'end');
+      ta.focus();
+      ta.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    if (b.dataset.em === 'vychozi' && em) {
+      // Jen vrátí výchozí text do políčka, uloží se až tlačítkem Uložit.
+      ta.value = em.vychozi[emTyp][form.dataset.klic!];
+      ta.dispatchEvent(new Event('input', { bubbles: true }));
+      hlaskaEm(form, 'Výchozí text je zpátky v políčku. Ulož ho, ať platí.');
+    }
+    if (b.dataset.em === 'nahled') nahledEm(form);
+  });
   window.addEventListener('hashchange', () => prepni(location.hash.slice(1)));
 
   // ---------- Výzvy: kalendář na jednom místě ----------
