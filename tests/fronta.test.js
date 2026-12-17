@@ -12,10 +12,10 @@ let env;
 let volani;
 
 // Falešný GitHub + Resend. Vrací odpovědi podle cesty a metody, všechna volání si pamatuje.
-function falesnySvet({ souboru = [`src/content/texty/${ID}.md`], stav = 'open', merge = 200 } = {}) {
+function falesnySvet({ souboru = [`src/content/texty/${ID}.md`], stav = 'open', merge = 200, sloucen = null } = {}) {
   volani = [];
   const pr = {
-    number: 9, state: stav, title: 'Nový text: Lampa', created_at: '2026-12-15T10:00:00Z',
+    number: 9, state: stav, merged_at: sloucen, title: 'Nový text: Lampa', created_at: '2026-12-15T10:00:00Z',
     head: { ref: `text/${ID}`, repo: { full_name: REPO } },
     body: popis({ nazev: 'Lampa', autor: 'Eva', email: 'eva@example.cz', zanr: 'humor', forma: 'povidka', slov: 2 }),
   };
@@ -147,6 +147,74 @@ describe('Fronta: běžné texty (GitHub)', () => {
     falesnySvet();
     const r = await frontaPost({ request: formular('/sprava/fronta', { akce: 'zamitnout', zdroj: 'web', id: ID, pr: '9' }), env });
     expect(r.status).toBe(415);
+  });
+});
+
+describe('Fronta: opakované odeslání a záložní formulář', () => {
+  const schvaleni = (klic) => json('/sprava/fronta', { akce: 'schvalit', zdroj: 'web', id: ID, pr: 9, klic, zprava: { predmet: 'Díky', telo: 'Ahoj Evo' } });
+
+  it('stejný klíč podruhé nic nesloučí ani nepošle, jen vrátí výsledek', async () => {
+    falesnySvet();
+    const prvni = await (await frontaPost({ request: schvaleni('klic-0001'), env })).json();
+    const druhy = await (await frontaPost({ request: schvaleni('klic-0001'), env })).json();
+    expect(prvni).toEqual({ ok: true, email: 'odeslano' });
+    expect(druhy).toEqual(prvni);
+    expect(gh('/pulls/9/merge')).toHaveLength(1);
+    expect(gh('api.resend.com')).toHaveLength(1);
+  });
+
+  it('už sloučený PR (spadlé spojení, nový pokus) nesloučí znovu a e-mail pošle jen jednou', async () => {
+    falesnySvet({ stav: 'closed', sloucen: '2026-12-17T15:24:19Z' });
+    const r1 = await (await frontaPost({ request: schvaleni('klic-0002'), env })).json();
+    const r2 = await (await frontaPost({ request: schvaleni('klic-0003'), env })).json();
+    expect(r1).toEqual({ ok: true, email: 'odeslano' });
+    expect(r2).toEqual({ ok: true, email: 'uz-odeslano' });
+    expect(gh('/pulls/9/merge')).toHaveLength(0);
+    expect(gh('api.resend.com')).toHaveLength(1);
+  });
+
+  it('zavřený nesloučený PR schválit nejde', async () => {
+    falesnySvet({ stav: 'closed' });
+    const r = await frontaPost({ request: schvaleni('klic-0004'), env });
+    expect(r.status).toBe(409);
+    expect(gh('api.resend.com')).toHaveLength(0);
+  });
+
+  it('když Resend selže, druhý pokus e-mail opravdu pošle', async () => {
+    falesnySvet();
+    const r1 = await (await frontaPost({ request: schvaleni('klic-0005'), env: { ...env, RESEND_API_KEY: '' } })).json();
+    expect(r1.email).toBe('vypnuto');
+    const r2 = await (await frontaPost({ request: schvaleni('klic-0006'), env })).json();
+    expect(r2.email).toBe('odeslano');
+  });
+
+  it('GitHub čte souběžně a mazání větve nechá na pozadí', async () => {
+    falesnySvet();
+    const pozadi = [];
+    await frontaPost({ request: schvaleni('klic-0007'), env, waitUntil: (s) => pozadi.push(s) });
+    expect(pozadi).toHaveLength(1);
+    await Promise.all(pozadi);
+    expect(gh(`/git/refs/heads/text/${ID}`, 'DELETE')).toHaveLength(1);
+  });
+
+  it('záložní formulář z vlastní stránky akci provede a vrátí se do správy', async () => {
+    falesnySvet();
+    const r = await frontaPost({
+      request: formular('/sprava/fronta', { akce: 'schvalit', zdroj: 'web', id: ID, pr: '9', klic: 'klic-0008', nazev: 'Lampa', poslat: '1', predmet: 'Díky', telo: 'Ahoj' }, { Origin: 'https://test.local' }),
+      env,
+    });
+    expect(r.status).toBe(303);
+    const kam = new URL(r.headers.get('Location'), 'https://test.local');
+    expect(kam.pathname).toBe('/sprava/');
+    expect(Object.fromEntries(kam.searchParams)).toEqual({ fronta: 'schvalit', nazev: 'Lampa', email: 'odeslano' });
+    expect(gh('/pulls/9/merge')).toHaveLength(1);
+  });
+
+  it('formulář z cizího webu odmítne', async () => {
+    falesnySvet();
+    const r = await frontaPost({ request: formular('/sprava/fronta', { akce: 'zamitnout', zdroj: 'web', id: ID, pr: '9' }, { Origin: 'https://zly.example' }), env });
+    expect(r.status).toBe(403);
+    expect(volani).toHaveLength(0);
   });
 });
 

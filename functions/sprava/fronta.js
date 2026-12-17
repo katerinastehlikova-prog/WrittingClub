@@ -1,5 +1,6 @@
 import { schvalitZaves } from './data.js';
 import { ramec, odstavce, kapitalky, BARVY } from '../../src/lib/email-ramec.js';
+import { presmeruj } from '../_lib.js';
 import { posliEmail, emailZapnuty, odeslanoDnes, LIMIT_EMAILU } from '../_email.js';
 
 // Jedna fronta pro kurátorku: běžné texty (pull requesty na GitHubu) i Za závěsem (Cloudflare KV).
@@ -7,7 +8,8 @@ import { posliEmail, emailZapnuty, odeslanoDnes, LIMIT_EMAILU } from '../_email.
 //
 // GET  /sprava/fronta                 → { polozky, vracene, email, chyby }
 // GET  /sprava/fronta?zdroj=&id=      → { text } (tělo textu pro náhled)
-// POST /sprava/fronta  { akce: schvalit | vratit | zamitnout, zdroj: web | zaves, id, pr?, text?, zprava?: { predmet, telo } }
+// POST /sprava/fronta  { akce: schvalit | vratit | zamitnout, zdroj: web | zaves, id, pr?, text?, zprava?: { predmet, telo }, klic? }
+//                      (nebo totéž obyčejným formulářem → 303 zpět do /sprava/)
 
 const ID = /^[a-z0-9-]{1,100}$/;
 const SLOZKA = 'src/content/texty';
@@ -26,6 +28,7 @@ export async function gh(env, cesta, metoda = 'GET', telo) {
       'Content-Type': 'application/json',
     },
     body: telo ? JSON.stringify(telo) : undefined,
+    signal: AbortSignal.timeout(20000), // zaseknutý GitHub nesmí držet správu donekonečna
   });
   if (!r.ok) {
     const chyba = new Error(`GitHub ${metoda} ${cesta}: ${r.status}`);
@@ -66,23 +69,19 @@ export function rozdelMd(md) {
   return m ? { hlavicka: m[1], telo: md.slice(m[0].length).trim() } : { hlavicka: '', telo: md.trim() };
 }
 
-async function souborTextu(env, id) {
-  const s = await gh(env, `/contents/${SLOZKA}/${id}.md?ref=${encodeURIComponent(`text/${id}`)}`);
+async function souborTextu(env, id, ref = `text/${id}`) {
+  const s = await gh(env, `/contents/${SLOZKA}/${id}.md?ref=${encodeURIComponent(ref)}`);
   return { sha: s.sha, ...rozdelMd(zBase64(s.content)) };
 }
 
-// Ověří, že PR je opravdu text z formuláře: otevřený, z větve text/<id> v tomtéž repu, mění jen jeden soubor textu.
-async function overPr(env, pr, id) {
-  const p = await gh(env, `/pulls/${pr}`);
-  if (p.state !== 'open') throw Object.assign(new Error('Pull request už není otevřený.'), { status: 409 });
+// Ověří, že PR je opravdu text z formuláře: z větve text/<id> v tomtéž repu, mění jen jeden soubor textu.
+function overPr(env, p, soubory, id) {
   if (p.head?.ref !== `text/${id}` || p.head?.repo?.full_name?.toLowerCase() !== env.GITHUB_REPO.toLowerCase()) {
     throw Object.assign(new Error('Tohle není text z formuláře.'), { status: 400 });
   }
-  const soubory = await gh(env, `/pulls/${pr}/files`);
   if (soubory.length !== 1 || soubory[0].filename !== `${SLOZKA}/${id}.md`) {
     throw Object.assign(new Error('Pull request mění i jiné soubory, schval ho ručně na GitHubu.'), { status: 400 });
   }
-  return p;
 }
 
 async function smazVetev(env, id) {
@@ -185,62 +184,141 @@ export async function onRequestGet({ request, env }) {
 }
 
 // ---------- POST ----------
-export async function onRequestPost({ request, env }) {
-  // Jen JSON z vlastní stránky (formulář z cizího webu ho poslat neumí; cookie je navíc SameSite=Strict).
-  if (!(request.headers.get('Content-Type') || '').includes('application/json')) return odpoved({ chyba: 'Špatný požadavek.' }, 415);
-  const { akce, zdroj, id, pr, text, zprava } = await request.json().catch(() => ({}));
-  if (!['schvalit', 'vratit', 'zamitnout'].includes(akce)) return odpoved({ chyba: 'Neznámá akce.' }, 400);
-  if (typeof id !== 'string' || !ID.test(id)) return odpoved({ chyba: 'Špatné id.' }, 400);
+// Rychlost a bezpečnost proti dvojímu kliknutí:
+// - GitHub dotazy jdou souběžně, mazání větve a zavírání upozornění běží až po odpovědi (waitUntil),
+// - každé potvrzení ve správě nese vlastní klíč (klic). Když prohlížeč spojení ztratí a pošle to znovu,
+//   server akci ani e-mail nezopakuje, jen vrátí, jak to dopadlo,
+// - e-mail k jednomu textu a akci odejde nejvýš jednou (fronta-email:<zdroj>:<id>:<akce>).
+const KLIC = /^[a-z0-9-]{8,64}$/i;
+const PAMET_TTL = 60 * 60 * 48;
+const pamet = (env) => env.PISU || env.ZAVES;
 
-  if (zdroj === 'zaves') {
-    if (!env.ZAVES) return odpoved({ chyba: 'Chybí KV úložiště ZAVES.' }, 503);
-    const raw = await env.ZAVES.get(`cekajici:${id}`);
-    if (!raw) return odpoved({ chyba: 'Text už ve frontě není.' }, 404);
-    const t = JSON.parse(raw);
-    if (akce === 'schvalit') await schvalitZaves(env, id, text);
-    if (akce === 'vratit') {
-      await env.ZAVES.put(`vraceno:${id}`, JSON.stringify({ ...t, vraceno: Date.now() }), { expirationTtl: VRACENO_TTL });
-      await env.ZAVES.delete(`cekajici:${id}`);
-    }
-    if (akce === 'zamitnout') await env.ZAVES.delete(`cekajici:${id}`);
-    await zavriUpozorneni(env, id);
-    // Explicitní text se e-mailem nikdy neposílá (pravidla Resendu); vrácený leží 30 dní v /sprava/.
-    return odpoved({ ok: true, email: await posliAutorovi(env, t.email, zprava) });
+export async function onRequestPost(context) {
+  const { request, env } = context;
+  const typ = request.headers.get('Content-Type') || '';
+  if (typ.includes('application/json')) {
+    const vstup = await request.json().catch(() => ({}));
+    const { status, data } = await proved(context, vstup);
+    return odpoved(data, status);
   }
+  // Záložní cesta: obyčejný formulář, když prohlížeč fetch nepustí (vestavěné prohlížeče aplikací).
+  // Jen z vlastní stránky: prohlížeč u formuláře vždy posílá Origin, cizí web ho podvrhnout neumí.
+  const origin = request.headers.get('Origin');
+  if (!origin || !typ.includes('form')) return odpoved({ chyba: 'Špatný požadavek.' }, 415);
+  if (origin !== new URL(request.url).origin) return odpoved({ chyba: 'Cizí původ.' }, 403);
+  const f = await request.formData().catch(() => null);
+  const pole = (n) => String(f?.get(n) || '');
+  const vstup = {
+    akce: pole('akce'), zdroj: pole('zdroj'), id: pole('id'), pr: Number(pole('pr')) || undefined, klic: pole('klic'),
+    text: f?.has('text') ? pole('text') : undefined,
+    zprava: pole('poslat') === '1' ? { predmet: pole('predmet'), telo: pole('telo') } : null,
+  };
+  const { status, data } = await proved(context, vstup);
+  const q = new URLSearchParams(data.ok
+    ? { fronta: vstup.akce, nazev: pole('nazev'), email: data.email || '' }
+    : { fronta: 'chyba', nazev: pole('nazev'), proc: data.chyba || String(status) });
+  return presmeruj(`/sprava/?${q}`);
+}
 
-  if (zdroj === 'web') {
-    if (!maGithub(env)) return odpoved({ chyba: 'Chybí GITHUB_TOKEN nebo GITHUB_REPO.' }, 503);
-    if (!Number.isInteger(pr) || pr < 1) return odpoved({ chyba: 'Chybí číslo pull requestu.' }, 400);
-    try {
-      const p = await overPr(env, pr, id);
-      const meta = metaZPopisu(p.body || '');
-      const soubor = await souborTextu(env, id);
-      const nazev = meta.nazev || p.title.replace(/^Nový text:\s*/, '');
+async function proved(context, { akce, zdroj, id, pr, text, zprava, klic } = {}) {
+  const { env } = context;
+  const naPozadi = (slib) => (context.waitUntil ? context.waitUntil(slib) : slib);
+  if (!['schvalit', 'vratit', 'zamitnout'].includes(akce)) return { status: 400, data: { chyba: 'Neznámá akce.' } };
+  if (typeof id !== 'string' || !ID.test(id)) return { status: 400, data: { chyba: 'Špatné id.' } };
+  if (!['web', 'zaves'].includes(zdroj)) return { status: 400, data: { chyba: 'Neznámý zdroj.' } };
 
-      if (akce === 'schvalit') {
-        const upraveny = typeof text === 'string' ? text.replace(/\r\n/g, '\n').trim().slice(0, 300000) : '';
-        if (upraveny && upraveny !== soubor.telo) {
-          await gh(env, `/contents/${SLOZKA}/${id}.md`, 'PUT', {
-            message: `Úprava před vydáním: ${nazev}`,
-            content: doBase64(`---\n${soubor.hlavicka}\n---\n\n${upraveny}\n`),
-            sha: soubor.sha,
-            branch: `text/${id}`,
-          });
-        }
-        await gh(env, `/pulls/${pr}/merge`, 'PUT', { merge_method: 'squash', commit_title: `Vydáno: ${nazev} (${meta.autor || 'autor'})` });
-      } else {
-        const poznamka = akce === 'vratit' ? 'Vráceno autorovi k úpravě.' : 'Zamítnuto.';
-        await gh(env, `/issues/${pr}/comments`, 'POST', { body: `${poznamka} (ze správy webu)` });
-        await gh(env, `/pulls/${pr}`, 'PATCH', { state: 'closed' });
+  const kv = pamet(env);
+  const klicAkce = kv && typeof klic === 'string' && KLIC.test(klic) ? `fronta-akce:${klic}` : null;
+  const zaznam = klicAkce ? JSON.parse((await kv.get(klicAkce)) || 'null') : null;
+  if (zaznam?.vysledek) return { status: 200, data: zaznam.vysledek };
+
+  let prijemce = zaznam?.prijemce || '';
+  let priloha = zaznam?.priloha || '';
+  if (!zaznam?.akceHotova) {
+    const r = zdroj === 'zaves' ? await akceZaves(env, akce, id, text, naPozadi) : await akceWeb(env, akce, id, pr, text, naPozadi);
+    if (r.chyba) return { status: r.status, data: { chyba: r.chyba } };
+    ({ prijemce, priloha } = r);
+    if (klicAkce) await kv.put(klicAkce, JSON.stringify({ akceHotova: true, prijemce, priloha }), { expirationTtl: PAMET_TTL });
+  }
+  const email = await posliJednou(env, `${zdroj}:${id}:${akce}`, prijemce, zprava, priloha);
+  const vysledek = { ok: true, email };
+  if (klicAkce) await kv.put(klicAkce, JSON.stringify({ vysledek }), { expirationTtl: PAMET_TTL });
+  return { status: 200, data: vysledek };
+}
+
+// E-mail autorovi nejvýš jednou na text a akci. Značku dáme před odesláním (souběžný druhý požadavek ji uvidí),
+// když e-mail neodejde, zase ji smažeme, aby šel poslat znovu.
+async function posliJednou(env, klic, komu, zprava, priloha) {
+  if (!zprava || !String(zprava.telo || '').trim()) return 'bez-zpravy';
+  const kv = pamet(env);
+  const znacka = `fronta-email:${klic}`;
+  if (kv && (await kv.get(znacka))) return 'uz-odeslano';
+  if (kv) await kv.put(znacka, 'probiha', { expirationTtl: PAMET_TTL });
+  const v = await posliAutorovi(env, komu, zprava, priloha).catch((e) => { console.error('E-mail autorovi', e); return 'chyba'; });
+  if (kv) await (v === 'odeslano' ? kv.put(znacka, 'odeslano', { expirationTtl: PAMET_TTL }) : kv.delete(znacka));
+  return v;
+}
+
+async function akceZaves(env, akce, id, text, naPozadi) {
+  if (!env.ZAVES) return { status: 503, chyba: 'Chybí KV úložiště ZAVES.' };
+  const raw = await env.ZAVES.get(`cekajici:${id}`);
+  if (!raw) return { status: 404, chyba: 'Text už ve frontě není.' };
+  const t = JSON.parse(raw);
+  if (akce === 'schvalit') await schvalitZaves(env, id, text);
+  if (akce === 'vratit') {
+    await env.ZAVES.put(`vraceno:${id}`, JSON.stringify({ ...t, vraceno: Date.now() }), { expirationTtl: VRACENO_TTL });
+    await env.ZAVES.delete(`cekajici:${id}`);
+  }
+  if (akce === 'zamitnout') await env.ZAVES.delete(`cekajici:${id}`);
+  await naPozadi(zavriUpozorneni(env, id));
+  // Explicitní text se e-mailem nikdy neposílá (pravidla Resendu); vrácený leží 30 dní v /sprava/.
+  return { prijemce: t.email };
+}
+
+async function akceWeb(env, akce, id, pr, text, naPozadi) {
+  if (!maGithub(env)) return { status: 503, chyba: 'Chybí GITHUB_TOKEN nebo GITHUB_REPO.' };
+  if (!Number.isInteger(pr) || pr < 1) return { status: 400, chyba: 'Chybí číslo pull requestu.' };
+  try {
+    // Tři čtení najednou místo za sebou.
+    const [p, soubory, soubor] = await Promise.all([
+      gh(env, `/pulls/${pr}`),
+      gh(env, `/pulls/${pr}/files`),
+      souborTextu(env, id).catch(() => null), // větev už může být smazaná (opakovaný pokus), pak čteme z commitu níž
+    ]);
+    overPr(env, p, soubory, id);
+    const meta = metaZPopisu(p.body || '');
+    const nazev = meta.nazev || p.title.replace(/^Nový text:\s*/, '');
+    const hotovo = p.state !== 'open';
+    if (hotovo && (akce === 'schvalit') !== Boolean(p.merged_at)) {
+      throw Object.assign(new Error(p.merged_at ? 'Text už je vydaný.' : 'Text už je vrácený nebo zamítnutý.'), { status: 409 });
+    }
+    const zdroj = soubor || (akce === 'vratit' ? await souborTextu(env, id, p.head.sha) : null);
+
+    if (!hotovo && akce === 'schvalit') {
+      if (!zdroj) throw Object.assign(new Error('Text v pull requestu nejde přečíst.'), { status: 502 });
+      const upraveny = typeof text === 'string' ? text.replace(/\r\n/g, '\n').trim().slice(0, 300000) : '';
+      if (upraveny && upraveny !== zdroj.telo) {
+        await gh(env, `/contents/${SLOZKA}/${id}.md`, 'PUT', {
+          message: `Úprava před vydáním: ${nazev}`,
+          content: doBase64(`---\n${zdroj.hlavicka}\n---\n\n${upraveny}\n`),
+          sha: zdroj.sha,
+          branch: `text/${id}`,
+        });
       }
-      await smazVetev(env, id);
-      const priloha = akce === 'vratit' ? soubor.telo : '';
-      return odpoved({ ok: true, email: await posliAutorovi(env, meta.email, zprava, priloha) });
-    } catch (e) {
-      console.error('Fronta: akce na GitHubu selhala', e);
-      const duvod = e.status === 405 ? 'GitHub nedovolil sloučit (konflikt nebo chybí právo Pull requests: write).' : e.message;
-      return odpoved({ chyba: duvod }, e.status && e.status < 500 && e.status !== 401 && e.status !== 403 ? e.status : 502);
+      await gh(env, `/pulls/${pr}/merge`, 'PUT', { merge_method: 'squash', commit_title: `Vydáno: ${nazev} (${meta.autor || 'autor'})` });
+    } else if (!hotovo) {
+      const poznamka = akce === 'vratit' ? 'Vráceno autorovi k úpravě.' : 'Zamítnuto.';
+      await Promise.all([
+        gh(env, `/issues/${pr}/comments`, 'POST', { body: `${poznamka} (ze správy webu)` }),
+        gh(env, `/pulls/${pr}`, 'PATCH', { state: 'closed' }),
+      ]);
     }
+    if (!hotovo) await naPozadi(smazVetev(env, id));
+    return { prijemce: meta.email, priloha: akce === 'vratit' ? zdroj?.telo || '' : '' };
+  } catch (e) {
+    console.error('Fronta: akce na GitHubu selhala', e);
+    if (e.name === 'TimeoutError') return { status: 504, chyba: 'GitHub neodpověděl včas. Zkus to za chvíli znovu, nic se nezdvojí.' };
+    const duvod = e.status === 405 ? 'GitHub nedovolil sloučit (konflikt nebo chybí právo Pull requests: write).' : e.message;
+    return { status: e.status && e.status < 500 && e.status !== 401 && e.status !== 403 ? e.status : 502, chyba: duvod };
   }
-  return odpoved({ chyba: 'Neznámý zdroj.' }, 400);
 }
