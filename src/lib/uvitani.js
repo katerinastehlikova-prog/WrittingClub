@@ -1,6 +1,6 @@
 // Uvítací e-mail pro nově schváleného člena. Světlý Budoár jako Ranní espresso (ramecRano, ochrana pro Gmail dark mode).
 // Odesílá functions/sprava/uvitani.js hned po schválení ve /sprava/ (jde vypnout ve správě, záložka Členové).
-import { osloveni } from './sklonovani.js';
+import { vychoziTexty, doplnOsloveni } from './texty-emailu.js';
 import { ramecRano, tmavy, kapitalkyRano, tlacitkaRano, esc, PISMO, BARVY_RANO as R } from './email-ramec.js';
 
 export const POPIS_FREKVENCE = {
@@ -10,12 +10,16 @@ export const POPIS_FREKVENCE = {
   tydne: 'jen nedělní souhrn',
 };
 
-export const TIP = 'Nastav si budík na deset minut a piš bez mazání. Škrtat můžeš zítra. Dnešní verze má jediný úkol: existovat.';
+// Texty e-mailu upravuje kurátorka ve správě (/sprava/#emaily, KV nastaveni:texty-emailu).
+// Výchozí znění (schválené 16. 12. 2026) je v src/lib/texty-emailu.js. Oslovení v 5. pádě (Eva → Evo).
+const VYCHOZI = vychoziTexty().uvitani;
+export const TIP = VYCHOZI.tip;
+export const PODTITUL = VYCHOZI.podtitul;
+export const predmetUvitani = (jmeno, texty = VYCHOZI) => doplnOsloveni(texty.predmet || VYCHOZI.predmet, jmeno);
 
-// Oslovení v 5. pádě (Eva → Evo), viz sklonovani.js.
-// Úvodní věta (nadpis e-mailu i předmět), schválená 16. 12. 2026.
-export const PODTITUL = 'Tady se píše každý den. Bez kritiky, ale i bez výmluv. Deset minut na to ponořit se do svých myšlenek a nechat ruku psát.';
-export const predmetUvitani = (jmeno) => `${jmeno ? `${osloveni(jmeno)}, pojď` : 'Pojď'} dál do světa slov a příběhů.`;
+// **tučně** → <b>, zbytek escapovaný. Prázdný řádek = nový odstavec (řeší volající), řádek = <br>.
+const tucne = (s, t) => esc(s).split(/\*\*(.+?)\*\*/g).map((c, i) => (i % 2 ? `<b style="font-weight:600">${t(c)}</b>` : c ? t(c) : '')).join('').replace(/\n/g, '<br>');
+const bezHvezd = (s) => s.replace(/\*\*(.+?)\*\*/g, '$1');
 
 /**
  * @param {object} o
@@ -25,10 +29,15 @@ export const predmetUvitani = (jmeno) => `${jmeno ? `${osloveni(jmeno)}, pojď` 
  * @param {string} [o.odberUrl] odkaz na změnu frekvence (/odber/?t=…)
  * @param {string} [o.muzaUrl]  pozvánka „Přiveď múzu“
  * @param {string} [o.heslo]    heslo Za závěsem; prázdné = e-mail jen řekne, že heslo pošle kurátorka
+ * @param {object} [o.texty]    texty ze správy (sloucTexty(...).uvitani); chybějící = výchozí
  * @returns {{ predmet: string, html: string, text: string }}
  */
-export function uvitaciEmail({ web, jmeno = '', frekvence = 'denne', odberUrl = '', muzaUrl = '', heslo = '' }) {
+export function uvitaciEmail({ web, jmeno = '', frekvence = 'denne', odberUrl = '', muzaUrl = '', heslo = '', texty = {} }) {
   const { kniha, tenke } = PISMO;
+  const T = { ...VYCHOZI, ...Object.fromEntries(Object.entries(texty || {}).filter(([, v]) => typeof v === 'string' && v.trim())) };
+  const vypln = (s) => doplnOsloveni(s, jmeno);
+  const predmet = predmetUvitani(jmeno, T);
+  const odstavce = (s, barva = 'inkoust') => vypln(s).split(/\n{2,}/).map((p) => odstavec(tucne(p, (c) => t(c, barva)), barva)).join('');
   const teMas = POPIS_FREKVENCE[frekvence] || POPIS_FREKVENCE.denne;
   const nadpis = (t) => `<div style="margin:38px 0 12px">${kapitalkyRano(t, 'karmin')}</div>`;
   const odstavec = (html, barva = 'inkoust') =>
@@ -55,8 +64,8 @@ export function uvitaciEmail({ web, jmeno = '', frekvence = 'denne', odberUrl = 
 
   const obsah = `
   <div style="text-align:center;margin:4px 0 22px">${kapitalkyRano('Vítej v klubu', 'karmin', 12)}</div>
-  <div style="text-align:center;margin:0 0 18px;font-family:${kniha};font-weight:500;font-size:32px;line-height:1.2;color:${R.inkoust}">${t(esc(predmetUvitani(jmeno)))}</div>
-  <p style="text-align:center;margin:0 0 30px;font-family:${kniha};font-weight:500;font-style:italic;font-size:20px;line-height:1.45;color:${R.sediva}">${t(PODTITUL, 'sediva')}</p>
+  <div style="text-align:center;margin:0 0 18px;font-family:${kniha};font-weight:500;font-size:32px;line-height:1.2;color:${R.inkoust}">${t(esc(predmet))}</div>
+  <p style="text-align:center;margin:0 0 30px;font-family:${kniha};font-weight:500;font-style:italic;font-size:20px;line-height:1.45;color:${R.sediva}">${tucne(vypln(T.podtitul), (c) => t(c, 'sediva'))}</p>
 
   ${nadpis('Kdy ti budeme psát')}
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
@@ -67,10 +76,10 @@ export function uvitaciEmail({ web, jmeno = '', frekvence = 'denne', odberUrl = 
   ${odstavec(`${t(`Teď máš: ${teMas}.`, 'sediva')}${odberUrl ? ` ${odkaz(odberUrl, 'Změnit jedním klikem')}` : ''}`, 'sediva')}
 
   ${nadpis('Výzvy nejsou povinné')}
-  ${odstavec(t('Piš i mimo ně. Povídku, báseň, deník postavy. Nebo seriál na pokračování: ve formuláři Poslat text zvol formu „Na pokračování“, dej sérii název a posílej díl po dílu. Na webu se poskládají za sebou.'))}
+  ${odstavce(T.vyzvy)}
 
   ${nadpis('Knoflík, který se bude hodit')}
-  ${odstavec(`<b style="font-weight:600">${t('Poslat text')}</b> ${t('je formulář pro hotové kousky, bez účtu. Kurátorka si text přečte a vydá ho na webu. Když něco drhne, napíše ti.')}`)}
+  ${odstavce(T.knoflik)}
   <div style="text-align:center;margin:22px 0 4px">${tlacitkaRano(web)}</div>
 
   ${sekceZaves}
@@ -79,28 +88,28 @@ export function uvitaciEmail({ web, jmeno = '', frekvence = 'denne', odberUrl = 
     <td width="2" style="width:2px;background-color:${R.karmin};background-image:linear-gradient(${R.karmin},${R.karmin})">&nbsp;</td>
     <td style="padding:6px 0 6px 22px">
       ${kapitalkyRano('Tip na první večer', 'karmin', 11)}
-      <div style="margin-top:8px;font-family:${kniha};font-weight:500;font-style:italic;font-size:21px;line-height:1.4;color:${R.inkoust}">${t(TIP)}</div>
+      <div style="margin-top:8px;font-family:${kniha};font-weight:500;font-style:italic;font-size:21px;line-height:1.4;color:${R.inkoust}">${tucne(vypln(T.tip), (c) => t(c))}</div>
     </td>
   </tr></table>
   ${muzaUrl ? `<p style="margin:34px 0 0;text-align:center;font-family:${tenke};font-weight:300;font-size:14px;line-height:1.7;color:${R.sediva}">${t('Komu by to taky slušelo? Pošli dál', 'sediva')} ${odkaz(muzaUrl, 'svůj odkaz do klubu')}.</p>` : ''}
-  <p style="margin:34px 0 0;font-family:${kniha};font-weight:500;font-style:italic;font-size:19px;line-height:1.5;color:${R.inkoust}">${t('Těším se na tvoje první slova.')}<br>${t('Kateřina z Krajky & chilli', 'sediva')}</p>`;
+  <p style="margin:34px 0 0;font-family:${kniha};font-weight:500;font-style:italic;font-size:19px;line-height:1.5;color:${R.inkoust}">${tucne(vypln(T.zaver), (c) => t(c))}<br>${t(esc(vypln(T.podpis)), 'sediva')}</p>`;
 
   const paticka = `${tmavy('Dostáváš to, protože tě kurátorka právě schválila do klubu. Na tenhle e-mail můžeš odpovědět.', 'svetla')}${odberUrl ? ` <a href="${esc(odberUrl)}" style="color:${R.svetla};text-decoration:underline">${tmavy('Změnit, kdy ti píšeme, nebo se odhlásit', 'svetla')}</a>` : ''}`;
-  const html = ramecRano({ web, obsah, paticka, nahled: 'Tady se píše každý den. Bez kritiky, ale i bez výmluv.' });
+  const html = ramecRano({ web, obsah, paticka, nahled: bezHvezd(vypln(T.podtitul)) });
 
   const text = [
-    predmetUvitani(jmeno),
-    PODTITUL,
+    predmet,
+    bezHvezd(vypln(T.podtitul)),
     `KDY TI BUDEME PSÁT\n- Ranní espresso v 8:00: pětiminutová rozcvička, než ti den sebere nadhled.\n- Večerní šálek čaje ve 20:00: delší výzva ke psaní a novinky z klubu.\n- Obojí: ráno se rozehřeješ, večer to rozepíšeš.\nTeď máš: ${teMas}.${odberUrl ? ` Změnit: ${odberUrl}` : ''}`,
-    'VÝZVY NEJSOU POVINNÉ\nPiš i mimo ně. Povídku, báseň, deník postavy. Nebo seriál na pokračování: ve formuláři Poslat text zvol formu „Na pokračování“, dej sérii název a posílej díl po dílu.',
-    `KNOFLÍK, KTERÝ SE BUDE HODIT\nPoslat text (${web}/poslat/): formulář pro hotové kousky, bez účtu. Kurátorka text přečte a vydá na webu.`,
+    `VÝZVY NEJSOU POVINNÉ\n${bezHvezd(vypln(T.vyzvy))}`,
+    `KNOFLÍK, KTERÝ SE BUDE HODIT\n${bezHvezd(vypln(T.knoflik))}\nPoslat text: ${web}/poslat/`,
     heslo
       ? `ZA ZÁVĚSEM · 18+\nHeslo: ${heslo}\nNikomu ho nedávej, občas ho měníme. Vstup: ${web}/vstup/`
       : 'ZA ZÁVĚSEM · 18+\nSekce je pod heslem. To ti pošlu zvlášť.',
-    `TIP NA PRVNÍ VEČER\n${TIP}`,
+    `TIP NA PRVNÍ VEČER\n${bezHvezd(vypln(T.tip))}`,
     ...(muzaUrl ? [`Komu by to taky slušelo? Pošli dál svůj odkaz do klubu: ${muzaUrl}`] : []),
-    'Těším se na tvoje první slova.\nKateřina z Krajky & chilli',
+    `${bezHvezd(vypln(T.zaver))}\n${vypln(T.podpis)}`,
   ].join('\n\n');
 
-  return { predmet: predmetUvitani(jmeno), html, text };
+  return { predmet, html, text };
 }

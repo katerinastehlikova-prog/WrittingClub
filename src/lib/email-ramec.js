@@ -48,6 +48,13 @@ export const odstavce = (text) =>
   String(text ?? '').trim().split(/\n{2,}/).map((p) =>
     `<p style="margin:0 0 16px;font-family:${PISMO.tenke};font-weight:300;font-size:16px;line-height:1.7;color:${B.inkoust}">${svetly(esc(p).replace(/\n/g, '<br>'))}</p>`).join('');
 
+// Úvodní text ranního a večerního e-mailu (kurzíva pod hlavičkou). Prázdný řádek = nový odstavec, řádek = <br>.
+export function uvodniOdstavce(text, ochrana, barva) {
+  const casti = String(text ?? '').trim().split(/\n{2,}/).filter(Boolean);
+  return casti.map((p, i) =>
+    `<p style="text-align:center;margin:0 0 ${i === casti.length - 1 ? 26 : 12}px;font-family:${PISMO.kniha};font-weight:500;font-style:italic;font-size:19px;line-height:1.4;color:${barva}">${ochrana(esc(p).replace(/\n/g, '<br>'))}</p>`).join('');
+}
+
 // Písma z vlastního webu (Apple Mail, iOS Mail; Gmail je ignoruje a vezme záložní).
 const LATIN = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
 const LATIN_EXT = 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF';
@@ -109,7 +116,8 @@ ${nahled ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${e
 
 // Večerní šálek čaje / nedělní souhrn.
 // mesic = { nazev, tema, popis, url } jen 1. den v měsíci (nová sada výzev), zavesStreda = ve středu odkaz na variantu za závěsem.
-export function vecerniEmail({ web, vyzva, datum, tydenni = false, odberUrl = '', muzaUrl = '', nove = [], zavesNove = 0, mesic = null, zavesStreda = false }) {
+// uvod = úvodní text pod hlavičkou (ze správy, s doplněným oslovením); prázdný řádek = nový odstavec.
+export function vecerniEmail({ web, vyzva, datum, uvod = 'Zastav se. Deset minut, ty a jedna věta.', tydenni = false, odberUrl = '', muzaUrl = '', nove = [], zavesNove = 0, mesic = null, zavesStreda = false }) {
   const { kniha, tenke } = PISMO;
   const tvar = (n) => (n === 1 ? 'nový text' : n < 5 ? 'nové texty' : 'nových textů');
   const nadpis = (t) => `<div style="margin:36px 0 12px">${kapitalky(t, B.karminText)}</div>`;
@@ -136,7 +144,7 @@ export function vecerniEmail({ web, vyzva, datum, tydenni = false, odberUrl = ''
     : '';
   const obsahHtml = `
   <div style="text-align:center;margin:4px 0 26px">${kapitalky(tydenni ? 'Nedělní souhrn' : 'Večerní šálek čaje', B.inkoust, 12)}${kapitalky(esc(datum), B.sediva, 10)}</div>
-  <p style="text-align:center;margin:0 0 26px;font-family:${kniha};font-weight:500;font-style:italic;font-size:19px;line-height:1.4;color:${B.sediva}">${svetly('Zastav se. Deset minut, ty a jedna věta.')}</p>
+  ${uvodniOdstavce(uvod, (h) => svetly(h), B.sediva)}
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
     <td width="2" style="width:2px;${pozadi(B.karmin)}">&nbsp;</td>
     <td style="padding:6px 0 6px 22px;${pozadi(B.noc)}">
@@ -233,7 +241,7 @@ ${nahled ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${e
  * @param {boolean} [o.jenRano]  člen nedostává večerní e-mail: přidá novinky z webu a večerní výzvu „na později“
  * @param {string}  [o.vecerniVyzva] dnešní večerní výzva (ukáže se jen členům „jen ráno“)
  */
-export function ranniEmail({ web, vyzva, datum, jenRano = false, vecerniVyzva = '', odberUrl = '', muzaUrl = '', nove = [], zavesNove = 0 }) {
+export function ranniEmail({ web, vyzva, datum, uvod = 'Pět minut, než ti den sebere slova.', jenRano = false, vecerniVyzva = '', odberUrl = '', muzaUrl = '', nove = [], zavesNove = 0 }) {
   const { kniha, tenke } = PISMO;
   const tvar = (n) => (n === 1 ? 'nový text' : n < 5 ? 'nové texty' : 'nových textů');
   const nadpis = (t) => `<div style="margin:36px 0 12px">${kapitalkyRano(t, 'karmin')}</div>`;
@@ -257,7 +265,7 @@ export function ranniEmail({ web, vyzva, datum, jenRano = false, vecerniVyzva = 
     : '';
   const obsahHtml = `
   <div style="text-align:center;margin:4px 0 26px">${kapitalkyRano('Ranní espresso', 'inkoust', 12)}${kapitalkyRano(esc(datum), 'sediva', 10)}</div>
-  <p style="text-align:center;margin:0 0 26px;font-family:${kniha};font-weight:500;font-style:italic;font-size:19px;line-height:1.4;color:${R.sediva}">${tmavy('Pět minut, než ti den sebere slova.', 'sediva')}</p>
+  ${uvodniOdstavce(uvod, (h) => tmavy(h, 'sediva'), R.sediva)}
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
     <td width="2" style="width:2px;${pozadi(R.karmin)}">&nbsp;</td>
     <td style="padding:6px 0 6px 22px;${pozadi(R.pozadi)}">

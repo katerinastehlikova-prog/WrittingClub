@@ -5,7 +5,8 @@
 import { readFileSync } from 'node:fs';
 import { vyzvaDne, ranniVyzva, datumPraha } from '../data/vyzva-dne.js';
 import { ranniEmail } from '../src/lib/email-ramec.js';
-import { env, web, hlidejHodinu, obsah, vsichniClenove, odkazy, zkrat, odesli, zprava } from './email-spolecne.mjs';
+import { denKlic, doplnOsloveni } from '../src/lib/texty-emailu.js';
+import { env, web, hlidejHodinu, obsah, vsichniClenove, odkazy, zkrat, odesli, zprava, textyEmailu } from './email-spolecne.mjs';
 
 hlidejHodinu(8, 'Ranní espresso');
 const ted = new Date();
@@ -14,6 +15,8 @@ const dnes = datumPraha(ted);
 const KALENDAR = JSON.parse(readFileSync('data/kalendar-vyzev.json', 'utf8'));
 const vyzva = ranniVyzva(KALENDAR.dny, JSON.parse(readFileSync('data/vyzvy-rano.json', 'utf8')), dnes);
 const vecerniVyzva = vyzvaDne(KALENDAR.dny, JSON.parse(readFileSync('data/vyzvy.json', 'utf8')), dnes);
+// Úvod pro dnešní den v týdnu ze správy, {oslovení} = jméno v 5. pádě.
+const uvodDne = (await textyEmailu()).rano[denKlic(dnes)];
 const datum = ted.toLocaleDateString('cs-CZ', { timeZone: 'Europe/Prague', weekday: 'long', day: 'numeric', month: 'long' });
 
 const { registrovani, zSecretu } = await vsichniClenove();
@@ -23,7 +26,7 @@ const novinky = prijemci.some(jenRano) ? await obsah(24) : { nove: [], zavesNove
 
 const sestav = (c) => {
   const { odberUrl, muzaUrl } = odkazy(c);
-  const html = ranniEmail({ web, vyzva, datum, jenRano: jenRano(c), vecerniVyzva, odberUrl, muzaUrl, nove: novinky.nove, zavesNove: novinky.zavesNove });
+  const html = ranniEmail({ web, vyzva, datum, uvod: doplnOsloveni(uvodDne, c.jmeno), jenRano: jenRano(c), vecerniVyzva, odberUrl, muzaUrl, nove: novinky.nove, zavesNove: novinky.zavesNove });
   return zprava(c, `Ranní espresso: ${zkrat(vyzva)}`, html, odberUrl);
 };
 const zpravy = prijemci.map(sestav);
