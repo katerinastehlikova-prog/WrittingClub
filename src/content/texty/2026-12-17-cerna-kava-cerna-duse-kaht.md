@@ -1,6 +1,6 @@
 ---
 nazev: "Černá káva, černá duše"
-autor: "Evinka"
+autor: "Eva"
 zanr: detektivka-a-napeti
 forma: mikropovidka
 datum: 2026-12-17
