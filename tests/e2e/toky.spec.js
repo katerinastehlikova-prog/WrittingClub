@@ -114,7 +114,7 @@ test('text Za závěsem: formulář → schválení ve správě → čtení pod 
   await ulozeno;
   await page.reload();
   await expect(lajk.locator('.pocet')).toHaveText('1');
-  await expect(lajk).toBeDisabled();
+  await expect(lajk).toHaveAttribute('aria-pressed', 'true');
 
   // 4) Po odhlášení se k textu nedostane
   await page.goto('/api/odejit');
@@ -357,23 +357,51 @@ test('karta Moje věta: označená věta se vykreslí do obrázku', async ({ pag
   await expect(okno).toBeHidden();
 });
 
-test('lajk u veřejného textu: počet se uloží, podruhé už nejde', async ({ page, request }) => {
+test('lajk u veřejného textu: počet se uloží, druhý klik ho vezme zpět', async ({ page, request }) => {
   await page.goto('/texty/');
   await page.locator('a.karta').first().click();
   const lajk = page.locator('article.text .lajk');
   await expect(lajk).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  const pred = Number(await lajk.locator('.pocet').textContent()) || 0;
+  const po = String(pred + 1), puvodni = pred ? String(pred) : '';
   // Počet se ukáže hned, ale prohlížeč si lajk zapamatuje až po odpovědi serveru: na ni počkáme, jinak reload závodí.
   const ulozeno = page.waitForResponse((r) => r.url().endsWith('/api/lajky') && r.request().method() === 'POST');
   await lajk.click();
   await expect(lajk).toHaveAttribute('aria-pressed', 'true');
-  await expect(lajk.locator('.pocet')).toHaveText('1');
+  await expect(lajk.locator('.pocet')).toHaveText(po);
   await ulozeno;
   await page.reload();
-  await expect(lajk).toBeDisabled();
-  await expect(lajk.locator('.pocet')).toHaveText('1');
+  await expect(lajk).toHaveAttribute('aria-pressed', 'true');
+  await expect(lajk.locator('.pocet')).toHaveText(po);
+  // Odlajkování: počet klesne i na serveru a po načtení zůstane dole
+  const zpet = page.waitForResponse((r) => r.url().endsWith('/api/lajky') && r.request().method() === 'POST');
+  await lajk.click();
+  await expect(lajk).toHaveAttribute('aria-pressed', 'false');
+  await zpet;
+  await page.reload();
+  await expect(lajk).toHaveAttribute('aria-pressed', 'false');
+  await expect(lajk.locator('.pocet')).toHaveText(puvodni);
   // Neexistující text server odmítne
   const r = await request.post('/api/lajky', { data: { id: 'neexistuje' } });
   expect(r.status()).toBe(404);
+});
+
+test('když prohlížeč fetch nepustí, lajk projde formulářem', async ({ page }) => {
+  await page.goto('/texty/');
+  await page.locator('a.karta').first().click();
+  const lajk = page.locator('article.text .lajk');
+  await expect(lajk).toBeVisible();
+  // Fetch POST zablokovaný (jako blokátor nebo vestavěný prohlížeč), formulář (navigace rámu) projde
+  await page.route('**/api/lajky', (r) => (r.request().method() === 'POST' && r.request().resourceType() === 'fetch' ? r.abort() : r.fallback()));
+  const formular = page.waitForResponse((r) => r.url().endsWith('/api/lajky') && r.request().method() === 'POST' && r.status() === 200);
+  await lajk.click();
+  await formular;
+  await expect(lajk).toHaveAttribute('aria-pressed', 'true');
+  await page.unroute('**/api/lajky');
+  await page.reload();
+  await expect(lajk.locator('.pocet')).not.toHaveText('');
+  expect(page.url()).toContain('/texty/');
 });
 
 test('lajk, který neprojde, to řekne a jde zkusit znovu', async ({ page }) => {
@@ -387,11 +415,49 @@ test('lajk, který neprojde, to řekne a jde zkusit znovu', async ({ page }) => 
     : r.fallback()));
   await lajk.click();
   await expect(lajk.locator('.popis')).toHaveText('Nevyšlo to. Zkus znovu.');
-  await expect(lajk).toBeEnabled();
   await expect(lajk).toHaveAttribute('aria-pressed', 'false');
   await lajk.click();
   await expect(lajk).toHaveAttribute('aria-pressed', 'true');
   await expect(lajk.locator('.popis')).toHaveText('Líbí se ti');
+});
+
+// Jiný text než ostatní testy lajků: z jedné IP jdou jen 3 lajky na text.
+test('dvojklik do textu dá lajk a ukáže srdce, podruhé už nepřičte', async ({ page }) => {
+  await page.goto('/texty/');
+  await page.locator('a.karta').nth(1).click();
+  const lajk = page.locator('article.text .lajk');
+  await expect(lajk).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  const pred = Number(await lajk.locator('.pocet').textContent()) || 0;
+  const ulozeno = page.waitForResponse((r) => r.url().endsWith('/api/lajky') && r.request().method() === 'POST');
+  await page.locator('article.text .telo p').first().dblclick();
+  await expect(page.locator('.lajk-srdce')).toHaveCount(1);
+  await ulozeno;
+  await expect(lajk).toHaveAttribute('aria-pressed', 'true');
+  await expect(lajk.locator('.pocet')).toHaveText(String(pred + 1));
+  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe('');
+  // Dvojklik lajk jen dává, nikdy nebere: druhý dvojklik nic nezmění
+  await page.waitForTimeout(700);
+  await page.locator('article.text .telo p').first().dblclick();
+  await page.waitForTimeout(300);
+  await expect(lajk).toHaveAttribute('aria-pressed', 'true');
+  await expect(lajk.locator('.pocet')).toHaveText(String(pred + 1));
+});
+
+test('dvojťuk do textu na mobilu dá lajk @mobil', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobil', 'dotyk jen na mobilu');
+  await page.goto('/texty/');
+  await page.locator('a.karta').nth(2).click();
+  const lajk = page.locator('article.text .lajk');
+  await expect(lajk).toBeVisible();
+  const odstavec = page.locator('article.text .telo p').first();
+  await odstavec.scrollIntoViewIfNeeded();
+  const box = await odstavec.boundingBox();
+  const x = box.x + box.width / 2, y = box.y + box.height / 2;
+  await page.touchscreen.tap(x, y);
+  await page.touchscreen.tap(x, y);
+  await expect(page.locator('.lajk-srdce')).toHaveCount(1);
+  await expect(lajk).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('výzva dne na úvodu i v sekci Výzvy je stejná jako v e-mailu (kalendář)', async ({ page }) => {
