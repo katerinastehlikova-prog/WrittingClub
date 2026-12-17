@@ -376,6 +376,24 @@ test('lajk u veřejného textu: počet se uloží, podruhé už nejde', async ({
   expect(r.status()).toBe(404);
 });
 
+test('lajk, který neprojde, to řekne a jde zkusit znovu', async ({ page }) => {
+  await page.goto('/texty/');
+  await page.locator('a.karta').first().click();
+  const lajk = page.locator('article.text .lajk');
+  await expect(lajk).toBeVisible();
+  let pokus = 0;
+  await page.route('**/api/lajky', (r) => (r.request().method() === 'POST' && pokus++ === 0
+    ? r.fulfill({ status: 503, contentType: 'application/json', body: '{"chyba":"x"}' })
+    : r.fallback()));
+  await lajk.click();
+  await expect(lajk.locator('.popis')).toHaveText('Nevyšlo to. Zkus znovu.');
+  await expect(lajk).toBeEnabled();
+  await expect(lajk).toHaveAttribute('aria-pressed', 'false');
+  await lajk.click();
+  await expect(lajk).toHaveAttribute('aria-pressed', 'true');
+  await expect(lajk.locator('.popis')).toHaveText('Líbí se ti');
+});
+
 test('výzva dne na úvodu i v sekci Výzvy je stejná jako v e-mailu (kalendář)', async ({ page }) => {
   const { readFileSync } = await import('node:fs');
   const { vyzvaDne, ranniVyzva, datumPraha } = await import('../../data/vyzva-dne.js');

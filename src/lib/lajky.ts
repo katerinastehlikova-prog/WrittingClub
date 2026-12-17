@@ -22,6 +22,14 @@ export async function zapojLajk(tlacitko: HTMLButtonElement, id: string) {
     popis.textContent = moje ? 'Líbí se ti' : 'Líbí se mi';
     tlacitko.disabled = moje;
   };
+  // Když lajk neprojde (výpadek, nasazení webu), řekneme to. Dřív se tlačítko potichu vrátilo a vypadalo rozbitě.
+  let casovac: ReturnType<typeof setTimeout> | undefined;
+  const selhalo = (pred: number) => {
+    nastav(pred, false);
+    popis.textContent = 'Nevyšlo to. Zkus znovu.';
+    clearTimeout(casovac);
+    casovac = setTimeout(() => { if (!pamet().includes(klic)) popis.textContent = 'Líbí se mi'; }, 4000);
+  };
   nastav(null, pamet().includes(klic));
   tlacitko.hidden = false;
 
@@ -41,7 +49,7 @@ export async function zapojLajk(tlacitko: HTMLButtonElement, id: string) {
       });
       const d = await r.json().catch(() => ({}));
       if (r.ok || r.status === 429) { zapamatuj(klic); nastav(d.n ?? pred + 1, true); return; }
-      nastav(pred, false);
-    } catch { nastav(pred, false); }
+      selhalo(pred);
+    } catch { selhalo(pred); }
   });
 }
