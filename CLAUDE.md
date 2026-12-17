@@ -60,7 +60,7 @@ CI (`testy.yml`): build + vitest u každého PR, E2E jen mimo větve `text/*` a 
 
 ## Workflow
 
-- Pracuj na své `claude/*` větvi a otevři PR do `main`. PR vždy s assignee **bludiste007-ship-it**. Review request nezadávej, účet není collaborator a API to odmítne.
+- Pracuj na své `claude/*` větvi a otevři PR do `main`. Assignee **bludiste007-ship-it** zkus, ale účet není collaborator repa, takže GitHub ho tiše ignoruje (ověřeno u PR #45 až #49). Review request nezadávej vůbec. Nezdržuj se tím.
 - **Drobné textové změny** (copy, překlep, jedna hláška): bez screenshotů a bez plných testů. Stačí `npm run build` a `npm test`, když se dotkneš kódu.
 - Větší změny UI: screenshot (mobil i desktop) a E2E.
 - Texty a profily od členů (větve `text/*`, `profil/*`) nemerguj, schvaluje Kateřina.
