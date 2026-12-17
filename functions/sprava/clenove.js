@@ -18,7 +18,7 @@ export async function onRequestPost({ request, env }) {
     const jmeno = email && JSON.parse((env.PISU && (await env.PISU.get(klicClena(email)))) || '{}').jmeno;
     const r = await provedAkci(env, String(f?.get('akce') || ''), email, request);
     const d = await r.json();
-    const q = new URLSearchParams(d.ok ? { clen: String(f.get('akce')), kdo: jmeno || email, ...(d.uvitani ? { uvitani: d.uvitani } : {}) } : { clen: 'chyba', kdo: jmeno || email, proc: d.chyba || String(r.status) });
+    const q = new URLSearchParams(d.ok ? { clen: String(f.get('akce')), kdo: jmeno || email, ...(d.uvitani ? { uvitani: d.uvitani } : {}), ...(d.uvitaniDuvod ? { duvod: d.uvitaniDuvod } : {}) } : { clen: 'chyba', kdo: jmeno || email, proc: d.chyba || String(r.status) });
     return presmeruj(`/sprava/?${q}#lide`);
   }
   const { akce, email } = await request.json().catch(() => ({}));
@@ -41,10 +41,11 @@ async function provedAkci(env, akce, email, request) {
     await env.PISU.put(klicClena(email), JSON.stringify(c));
     // Uvítací e-mail hned po schválení (ve správě jde vypnout). Chyba e-mailu schválení nevrací zpět.
     let uvitani = novy ? 'vypnuto-ve-sprave' : '';
+    const info = {};
     if (novy && !c.uvitano && (await nastaveniUvitani(env)).zapnuto) {
-      uvitani = await posliUvitani(env, c, request).catch((e) => { console.error('Uvítání', e); return 'chyba'; });
+      uvitani = await posliUvitani(env, c, request, info).catch((e) => { console.error('Uvítání', e); return 'chyba'; });
     }
-    return vystup(uvitani ? { uvitani } : {});
+    return vystup(uvitani ? { uvitani, ...(info.duvod ? { uvitaniDuvod: info.duvod } : {}) } : {});
   }
   if (akce === 'pozastavit' || akce === 'obnovit') {
     if (c.stav === 'ceka') return Response.json({ chyba: 'Člena nejdřív schval.' }, { status: 400 });
