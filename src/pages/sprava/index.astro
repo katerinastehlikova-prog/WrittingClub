@@ -278,24 +278,63 @@ import Base from '../../layouts/Base.astro';
     if (akce === 'zamitnout' && !confirm('Opravdu zamítnout? Text se smaže.')) return;
     const ta = blok.querySelector('textarea[aria-label]') as HTMLTextAreaElement;
     const tlacitko = box.querySelector<HTMLButtonElement>('[data-krok="potvrdit"]')!;
-    tlacitko.disabled = true; tlacitko.textContent = 'Pracuju…';
-    const r = await fetch('/sprava/fronta', {
-      method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        akce, zdroj: p.zdroj, id: p.id, pr: p.pr,
-        text: ta.hidden ? undefined : ta.value,
-        zprava: e.poslat ? { predmet: e.predmet, telo: e.telo } : null,
-      }),
-    });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) { alert('Nepovedlo se: ' + (d.chyba || r.status)); tlacitko.disabled = false; tlacitko.textContent = NAZEV_AKCE[akce]; return; }
-    const hlaska: Record<string, string> = {
-      odeslano: 'E-mail odešel.', limit: 'E-mail neodešel: dnešní limit je vyčerpaný. Použij odkaz do své pošty.',
-      chyba: 'E-mail neodešel (chyba Resendu).', vypnuto: 'E-maily nejsou zapnuté.',
+    const puvodni = tlacitko.textContent || NAZEV_AKCE[akce];
+    // Jeden klíč na jedno potvrzení: když se požadavek pošle znovu, server akci ani e-mail nezopakuje.
+    box.dataset.klicAkce ||= crypto.randomUUID();
+    const vstup = {
+      akce, zdroj: p.zdroj, id: p.id, pr: p.pr, klic: box.dataset.klicAkce,
+      text: ta.hidden ? undefined : ta.value,
+      zprava: e.poslat ? { predmet: e.predmet, telo: e.telo } : null,
     };
-    if (d.email && hlaska[d.email] && d.email !== 'odeslano') alert(hlaska[d.email]);
+    tlacitko.disabled = true; tlacitko.textContent = akce === 'schvalit' ? 'Vydávám…' : 'Pracuju…';
+    const pomalu = setTimeout(() => { tlacitko.textContent = 'Ještě chvilku…'; }, 6000);
+    const posli = () => fetch('/sprava/fronta', {
+      method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(vstup), signal: AbortSignal.timeout(40000),
+    });
+    let r: Response;
+    try {
+      r = await posli().catch(async () => { await new Promise((ok) => setTimeout(ok, 1000)); return posli(); });
+    } catch (chyba) {
+      // Spojení se ztratilo nebo prohlížeč fetch nepustí. Pošleme to obyčejným formulářem se stejným klíčem:
+      // když server mezitím akci dokončil, nic nezopakuje, jen ukáže výsledek.
+      clearTimeout(pomalu);
+      console.warn('Fronta: fetch selhal, posílám formulářem', chyba);
+      tlacitko.textContent = 'Posílám jinou cestou…';
+      const form = document.createElement('form');
+      form.method = 'POST'; form.action = '/sprava/fronta'; form.hidden = true;
+      const pole: Record<string, string> = { akce, zdroj: p.zdroj, id: p.id, pr: String(p.pr || ''), klic: vstup.klic, nazev: p.nazev };
+      if (vstup.text !== undefined) pole.text = vstup.text;
+      if (vstup.zprava) Object.assign(pole, { poslat: '1', predmet: vstup.zprava.predmet, telo: vstup.zprava.telo });
+      for (const [k, v] of Object.entries(pole)) {
+        const i = document.createElement('textarea'); i.name = k; i.value = v; form.append(i);
+      }
+      document.body.append(form);
+      form.submit();
+      return;
+    }
+    clearTimeout(pomalu);
+    const vratTlacitko = () => { tlacitko.disabled = false; tlacitko.textContent = puvodni; };
+    if (r.redirected || !(r.headers.get('Content-Type') || '').includes('json')) {
+      vratTlacitko();
+      alert('Přihlášení do správy vypršelo. Obnov stránku, přihlas se a zkus to znovu. Nic se nezdvojí.');
+      return;
+    }
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { vratTlacitko(); alert('Nepovedlo se: ' + (d.chyba || r.status)); return; }
+    hotovo(p.nazev, d.email);
+  }
+
+  const HLASKA_EMAILU: Record<string, string> = {
+    odeslano: 'E-mail odešel.', 'uz-odeslano': 'E-mail už odešel dřív, podruhé jsem ho neposílala.',
+    limit: 'E-mail neodešel: dnešní limit je vyčerpaný. Použij odkaz do své pošty.',
+    chyba: 'E-mail neodešel (chyba Resendu).', vypnuto: 'E-maily nejsou zapnuté.',
+  };
+  async function hotovo(nazev: string, email?: string) {
+    if (email && HLASKA_EMAILU[email] && !['odeslano', 'uz-odeslano'].includes(email)) alert(HLASKA_EMAILU[email]);
     await nacti();
-    $('stav').textContent = `Hotovo: ${p.nazev}. ${d.email === 'odeslano' ? hlaska.odeslano : ''} ` + $('stav').textContent;
+    const ok = email === 'odeslano' || email === 'uz-odeslano' ? HLASKA_EMAILU[email] : '';
+    $('stav').textContent = `Hotovo: ${nazev}. ${ok} ` + $('stav').textContent;
   }
 
   document.addEventListener('click', async (ev) => {
@@ -739,9 +778,17 @@ import Base from '../../layouts/Base.astro';
     li.querySelector('.potvrzeni')?.remove();
   });
 
-  // Výsledek akce poslané záložním formulářem (viz akceClena).
+  // Výsledek akce poslané záložním formulářem (viz akceClena a potvrd).
+  let poFormulari: (() => void) | null = null;
   {
     const q = new URLSearchParams(location.search);
+    if (q.get('fronta')) {
+      const nazev = q.get('nazev') || 'text';
+      poFormulari = q.get('fronta') === 'chyba'
+        ? async () => { await nacti(); $('chyby').hidden = false; $('chyby').textContent = `Nepovedlo se (${nazev}): ${q.get('proc') || 'neznámá chyba'}`; }
+        : () => { hotovo(nazev, q.get('email') || undefined); };
+      history.replaceState(null, '', location.pathname + location.hash);
+    }
     if (q.get('clen')) {
       const akce = q.get('clen')!, kdo = q.get('kdo') || '';
       if (akce === 'chyba') hlaskaClena(`Nepovedlo se (${kdo}): ${q.get('proc') || 'neznámá chyba'}`, true);
@@ -753,7 +800,7 @@ import Base from '../../layouts/Base.astro';
     }
   }
   prepni(location.hash.slice(1));
-  nacti();
+  if (poFormulari) poFormulari(); else nacti();
   nactiClenove();
   nactiUvitani();
 </script>

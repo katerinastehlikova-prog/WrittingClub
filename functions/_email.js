@@ -28,6 +28,7 @@ export async function posliEmail(env, { komu, predmet, text, html }) {
       ...(html ? { html } : {}),
       ...(env.ODPOVEDI_NA ? { reply_to: env.ODPOVEDI_NA } : {}),
     }),
+    signal: AbortSignal.timeout(15000),
   });
   if (!r.ok) { console.error('Resend', r.status, await r.text()); return 'chyba'; }
   await uloziste(env)?.put(`emaily:${dnes()}`, String(pocet + 1), { expirationTtl: 60 * 60 * 48 });

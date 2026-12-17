@@ -34,6 +34,33 @@ test('18+ brána před heslem, pak prázdná sekce', async ({ page }) => {
   }), { timeout: 15_000 }).toMatch(/^(Zatím prázdno\.|seznam)$/);
 });
 
+test('schválení, když prohlížeč fetch nepustí, projde záložním formulářem', async ({ page }) => {
+  await page.goto('/poslat/');
+  await page.fill('input[name=nazev]', 'Záložní cesta');
+  await page.fill('input[name=autor]', 'Test Autorka');
+  await page.fill('input[name=email]', 'autorka@example.cz');
+  await page.selectOption('select[name=zanr]', 'za-zavesem');
+  await page.selectOption('select[name=forma]', 'povidka');
+  await page.fill('textarea[name=text]', 'Krátký text.');
+  await page.getByLabel(/napsal\(a\) sám/).check();
+  await page.check('input[name=dospely]');
+  await page.click('form.formular button[type=submit]');
+  await expect(page).toHaveURL(/\/dekujeme\//);
+
+  await page.goto('/sprava-vstup/');
+  await page.fill('input[name=heslo]', HESLA.sprava);
+  await page.click('button[type=submit]');
+  // Simulace vestavěného prohlížeče: fetch POST na frontu selže, obyčejný formulář projde.
+  await page.route('**/sprava/fronta', (r) => (r.request().method() === 'POST' && r.request().resourceType() === 'fetch' ? r.abort() : r.continue()));
+  const blok = page.locator('.sprava-text', { hasText: 'Záložní cesta' });
+  await blok.locator('[data-krok=otevrit]').click();
+  await blok.locator('[data-krok=schvalit]').click();
+  await blok.locator('[data-krok=potvrdit]').click();
+  await expect(page.locator('#stav')).toContainText('Hotovo: Záložní cesta');
+  await expect(page).toHaveURL(/\/sprava\/$/);
+  await expect(page.locator('.sprava-text', { hasText: 'Záložní cesta' })).toHaveCount(0);
+});
+
 test('text Za závěsem: formulář → schválení ve správě → čtení pod heslem', async ({ page, context }) => {
   // 1) Člen pošle text
   await page.goto('/poslat/');
