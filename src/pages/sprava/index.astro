@@ -12,7 +12,7 @@ import Base from '../../layouts/Base.astro';
     </nav>
     <div class="panel" data-panel="fronta">
       <h2>Ke schválení</h2>
-      <p class="poznamka">Všechny poslané texty na jednom místě: běžné i Za závěsem. Otevři, přečti, případně uprav, pak Schválit, Vrátit nebo Zamítnout. E-mail autorovi se nabídne sám.</p>
+      <p class="poznamka">Všechny poslané texty na jednom místě: běžné i Za závěsem. Otevři, přečti, případně uprav název nebo text, pak Schválit, Vrátit nebo Zamítnout. E-mail autorovi se nabídne sám, jeho výchozí znění upravíš v záložce E-maily → Autorům.</p>
       <p class="chyba" id="chyby" hidden></p>
       <p class="prazdno" id="stav">Načítám…</p>
       <div id="fronta"></div>
@@ -22,7 +22,7 @@ import Base from '../../layouts/Base.astro';
     </div>
     <div class="panel" data-panel="publikovane" hidden>
       <h2>Publikované</h2>
-      <p class="poznamka"><strong>Skrýt</strong> stáhne text z webu, ale nic se neztratí: jde kdykoli vrátit tlačítkem Obnovit (i s lajky). <strong>Smazat</strong> text odstraní nadobro i s lajky. Profily autorů a žebříček se upraví samy. Běžné texty zmizí z webu do pár minut (web se přestaví), Za závěsem hned.</p>
+      <p class="poznamka"><strong>Upravit</strong> opraví název nebo text. <strong>Skrýt</strong> stáhne text z webu, ale nic se neztratí: jde kdykoli vrátit tlačítkem Obnovit (i s lajky). <strong>Smazat</strong> text odstraní nadobro i s lajky. Profily autorů a žebříček se upraví samy. Běžné texty zmizí z webu do pár minut (web se přestaví), Za závěsem hned.</p>
       <p class="chyba" id="pub-chyby" hidden></p>
       <div class="filtry">
         <input id="pub-hledat" type="search" placeholder="Hledat název nebo autora" aria-label="Hledat">
@@ -69,11 +69,12 @@ import Base from '../../layouts/Base.astro';
     </div>
     <div class="panel" data-panel="emaily" hidden>
       <h2>Texty e-mailů</h2>
-      <p class="poznamka">Úvod ranního a večerního e-mailu zvlášť pro každý den v týdnu a texty uvítání. Místo <b>{'{oslovení}'}</b> dosadíme jméno v 5. pádě (Eva → Evo). Kdo jméno nemá, dostane větu bez něj. Uložený text jde ven od dalšího e-mailu. Výzvy samotné upravíš v záložce Výzvy.</p>
+      <p class="poznamka">Úvod ranního a večerního e-mailu zvlášť pro každý den v týdnu, texty uvítání a e-maily autorům po schválení, vrácení a zamítnutí textu. Místo <b>{'{oslovení}'}</b> dosadíme jméno v 5. pádě (Eva → Evo). Kdo jméno nemá, dostane větu bez něj. Uložený text jde ven od dalšího e-mailu. Výzvy samotné upravíš v záložce Výzvy.</p>
       <div class="em-typy" role="group" aria-label="Který e-mail">
         <button type="button" data-em-typ="rano" aria-pressed="true">Ranní espresso</button>
         <button type="button" data-em-typ="vecer" aria-pressed="false">Večerní šálek</button>
         <button type="button" data-em-typ="uvitani" aria-pressed="false">Uvítání</button>
+        <button type="button" data-em-typ="autor" aria-pressed="false">Autorům</button>
       </div>
       <label class="em-jmeno">Náhled pro jméno <input id="em-jmeno" value="Eva" autocomplete="off" autocapitalize="words"></label>
       <p class="prazdno" id="em-stav">Načítám…</p>
@@ -151,6 +152,13 @@ import Base from '../../layouts/Base.astro';
   .sprava-text { border-top: 1px solid var(--linka); padding: 2rem 0; }
   .sprava-text h3 { font-family: var(--kniha); font-size: 1.7rem; margin: 0.3rem 0; }
   .sprava-text .meta { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--svetla); }
+  .sprava-text .uprava-nazev, .publikovane .uprava input { width: 100%; box-sizing: border-box; font-family: var(--kniha); font-size: max(16px, 1.4rem); padding: 0.4rem 0.7rem; border: 1px solid var(--linka); margin: 1rem 0 0; }
+  .publikovane .uprava { grid-column: 1 / -1; border-left: 3px solid var(--karmin); background: #fff; padding: 0.8rem 1rem; }
+  .publikovane .uprava label { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--svetla); display: block; margin-top: 0.6rem; }
+  .publikovane .uprava input { margin-top: 0.2rem; }
+  .publikovane .uprava textarea { width: 100%; box-sizing: border-box; min-height: 18rem; margin: 0.2rem 0 0.8rem; font-family: var(--kniha); font-size: max(16px, 1.1rem); line-height: 1.6; padding: 0.8rem; border: 1px solid var(--linka); }
+  .publikovane .uprava .volby { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+  .publikovane .uprava .volby button { min-height: 44px; }
   .sprava-text textarea { width: 100%; min-height: 18rem; margin: 1rem 0; font-family: var(--kniha); font-size: 1.1rem; line-height: 1.6; padding: 0.8rem; box-sizing: border-box; }
   .sprava-text .volby { display: flex; gap: 1rem; flex-wrap: wrap; }
   .sprava-text .ukazka { font-family: var(--kniha); font-size: 1.15rem; line-height: 1.65; max-height: 32rem; overflow: auto; border: 1px solid var(--linka); padding: 1rem 1.4rem; margin: 1rem 0; background: #fff; }
@@ -200,7 +208,15 @@ import Base from '../../layouts/Base.astro';
 <script>
   import { esc, odkaz, vykresli, type ZavesText } from '../../lib/zavesKlient';
   import { ZANRY, FORMY } from '../../lib/kategorie';
-  import { SABLONY, vypln, maZavorku, type Akce } from '../../lib/sablony';
+  import { zpravaAutorovi, maZavorku, vychoziTexty } from '../../lib/texty-emailu.js';
+  type Akce = 'schvalit' | 'vratit' | 'zamitnout';
+  // Výchozí znění e-mailů autorům; po načtení se přepíše tím, co je uložené ve správě (E-maily → Autorům).
+  let textyAutorum: Record<string, string> = vychoziTexty().autor;
+  async function nactiTextyAutorum() {
+    const r = await fetch('/sprava/texty-emailu', { credentials: 'same-origin' }).catch(() => null);
+    const d = r?.ok ? await r.json().catch(() => null) : null;
+    if (d?.texty?.autor) textyAutorum = d.texty.autor;
+  }
 
   type Polozka = {
     zdroj: 'web' | 'zaves'; id: string; pr?: number; nazev: string; autor: string; email: string;
@@ -233,12 +249,13 @@ import Base from '../../layouts/Base.astro';
         <div class="volby"><button class="tlacitko" data-krok="otevrit">Otevřít a číst</button></div>
         <div class="detail" hidden>
           <div class="ukazka">Načítám text…</div>
+          <input class="uprava-nazev" hidden aria-label="Název textu" maxlength="120" value="${esc(p.nazev)}">
           <textarea hidden aria-label="Úprava textu"></textarea>
           <div class="volby">
             <button class="tlacitko plne" data-krok="schvalit">Schválit</button>
             <button class="tlacitko" data-krok="vratit">Vrátit k úpravě</button>
             <button class="tlacitko" data-krok="zamitnout">Zamítnout</button>
-            <button class="tlacitko" data-krok="upravit">Upravit text</button>
+            <button class="tlacitko" data-krok="upravit">Upravit název a text</button>
           </div>
           <div class="email" hidden></div>
         </div>
@@ -272,16 +289,19 @@ import Base from '../../layouts/Base.astro';
     return d.text as string;
   }
 
-  function hodnoty(p: Polozka) {
-    return { jmeno: p.autor, nazev: p.nazev, odkaz: verejnyOdkaz(p), poslat: `${location.origin}/poslat/` };
+  // Název z políčka úprav (když ho kurátorka přepsala), jinak původní.
+  const nazevKarty = (blok: HTMLElement, p: Polozka) => blok.querySelector<HTMLInputElement>('.uprava-nazev')?.value.replace(/\s+/g, ' ').trim() || p.nazev;
+
+  function hodnoty(p: Polozka, nazev = p.nazev) {
+    return { jmeno: p.autor, nazev, odkaz: verejnyOdkaz(p), poslat: `${location.origin}/poslat/` };
   }
 
   // Krok 2: návrh e-mailu a potvrzení akce
   function ukazEmail(blok: HTMLElement, p: Polozka, akce: Akce) {
-    const s = SABLONY[akce];
-    let telo = vypln(s.telo, hodnoty(p));
+    const s = zpravaAutorovi(textyAutorum, akce, hodnoty(p, nazevKarty(blok, p)));
+    let telo = s.telo;
     if (akce === 'vratit') telo += p.zdroj === 'zaves'
-      ? '\n\nP. S. Kdybys text neměl(a) uložený, odpověz mi a pošlu ti ho.'
+      ? '\n\nP. S. Kdyby ti text chyběl, odpověz mi a pošlu ti ho.'
       : '\n\nTvůj text najdeš pod tímto e-mailem.';
     const box = blok.querySelector<HTMLElement>('.email')!;
     box.hidden = false;
@@ -291,7 +311,7 @@ import Base from '../../layouts/Base.astro';
       <p><strong>${NAZEV_AKCE[akce]}</strong>${muze ? ` a napsat autorovi na ${esc(p.email)}` : ' (autor nezadal e-mail, zprávu nepošleme)'}</p>
       ${muze ? `
         <label><input type="checkbox" data-pole="poslat" ${emailZapnuto ? 'checked' : 'disabled'} style="width:auto"> poslat e-mail rovnou odsud</label><br>
-        <label>Předmět <input data-pole="predmet" value="${esc(vypln(s.predmet, hodnoty(p)))}"></label>
+        <label>Předmět <input data-pole="predmet" value="${esc(s.predmet)}"></label>
         <label>Zpráva <textarea data-pole="telo">${esc(telo)}</textarea></label>` : ''}
       <div class="volby">
         <button class="tlacitko plne" data-krok="potvrdit">${NAZEV_AKCE[akce]}${muze && emailZapnuto ? ' + poslat e-mail' : ''}</button>
@@ -313,6 +333,7 @@ import Base from '../../layouts/Base.astro';
     if (e.poslat && maZavorku(e.telo) && !confirm('Ve zprávě zůstal řádek [Sem napiš…]. Poslat i tak?')) return;
     if (akce === 'zamitnout' && !confirm('Opravdu zamítnout? Text se smaže.')) return;
     const ta = blok.querySelector('textarea[aria-label]') as HTMLTextAreaElement;
+    const nazev = nazevKarty(blok, p);
     const tlacitko = box.querySelector<HTMLButtonElement>('[data-krok="potvrdit"]')!;
     const puvodni = tlacitko.textContent || NAZEV_AKCE[akce];
     // Jeden klíč na jedno potvrzení: když se požadavek pošle znovu, server akci ani e-mail nezopakuje.
@@ -320,6 +341,7 @@ import Base from '../../layouts/Base.astro';
     const vstup = {
       akce, zdroj: p.zdroj, id: p.id, pr: p.pr, klic: box.dataset.klicAkce,
       text: ta.hidden ? undefined : ta.value,
+      nazev: akce === 'schvalit' && nazev !== p.nazev ? nazev : undefined,
       zprava: e.poslat ? { predmet: e.predmet, telo: e.telo } : null,
     };
     tlacitko.disabled = true; tlacitko.textContent = akce === 'schvalit' ? 'Vydávám…' : 'Pracuju…';
@@ -339,8 +361,9 @@ import Base from '../../layouts/Base.astro';
       tlacitko.textContent = 'Posílám jinou cestou…';
       const form = document.createElement('form');
       form.method = 'POST'; form.action = '/sprava/fronta'; form.hidden = true;
-      const pole: Record<string, string> = { akce, zdroj: p.zdroj, id: p.id, pr: String(p.pr || ''), klic: vstup.klic, nazev: p.nazev };
+      const pole: Record<string, string> = { akce, zdroj: p.zdroj, id: p.id, pr: String(p.pr || ''), klic: vstup.klic, nazev };
       if (vstup.text !== undefined) pole.text = vstup.text;
+      if (vstup.nazev !== undefined) pole.upravenyNazev = vstup.nazev;
       if (vstup.zprava) Object.assign(pole, { poslat: '1', predmet: vstup.zprava.predmet, telo: vstup.zprava.telo });
       for (const [k, v] of Object.entries(pole)) {
         const i = document.createElement('textarea'); i.name = k; i.value = v; form.append(i);
@@ -358,7 +381,7 @@ import Base from '../../layouts/Base.astro';
     }
     const d = await r.json().catch(() => ({}));
     if (!r.ok) { vratTlacitko(); alert('Nepovedlo se: ' + (d.chyba || r.status)); return; }
-    hotovo(p.nazev, d.email, d.emailDuvod);
+    hotovo(nazev, d.email, d.emailDuvod);
   }
 
   const HLASKA_EMAILU: Record<string, string> = {
@@ -395,8 +418,12 @@ import Base from '../../layouts/Base.astro';
       }
       if (krok === 'upravit') {
         ta.hidden = !ta.hidden; ukazka.hidden = !ta.hidden;
-        el.textContent = ta.hidden ? 'Upravit text' : 'Zpět na náhled';
-        if (ta.hidden) ukazka.innerHTML = vykresli(ta.value);
+        blok.querySelector<HTMLInputElement>('.uprava-nazev')!.hidden = ta.hidden;
+        el.textContent = ta.hidden ? 'Upravit název a text' : 'Zpět na náhled';
+        if (ta.hidden) {
+          ukazka.innerHTML = vykresli(ta.value);
+          blok.querySelector('h3')!.textContent = nazevKarty(blok, p);
+        }
       }
       if (krok === 'schvalit' || krok === 'vratit' || krok === 'zamitnout') ukazEmail(blok, p, krok);
       if (krok === 'zrusit') blok.querySelector<HTMLElement>('.email')!.hidden = true;
@@ -648,29 +675,34 @@ import Base from '../../layouts/Base.astro';
   }
 
   // ---------- Texty e-mailů: 7 × ráno, 7 × večer, uvítání ----------
-  type TypEmailu = 'rano' | 'vecer' | 'uvitani';
+  type TypEmailu = 'rano' | 'vecer' | 'uvitani' | 'autor';
   type Sada = Record<TypEmailu, Record<string, string>>;
   const DNY_EM: [string, string][] = [['po', 'Pondělí'], ['ut', 'Úterý'], ['st', 'Středa'], ['ct', 'Čtvrtek'], ['pa', 'Pátek'], ['so', 'Sobota'], ['ne', 'Neděle']];
   const POLE_UV: [string, string][] = [['predmet', 'Předmět a nadpis'], ['podtitul', 'Podtitul pod nadpisem'], ['vyzvy', 'Odstavec Výzvy nejsou povinné'],
     ['knoflik', 'Odstavec Knoflík, který se bude hodit'], ['tip', 'Tip na první večer'], ['zaver', 'Závěrečná věta'], ['podpis', 'Podpis']];
-  const RADEK = ['predmet', 'podpis'];
+  const POLE_AU: [string, string][] = [['schvalit_predmet', 'Schválení: předmět'], ['schvalit_telo', 'Schválení: zpráva'],
+    ['vratit_predmet', 'Vrácení: předmět'], ['vratit_telo', 'Vrácení: zpráva'], ['zamitnout_predmet', 'Zamítnutí: předmět'], ['zamitnout_telo', 'Zamítnutí: zpráva']];
+  const RADEK = ['predmet', 'podpis', 'schvalit_predmet', 'vratit_predmet', 'zamitnout_predmet'];
+  const poDnech = () => emTyp === 'rano' || emTyp === 'vecer';
   let em: { texty: Sada; vychozi: Sada; upraveno: Record<TypEmailu, string[]> } | null = null;
   let emTyp: TypEmailu = 'rano';
 
   function vykresliEmaily() {
     if (!em) return;
-    const pole = emTyp === 'uvitani' ? POLE_UV : DNY_EM;
+    const pole = emTyp === 'uvitani' ? POLE_UV : emTyp === 'autor' ? POLE_AU : DNY_EM;
     const dnes = DNY_EM[(new Date(new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' }) + 'T12:00:00Z').getUTCDay() + 6) % 7][0];
-    const max = emTyp === 'uvitani' ? 600 : 600;
+    const max = emTyp === 'autor' ? 3000 : 600;
     $('em-stav').textContent = emTyp === 'uvitani'
       ? 'Uvítání odchází po schválení člena. Nadpisy sekcí, časy e-mailů a heslo se doplní samy. **slovo** = tučně.'
+      : emTyp === 'autor'
+      ? 'Nabídne se v Ke schválení po kliknutí na Schválit, Vrátit nebo Zamítnout. Před odesláním ho ještě uvidíš a upravíš. {oslovení} = jméno autora v 5. pádě, {nazev} = název textu, {odkaz} = odkaz na vydaný text, {poslat} = formulář Poslat text. Řádek [Sem napiš…] je místo pro osobní větu, správa tě před odesláním upozorní, když tam zůstane.'
       : `${emTyp === 'rano' ? 'Ranní espresso v 8:00' : 'Večerní šálek čaje ve 20:00 (v neděli i nedělní souhrn)'}: úvod pod hlavičkou, nad výzvou dne. Prázdný řádek = nový odstavec.`;
     $('em-pole').innerHTML = pole.map(([k, nazev]) => {
       const upr = em!.upraveno[emTyp].includes(k);
-      const radek = emTyp === 'uvitani' && RADEK.includes(k);
-      return `<form class="em-pole${emTyp !== 'uvitani' && k === dnes ? ' dnes' : ''}" data-klic="${k}">
-        <div class="em-hlava"><b>${nazev}</b><span class="stitek${upr ? ' upraveno' : ''}">${upr ? 'upraveno' : 'výchozí'}</span>${emTyp !== 'uvitani' && k === dnes ? '<span class="poznamka">dnes</span>' : ''}</div>
-        <textarea name="text" rows="${radek ? 1 : 3}" maxlength="${max}" aria-label="${esc(nazev)}" spellcheck="true">${esc(em!.texty[emTyp][k])}</textarea>
+      const radek = !poDnech() && RADEK.includes(k);
+      return `<form class="em-pole${poDnech() && k === dnes ? ' dnes' : ''}" data-klic="${k}">
+        <div class="em-hlava"><b>${nazev}</b><span class="stitek${upr ? ' upraveno' : ''}">${upr ? 'upraveno' : 'výchozí'}</span>${poDnech() && k === dnes ? '<span class="poznamka">dnes</span>' : ''}</div>
+        <textarea name="text" rows="${radek ? 1 : emTyp === 'autor' ? 10 : 3}" maxlength="${max}" aria-label="${esc(nazev)}" spellcheck="true">${esc(em!.texty[emTyp][k])}</textarea>
         ${upr ? `<details><summary>Výchozí text</summary><p>${esc(em!.vychozi[emTyp][k])}</p></details>` : ''}
         <div class="em-akce">
           <button type="button" data-em="osloveni" title="Vložit oslovení na místo kurzoru">+ {oslovení}</button>
@@ -697,6 +729,7 @@ import Base from '../../layouts/Base.astro';
     const d = r?.ok ? await r.json().catch(() => null) : null;
     if (!d) { $('em-stav').textContent = 'Texty e-mailů se nepodařilo načíst. Obnov stránku.'; return; }
     em = d;
+    textyAutorum = d.texty.autor;
     vykresliEmaily();
   }
 
@@ -721,8 +754,8 @@ import Base from '../../layouts/Base.astro';
     const box = form.querySelector<HTMLElement>('.em-nahled')!;
     const klic = form.dataset.klic!;
     const telo: Record<string, unknown> = { akce: 'nahled', typ: emTyp, klic, jmeno: ($('em-jmeno') as HTMLInputElement).value.trim() };
-    if (emTyp === 'uvitani') {
-      // Náhled celého uvítání: všechna pole tak, jak jsou teď rozepsaná (i neuložená).
+    if (emTyp === 'uvitani' || emTyp === 'autor') {
+      // Náhled celého e-mailu: všechna pole tak, jak jsou teď rozepsaná (i neuložená).
       const texty: Record<string, string> = {};
       $('em-pole').querySelectorAll<HTMLFormElement>('form').forEach((f) => { texty[f.dataset.klic!] = f.querySelector('textarea')!.value; });
       telo.texty = texty;
@@ -747,6 +780,7 @@ import Base from '../../layouts/Base.astro';
     try {
       const d = await postEm({ akce: 'ulozit', typ: emTyp, klic: form.dataset.klic, text: form.querySelector('textarea')!.value });
       em = d;
+      textyAutorum = d.texty.autor;
       const klic = form.dataset.klic!;
       const otevreny = !form.querySelector<HTMLElement>('.em-nahled')!.hidden;
       vykresliEmaily();
@@ -898,6 +932,7 @@ import Base from '../../layouts/Base.astro';
         <div class="meta">${meta}</div>
       </div>
       <div class="tlacitka">
+        <button data-pub-akce="upravit">Upravit</button>
         ${t.stav === 'verejny' ? '<button data-pub-akce="skryt">Skrýt</button>' : '<button data-pub-akce="obnovit">Obnovit</button>'}
         <button class="smazat" data-pub-akce="smazat">Smazat</button>
       </div>
@@ -938,6 +973,57 @@ import Base from '../../layouts/Base.astro';
       <button class="ano" data-pub-potvrdit="${akce}">${akce === 'smazat' ? 'Ano, smazat' : 'Ano, skrýt'}</button><button data-pub-potvrdit="">Ne</button></div>`);
   }
 
+  // Úprava názvu a textu publikovaného textu (i skrytého).
+  async function upravaPublikovaneho(li: HTMLElement, t: Publikovany) {
+    li.querySelector('.potvrzeni')?.remove();
+    if (li.querySelector('.uprava')) { li.querySelector('.uprava')!.remove(); return; }
+    li.insertAdjacentHTML('beforeend', `<form class="uprava"><p class="poznamka">Načítám text…</p></form>`);
+    const form = li.querySelector<HTMLFormElement>('.uprava')!;
+    const r = await fetch(`/sprava/publikovane?zdroj=${t.zdroj}&id=${encodeURIComponent(t.id)}`, { credentials: 'same-origin' }).catch(() => null);
+    const d = r && (r.headers.get('Content-Type') || '').includes('json') ? await r.json().catch(() => ({})) : {};
+    if (!r?.ok || typeof d.text !== 'string') {
+      form.innerHTML = `<p class="chyba">Text se nepodařilo načíst${d.chyba ? `: ${esc(d.chyba)}` : '. Přihlášení možná vypršelo, obnov stránku.'}</p>`;
+      return;
+    }
+    form.dataset.verze = d.verze || '';
+    form.innerHTML = `
+      <label>Název <input name="nazev" maxlength="120" required value="${esc(d.nazev)}"></label>
+      <label>Text <textarea name="text" required>${esc(d.text)}</textarea></label>
+      <div class="volby">
+        <button type="submit" class="tlacitko plne">Uložit úpravu</button>
+        <button type="button" class="tlacitko" data-pub-zavrit>Zavřít</button>
+        <span class="poznamka" role="status">${t.zdroj === 'web' ? 'Na webu se změna ukáže do pár minut.' : 'Za závěsem platí hned.'}</span>
+      </div>`;
+    form.querySelector('textarea')!.focus();
+  }
+
+  document.addEventListener('submit', async (e) => {
+    const form = (e.target as HTMLElement).closest<HTMLFormElement>('.publikovane .uprava');
+    if (!form) return;
+    e.preventDefault();
+    const li = form.closest<HTMLElement>('[data-pub]')!;
+    const t = publikovane.find((x) => pklic(x) === li.dataset.pub);
+    if (!t) return;
+    const tl = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const stav = form.querySelector<HTMLElement>('[role="status"]')!;
+    const nazev = form.querySelector<HTMLInputElement>('input[name="nazev"]')!.value;
+    tl.disabled = true; stav.textContent = 'Ukládám…'; stav.classList.remove('chyba');
+    const r = await fetch('/sprava/publikovane', {
+      method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ akce: 'upravit', zdroj: t.zdroj, id: t.id, nazev, text: form.querySelector('textarea')!.value, verze: form.dataset.verze }),
+      signal: AbortSignal.timeout(40000),
+    }).catch(() => null);
+    const d = r && (r.headers.get('Content-Type') || '').includes('json') ? await r.json().catch(() => ({})) : {};
+    if (!r?.ok || !d.ok) {
+      tl.disabled = false;
+      stav.classList.add('chyba');
+      stav.textContent = `Neuloženo: ${d.chyba || 'spojení selhalo nebo vypršelo přihlášení. Obnov stránku, text si předtím zkopíruj.'}`;
+      return;
+    }
+    await nactiPublikovane();
+    $('pub-stav-text').textContent = `Upraveno: ${nazev.trim()}.${t.zdroj === 'web' ? ' Web se přestaví do pár minut.' : ''} ` + $('pub-stav-text').textContent;
+  });
+
   async function provedPublikovane(li: HTMLElement, t: Publikovany, akce: string) {
     li.querySelectorAll('button').forEach((b) => { b.disabled = true; });
     const r = await fetch('/sprava/publikovane', {
@@ -956,10 +1042,12 @@ import Base from '../../layouts/Base.astro';
   document.addEventListener('click', async (e) => {
     const el = e.target as HTMLElement;
     const li = el.closest<HTMLElement>('[data-pub]');
+    if (li && el.dataset.pubZavrit !== undefined) { li.querySelector('.uprava')?.remove(); return; }
     if (!li || !(el.dataset.pubAkce !== undefined || el.dataset.pubPotvrdit !== undefined)) return;
     const t = publikovane.find((x) => pklic(x) === li.dataset.pub);
     if (!t) return;
     if (el.dataset.pubAkce === 'obnovit') return provedPublikovane(li, t, 'obnovit');
+    if (el.dataset.pubAkce === 'upravit') return upravaPublikovaneho(li, t);
     if (el.dataset.pubAkce) return potvrzeniPublikovaneho(li, t, el.dataset.pubAkce);
     if (el.dataset.pubPotvrdit) return provedPublikovane(li, t, el.dataset.pubPotvrdit);
     li.querySelector('.potvrzeni')?.remove();
@@ -987,6 +1075,7 @@ import Base from '../../layouts/Base.astro';
     }
   }
   prepni(location.hash.slice(1));
+  nactiTextyAutorum();
   if (poFormulari) poFormulari(); else nacti();
   nactiClenove();
   nactiUvitani();
