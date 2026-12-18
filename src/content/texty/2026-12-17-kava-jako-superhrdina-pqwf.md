@@ -1,5 +1,5 @@
 ---
-nazev: "Kava jako superhrdina"
+nazev: "Káva jako superhrdina"
 autor: "Kateřina"
 zanr: humor
 forma: mikropovidka
