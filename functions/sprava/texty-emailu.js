@@ -1,4 +1,5 @@
-import { KLIC_KV, TYPY, vychoziTexty, sloucTexty, cistyText, vychoziText, doplnOsloveni, denKlic } from '../../src/lib/texty-emailu.js';
+import { KLIC_KV, TYPY, vychoziTexty, sloucTexty, cistyText, vychoziText, doplnOsloveni, denKlic, zpravaAutorovi } from '../../src/lib/texty-emailu.js';
+import { htmlAutorovi } from './fronta.js';
 import { ulozeneTexty } from '../_texty-emailu.js';
 import { ranniEmail, vecerniEmail } from '../../src/lib/email-ramec.js';
 import { vyzvaDne, ranniVyzva, datumPraha } from '../../data/vyzva-dne.js';
@@ -14,6 +15,7 @@ import ZALOHA_RANO from '../../data/vyzvy-rano.json';
 // POST { akce: 'ulozit', typ, klic, text }     → uloží (text shodný s výchozím nebo prázdný = vrátí výchozí)
 // POST { akce: 'vychozi', typ, klic }          → vrátí výchozí text
 // POST { akce: 'nahled', typ, klic, text, texty, jmeno } → { predmet, html } bez ukládání
+//      (uvitani a autor berou všechna rozepsaná pole z texty, autor podle klíče ukáže schválení, vrácení nebo zamítnutí)
 
 // Předmět zkrácený stejně jako ve skriptech (scripts/email-spolecne.mjs).
 const zkrat = (s) => (s.length > 50 ? s.slice(0, 47) + '…' : s);
@@ -44,11 +46,17 @@ function nejblizsi(den) {
 async function nahled(env, request, d, ulozene) {
   const web = (env.SITE_URL || new URL(request.url).origin).replace(/\/$/, '');
   const jmeno = typeof d.jmeno === 'string' ? d.jmeno.slice(0, 60) : 'Eva';
-  if (d.typ === 'uvitani') {
-    const texty = { ...sloucTexty(ulozene).uvitani };
-    for (const k of TYPY.uvitani.klice) {
-      const t = cistyText('uvitani', k, d.texty?.[k]);
+  if (d.typ === 'uvitani' || d.typ === 'autor') {
+    // Náhled z rozepsaných (i neuložených) polí, chybějící doplní uložené nebo výchozí.
+    const texty = { ...sloucTexty(ulozene)[d.typ] };
+    for (const k of TYPY[d.typ].klice) {
+      const t = cistyText(d.typ, k, d.texty?.[k]);
       if (t) texty[k] = t;
+    }
+    if (d.typ === 'autor') {
+      const akce = String(d.klic).split('_')[0];
+      const z = zpravaAutorovi(texty, akce, { jmeno, nazev: 'Půlnoční tramvaj', odkaz: `${web}/texty/ukazka/`, poslat: `${web}/poslat/` });
+      return { predmet: z.predmet, html: htmlAutorovi(web, z.telo, akce === 'vratit' ? 'Tady bude text autora, ať ho má po ruce.' : '') };
     }
     return sestavUvitani(env, web, { jmeno, frekvence: 'denne', token: 'ukazka-odkazu-na-odber', kod: 'ukazka' }, await nastaveniUvitani(env), texty);
   }

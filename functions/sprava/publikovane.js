@@ -1,11 +1,14 @@
-import { gh, maGithub } from './fronta.js';
+import { gh, maGithub, rozdelMd, doBase64, nastavNazev, nazevZHlavicky, cistyNazev } from './fronta.js';
 import { nactiIndex, ulozIndex, bezTela, klicSerie } from '../_lib.js';
 
 // Záložka „Publikované“ ve správě: všechny vydané texty (veřejné z repa i Za závěsem z KV),
 // s možností Skrýt (vratné), Obnovit a Smazat. Chráněno middlewarem (SPRAVA_HESLO).
 //
-// GET  /sprava/publikovane  → { texty: [...], chyby }
+// GET  /sprava/publikovane              → { texty: [...], chyby }
+// GET  /sprava/publikovane?zdroj=&id=    → { nazev, text, verze } (pro úpravu)
 // POST /sprava/publikovane  { akce: skryt | obnovit | smazat, zdroj: web | zaves, id }
+// POST /sprava/publikovane  { akce: upravit, zdroj, id, nazev, text, verze } → přepíše název a text
+//      (web: commit do hlavní větve, přestavba pár minut; Za závěsem: hned). verze hlídá, ať se nepřepíše cizí změna.
 //
 // Veřejné texty: soubor v src/content/texty = na webu, v src/content/skryte = skrytý. Skrýt/obnovit = přesun
 // souboru jedním commitem do hlavní větve, Smazat = smazání souboru. Cloudflare Pages pak web přestaví (pár minut).
@@ -15,7 +18,8 @@ import { nactiIndex, ulozIndex, bezTela, klicSerie } from '../_lib.js';
 
 const ID = /^[a-z0-9-]{1,100}$/;
 const SLOZKY = { verejny: 'src/content/texty', skryty: 'src/content/skryte' };
-const AKCE = ['skryt', 'obnovit', 'smazat'];
+const AKCE = ['skryt', 'obnovit', 'smazat', 'upravit'];
+const MAX_TEXT = 300000;
 const MAX_LAJKU = 300; // strop čtení KV na jedno načtení seznamu
 
 const odpoved = (data, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -67,8 +71,84 @@ function doplnSerie(texty) {
   for (const t of texty) if (t.serie) t.dilu = pocty.get(k(t)) || 0;
 }
 
+// ---------- Úprava názvu a textu ----------
+const zBase64 = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, '')), (c) => c.charCodeAt(0)));
+
+async function souborWeb(env, id) {
+  const s = (await soubory(env)).get(id);
+  if (!s) throw chybaAkce('Text už v repozitáři není.', 404);
+  const obsah = await gh(env, `/contents/${s.cesta}`);
+  return { ...s, sha: obsah.sha, ...rozdelMd(zBase64(obsah.content)) };
+}
+
+async function zaznamZaves(env, id) {
+  for (const prefix of ['text:', 'skryto:']) {
+    const raw = await env.ZAVES.get(`${prefix}${id}`);
+    if (raw) return { klic: `${prefix}${id}`, verejny: prefix === 'text:', raw, t: JSON.parse(raw) };
+  }
+  throw chybaAkce('Text nenalezen.', 404);
+}
+
+// Krátký otisk záznamu v KV (KV nemá verze jako GitHub sha).
+async function otisk(text) {
+  const h = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(text));
+  return [...new Uint8Array(h)].slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function nactiProUpravu(env, zdroj, id) {
+  if (zdroj === 'web') {
+    if (!maGithub(env)) throw chybaAkce('Chybí GITHUB_TOKEN nebo GITHUB_REPO.', 503);
+    const s = await souborWeb(env, id);
+    return { nazev: nazevZHlavicky(s.hlavicka) || id, text: s.telo, verze: s.sha };
+  }
+  if (!env.ZAVES) throw chybaAkce('Chybí KV úložiště ZAVES.', 503);
+  const z = await zaznamZaves(env, id);
+  return { nazev: z.t.nazev || '', text: z.t.text || '', verze: await otisk(z.raw) };
+}
+
+async function upravit(env, zdroj, id, { nazev, text, verze }) {
+  const novyNazev = cistyNazev(nazev);
+  const novyText = typeof text === 'string' ? text.replace(/\r\n?/g, '\n').trim().slice(0, MAX_TEXT) : '';
+  if (!novyNazev || !novyText) throw chybaAkce('Název ani text nesmí být prázdný.', 400);
+  const zmenaJinde = () => chybaAkce('Text se mezitím změnil. Zavři úpravu, otevři ji znovu a oprav to ještě jednou.', 409);
+
+  if (zdroj === 'web') {
+    if (!maGithub(env)) throw chybaAkce('Chybí GITHUB_TOKEN nebo GITHUB_REPO.', 503);
+    const s = await souborWeb(env, id);
+    if (verze && verze !== s.sha) throw zmenaJinde();
+    const hlavicka = nastavNazev(s.hlavicka, novyNazev);
+    if (hlavicka === s.hlavicka && novyText === s.telo) return;
+    try {
+      await gh(env, `/contents/${s.cesta}`, 'PUT', {
+        message: `Úprava ze správy: ${novyNazev}`,
+        content: doBase64(`---\n${hlavicka}\n---\n\n${novyText}\n`),
+        sha: s.sha,
+      });
+    } catch (e) { throw e.status === 409 ? zmenaJinde() : e; }
+    return;
+  }
+
+  if (!env.ZAVES) throw chybaAkce('Chybí KV úložiště ZAVES.', 503);
+  const z = await zaznamZaves(env, id);
+  if (verze && verze !== (await otisk(z.raw))) throw zmenaJinde();
+  if (z.t.nazev === novyNazev && z.t.text === novyText) return;
+  const t = { ...z.t, nazev: novyNazev, text: novyText, slov: (novyText.match(/\S+/g) || []).length };
+  await env.ZAVES.put(z.klic, JSON.stringify(t));
+  // Seznam Za závěsem (index) nese název, text ne: přepsat jen když se název nebo počet slov změnil.
+  if (z.verejny && (z.t.nazev !== t.nazev || z.t.slov !== t.slov)) {
+    await ulozIndex(env, (await nactiIndex(env)).map((x) => (x.id === id ? bezTela(t) : x)));
+  }
+}
+
 // ---------- GET ----------
 export async function onRequestGet({ request, env }) {
+  const url = new URL(request.url);
+  if (url.searchParams.has('zdroj')) {
+    const zdroj = url.searchParams.get('zdroj'), id = url.searchParams.get('id') || '';
+    if (!ID.test(id) || !['web', 'zaves'].includes(zdroj)) return odpoved({ chyba: 'Špatný požadavek.' }, 400);
+    try { return odpoved(await nactiProUpravu(env, zdroj, id)); }
+    catch (e) { return odpoved({ chyba: e.message }, e.status && e.status < 500 ? e.status : 502); }
+  }
   const texty = [];
   const chyby = [];
   const rozpocet = { zbyva: MAX_LAJKU };
@@ -167,12 +247,14 @@ async function akceZaves(env, akce, id) {
 export async function onRequestPost({ request, env }) {
   // Jen JSON z vlastní stránky (formulář z cizího webu ho poslat neumí; cookie je navíc SameSite=Strict).
   if (!(request.headers.get('Content-Type') || '').includes('application/json')) return odpoved({ chyba: 'Špatný požadavek.' }, 415);
-  const { akce, zdroj, id } = await request.json().catch(() => ({}));
+  const vstup = await request.json().catch(() => ({}));
+  const { akce, zdroj, id } = vstup;
   if (!AKCE.includes(akce)) return odpoved({ chyba: 'Neznámá akce.' }, 400);
   if (typeof id !== 'string' || !ID.test(id)) return odpoved({ chyba: 'Špatné id.' }, 400);
   if (!['web', 'zaves'].includes(zdroj)) return odpoved({ chyba: 'Neznámý zdroj.' }, 400);
   try {
-    await (zdroj === 'web' ? akceWeb : akceZaves)(env, akce, id);
+    if (akce === 'upravit') await upravit(env, zdroj, id, vstup);
+    else await (zdroj === 'web' ? akceWeb : akceZaves)(env, akce, id);
     return odpoved({ ok: true, hned: zdroj === 'zaves' });
   } catch (e) {
     console.error('Publikované: akce selhala', e);

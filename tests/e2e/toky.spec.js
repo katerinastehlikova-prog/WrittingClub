@@ -85,22 +85,33 @@ test('text Za závěsem: formulář → schválení ve správě → čtení pod 
   await expect(blok).toContainText('autorka@example.cz'); // e-mail vidí jen správa
   await blok.locator('[data-krok=otevrit]').click();
   await expect(blok.locator('.ukazka')).toContainText('První odstavec.'); // náhled textu
+  // Úprava názvu před vydáním: nový název jde do e-mailu i na web
+  await blok.locator('[data-krok=upravit]').click();
+  await blok.locator('.uprava-nazev').fill('Hedvábná noc v Praze');
   await blok.locator('[data-krok=schvalit]').click();
-  await expect(blok.locator('.email textarea')).toContainText('Hedvábná noc'); // návrh poděkování
+  await expect(blok.locator('.email textarea')).toContainText('díky za „Hedvábná noc v Praze“'); // návrh poděkování
+  await expect(blok.locator('.email textarea')).toContainText('Ahoj Teste,'); // oslovení v 5. pádě (křestní jméno)
   await blok.locator('[data-krok=potvrdit]').click();
-  await expect(page.locator('#stav')).toContainText('Hotovo: Hedvábná noc');
+  await expect(page.locator('#stav')).toContainText('Hotovo: Hedvábná noc v Praze');
   // Záložka Publikované: vydaný text je v seznamu, tlačítka Skrýt a Smazat
   await page.click('[data-zalozka=publikovane]');
   const vydany = page.locator('#publikovane li', { hasText: 'Hedvábná noc' });
   await expect(vydany).toContainText('Za závěsem');
   await expect(vydany.locator('[data-pub-akce=skryt]')).toBeVisible();
   await expect(vydany.locator('[data-pub-akce=smazat]')).toBeVisible();
+  // Úprava publikovaného textu: Za závěsem platí hned
+  await vydany.locator('[data-pub-akce=upravit]').click();
+  await expect(vydany.locator('.uprava input[name=nazev]')).toHaveValue('Hedvábná noc v Praze');
+  await vydany.locator('.uprava textarea').fill('První odstavec.\n\n*kurzíva* a dovětek.');
+  await vydany.locator('.uprava button[type=submit]').click();
+  await expect(page.locator('#pub-stav-text')).toContainText('Upraveno: Hedvábná noc v Praze');
 
   // 3) Člen ho čte pod heslem; e-mail autorky ani skript se nikde neobjeví
   await prihlasZaves(page);
   await page.click('a.karta:has-text("Hedvábná noc")');
   await expect(page.locator('#telo')).toContainText('První odstavec.');
   await expect(page.locator('#telo em')).toHaveText('kurzíva');
+  await expect(page.locator('#telo')).toContainText('a dovětek.');
   expect(await page.evaluate(() => window.xss)).toBeUndefined();
   expect(await page.content()).not.toContain('autorka@example.cz');
 
@@ -492,4 +503,11 @@ test('správa: texty e-mailů po dnech, náhled s oslovením a výchozí text @m
   const predmet = page.locator('#em-pole form[data-klic=predmet]');
   await klik(predmet.locator('[data-em=nahled]'));
   await expect(predmet.locator('.em-nahled p')).toHaveText('Předmět: Petře, pojď dál do světa slov a příběhů.');
+
+  // E-mail autorovi po schválení: oslovení v 5. pádě v náhledu
+  await klik(page.locator('[data-em-typ=autor]'));
+  const schvaleni = page.locator('#em-pole form[data-klic=schvalit_telo]');
+  await expect(schvaleni.locator('textarea')).toHaveValue(/^Ahoj \{oslovení\},/);
+  await klik(schvaleni.locator('[data-em=nahled]'));
+  await expect(schvaleni.frameLocator('iframe').locator('body')).toContainText('Ahoj Petře,');
 });

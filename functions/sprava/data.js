@@ -37,11 +37,15 @@ export async function onRequestPost({ request, env }) {
   return Response.json({ chyba: 'Neznámá akce.' }, { status: 400 });
 }
 
-// Vydá čekající text Za závěsem (volitelně s upraveným tělem). Vrací uložený záznam, nebo null.
-export async function schvalitZaves(env, id, upraveny) {
+// Vydá čekající text Za závěsem (volitelně s upraveným tělem a názvem). Vrací uložený záznam, nebo null.
+export async function schvalitZaves(env, id, upraveny, novyNazev) {
   const t = JSON.parse((await env.ZAVES.get(`cekajici:${id}`)) || 'null');
   if (!t) return null;
-  if (typeof upraveny === 'string' && upraveny.trim()) t.text = upraveny.replace(/\r\n/g, '\n').trim().slice(0, 300000);
+  if (typeof upraveny === 'string' && upraveny.trim()) {
+    t.text = upraveny.replace(/\r\n/g, '\n').trim().slice(0, 300000);
+    t.slov = (t.text.match(/\S+/g) || []).length;
+  }
+  if (typeof novyNazev === 'string' && novyNazev.trim()) t.nazev = novyNazev.replace(/\s+/g, ' ').trim().slice(0, 120);
   t.vydano = Date.now();
   const verejny = { ...t };
   delete verejny.email; // e-mail autora se nikde nezveřejňuje
