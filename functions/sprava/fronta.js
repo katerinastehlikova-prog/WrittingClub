@@ -112,7 +112,7 @@ export function htmlAutorovi(web, telo, priloha = '') {
   return ramec({ web, obsah: `<div style="height:14px"></div>${odstavce(String(telo).slice(0, 10000))}${text}`, paticka: 'Na tenhle e-mail můžeš odpovědět.' });
 }
 
-export async function posliAutorovi(env, komu, zprava, priloha = '') {
+export async function posliAutorovi(env, komu, zprava, priloha = '', info = {}) {
   if (!zprava || !String(zprava.telo || '').trim()) return 'bez-zpravy';
   const telo = String(zprava.telo).slice(0, 10000) + (priloha ? `\n\n— — —\nTvůj text:\n\n${priloha.slice(0, 100000)}` : '');
   return posliEmail(env, {
@@ -120,7 +120,7 @@ export async function posliAutorovi(env, komu, zprava, priloha = '') {
     predmet: zprava.predmet,
     text: telo,
     html: env.SITE_URL ? htmlAutorovi(env.SITE_URL.replace(/\/$/, ''), zprava.telo, priloha) : '',
-  });
+  }, info);
 }
 
 // ---------- GET ----------
@@ -215,7 +215,7 @@ export async function onRequestPost(context) {
   };
   const { status, data } = await proved(context, vstup);
   const q = new URLSearchParams(data.ok
-    ? { fronta: vstup.akce, nazev: pole('nazev'), email: data.email || '' }
+    ? { fronta: vstup.akce, nazev: pole('nazev'), email: data.email || '', ...(data.emailDuvod ? { duvod: data.emailDuvod } : {}) }
     : { fronta: 'chyba', nazev: pole('nazev'), proc: data.chyba || String(status) });
   return presmeruj(`/sprava/?${q}`);
 }
@@ -240,21 +240,26 @@ async function proved(context, { akce, zdroj, id, pr, text, zprava, klic } = {})
     ({ prijemce, priloha } = r);
     if (klicAkce) await kv.put(klicAkce, JSON.stringify({ akceHotova: true, prijemce, priloha }), { expirationTtl: PAMET_TTL });
   }
-  const email = await posliJednou(env, `${zdroj}:${id}:${akce}`, prijemce, zprava, priloha);
-  const vysledek = { ok: true, email };
+  const info = {};
+  const email = await posliJednou(env, `${zdroj}:${id}:${akce}`, prijemce, zprava, priloha, info);
+  const vysledek = { ok: true, email, ...(info.duvod ? { emailDuvod: info.duvod } : {}) };
   if (klicAkce) await kv.put(klicAkce, JSON.stringify({ vysledek }), { expirationTtl: PAMET_TTL });
   return { status: 200, data: vysledek };
 }
 
 // E-mail autorovi nejvýš jednou na text a akci. Značku dáme před odesláním (souběžný druhý požadavek ji uvidí),
 // když e-mail neodejde, zase ji smažeme, aby šel poslat znovu.
-async function posliJednou(env, klic, komu, zprava, priloha) {
+async function posliJednou(env, klic, komu, zprava, priloha, info = {}) {
   if (!zprava || !String(zprava.telo || '').trim()) return 'bez-zpravy';
   const kv = pamet(env);
   const znacka = `fronta-email:${klic}`;
   if (kv && (await kv.get(znacka))) return 'uz-odeslano';
   if (kv) await kv.put(znacka, 'probiha', { expirationTtl: PAMET_TTL });
-  const v = await posliAutorovi(env, komu, zprava, priloha).catch((e) => { console.error('E-mail autorovi', e); return 'chyba'; });
+  const v = await posliAutorovi(env, komu, zprava, priloha, info).catch((e) => {
+    console.error('E-mail autorovi', e);
+    info.duvod = `Chyba při sestavení e-mailu (${e?.message || e}).`.slice(0, 300);
+    return 'chyba';
+  });
   if (kv) await (v === 'odeslano' ? kv.put(znacka, 'odeslano', { expirationTtl: PAMET_TTL }) : kv.delete(znacka));
   return v;
 }

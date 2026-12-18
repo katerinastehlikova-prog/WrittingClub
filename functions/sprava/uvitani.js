@@ -34,12 +34,12 @@ export function sestavUvitani(env, web, clen, nastaveni, texty) {
 }
 
 // Pošle uvítání a poznamená si ho u člena (clen.uvitano). → stav z posliEmail ('odeslano', 'vypnuto', 'limit', 'chyba'…)
-export async function posliUvitani(env, clen, request) {
+export async function posliUvitani(env, clen, request, info = {}) {
   const web = adresaWebu(env, request);
   if (!web) return 'bez-webu';
   await zajistiKod(env, clen);
   const e = sestavUvitani(env, web, clen, await nastaveniUvitani(env), (await textyEmailu(env)).uvitani);
-  const stav = await posliEmail(env, { komu: clen.email, predmet: e.predmet, text: e.text, html: e.html });
+  const stav = await posliEmail(env, { komu: clen.email, predmet: e.predmet, text: e.text, html: e.html }, info);
   if (stav === 'odeslano') {
     clen.uvitano = Date.now();
     await env.PISU.put(klicClena(clen.email), JSON.stringify(clen));
@@ -77,9 +77,11 @@ export async function onRequestPost({ request, env }) {
     if (!raw) return Response.json({ chyba: 'Člen nenalezen.' }, { status: 404 });
     const c = JSON.parse(raw);
     if (c.stav === 'ceka') return Response.json({ chyba: 'Člena nejdřív schval.' }, { status: 400 });
-    const stav = await posliUvitani(env, c, request);
+    const info = {};
+    const stav = await posliUvitani(env, c, request, info);
     const { token, ...bezTokenu } = c;
-    return Response.json({ ok: stav === 'odeslano', uvitani: stav, clen: bezTokenu, ...(stav === 'odeslano' ? {} : { chyba: CHYBY[stav] || stav }) });
+    const chyba = stav === 'odeslano' ? '' : `${CHYBY[stav] || stav}${info.duvod ? ` ${info.duvod}` : ''}`;
+    return Response.json({ ok: stav === 'odeslano', uvitani: stav, clen: bezTokenu, ...(chyba ? { chyba } : {}) });
   }
   return Response.json({ chyba: 'Neznámá akce.' }, { status: 400 });
 }

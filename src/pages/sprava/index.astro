@@ -358,7 +358,7 @@ import Base from '../../layouts/Base.astro';
     }
     const d = await r.json().catch(() => ({}));
     if (!r.ok) { vratTlacitko(); alert('Nepovedlo se: ' + (d.chyba || r.status)); return; }
-    hotovo(p.nazev, d.email);
+    hotovo(p.nazev, d.email, d.emailDuvod);
   }
 
   const HLASKA_EMAILU: Record<string, string> = {
@@ -366,8 +366,10 @@ import Base from '../../layouts/Base.astro';
     limit: 'E-mail neodešel: dnešní limit je vyčerpaný. Použij odkaz do své pošty.',
     chyba: 'E-mail neodešel (chyba Resendu).', vypnuto: 'E-maily nejsou zapnuté.',
   };
-  async function hotovo(nazev: string, email?: string) {
-    if (email && HLASKA_EMAILU[email] && !['odeslano', 'uz-odeslano'].includes(email)) alert(HLASKA_EMAILU[email]);
+  async function hotovo(nazev: string, email?: string, duvod?: string) {
+    if (email && HLASKA_EMAILU[email] && !['odeslano', 'uz-odeslano'].includes(email)) {
+      alert(HLASKA_EMAILU[email] + (duvod ? `\n\nDůvod: ${duvod}\n\nAkce proběhla, jen e-mail ne. Pošli ho odkazem do své pošty.` : ''));
+    }
     await nacti();
     const ok = email === 'odeslano' || email === 'uz-odeslano' ? HLASKA_EMAILU[email] : '';
     $('stav').textContent = `Hotovo: ${nazev}. ${ok} ` + $('stav').textContent;
@@ -533,7 +535,7 @@ import Base from '../../layouts/Base.astro';
     zmeny.set(email, { kdy: Date.now(), clen: d.smazano ? null : d.clen });
     clenove = upravPodleZmen(clenove);
     vykresliClenove();
-    const uvit = d.uvitani ? ` ${VYSLEDEK_UVITANI[d.uvitani] || `Uvítání neodešlo (${d.uvitani}).`}` : '';
+    const uvit = d.uvitani ? ` ${VYSLEDEK_UVITANI[d.uvitani] || `Uvítání neodešlo (${d.uvitani}).`}${d.uvitaniDuvod ? ` Důvod: ${d.uvitaniDuvod}` : ''}` : '';
     hlaskaClena(`${HOTOVO_CLEN[akce] || 'Uloženo'}: ${jmeno}.${akce === 'schvalit' ? ` Přesunuto mezi všechny členy, e-maily začnou chodit od nejbližšího rozesílání.${uvit}` : ''}`,
       Boolean(d.uvitani && !['odeslano', 'vypnuto-ve-sprave'].includes(d.uvitani)));
     nactiClenove();
@@ -971,7 +973,7 @@ import Base from '../../layouts/Base.astro';
       const nazev = q.get('nazev') || 'text';
       poFormulari = q.get('fronta') === 'chyba'
         ? async () => { await nacti(); $('chyby').hidden = false; $('chyby').textContent = `Nepovedlo se (${nazev}): ${q.get('proc') || 'neznámá chyba'}`; }
-        : () => { hotovo(nazev, q.get('email') || undefined); };
+        : () => { hotovo(nazev, q.get('email') || undefined, q.get('duvod') || undefined); };
       history.replaceState(null, '', location.pathname + location.hash);
     }
     if (q.get('clen')) {
@@ -979,7 +981,7 @@ import Base from '../../layouts/Base.astro';
       if (akce === 'chyba') hlaskaClena(`Nepovedlo se (${kdo}): ${q.get('proc') || 'neznámá chyba'}`, true);
       else {
         const u = q.get('uvitani');
-        hlaskaClena(`${HOTOVO_CLEN[akce] || 'Uloženo'}: ${kdo}.${u ? ` ${VYSLEDEK_UVITANI[u] || `Uvítání neodešlo (${u}).`}` : ''}`, Boolean(u && !['odeslano', 'vypnuto-ve-sprave'].includes(u)));
+        hlaskaClena(`${HOTOVO_CLEN[akce] || 'Uloženo'}: ${kdo}.${u ? ` ${VYSLEDEK_UVITANI[u] || `Uvítání neodešlo (${u}).`}${q.get('duvod') ? ` Důvod: ${q.get('duvod')}` : ''}` : ''}`, Boolean(u && !['odeslano', 'vypnuto-ve-sprave'].includes(u)));
       }
       history.replaceState(null, '', location.pathname + location.hash);
     }
