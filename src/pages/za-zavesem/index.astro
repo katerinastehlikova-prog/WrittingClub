@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import FiltrTextu from '../../components/FiltrTextu.astro';
 ---
 <Base titulek="Za závěsem" brana18>
   <section class="opona">
@@ -17,12 +18,14 @@ import Base from '../../layouts/Base.astro';
   </section>
   <section class="sekce">
     <p class="prazdno" id="stav">Odhrnuji závěs…</p>
-    <div class="mrizka" id="seznam"></div>
+    <FiltrTextu idSeznamu="seznam" />
     <p class="tlacitka" style="margin-top:4rem;justify-content:center"><a class="tlacitko" href="/za-zavesem/zebricek/">Žebříček za závěsem</a><a class="tlacitko" href="/api/odejit">Zatáhnout závěs</a></p>
   </section>
 </Base>
 <script>
   import { karta, klicAutora, type ZavesText } from '../../lib/zavesKlient';
+  import { zapojFiltr, type Polozka } from '../../lib/filtrTextu';
+  import { FORMY } from '../../lib/kategorie';
 // Středeční varianta výzvy (jen pod heslem, ze serveru)
 fetch('/za-zavesem/vyzva', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).then((v) => {
   if (!v) return;
@@ -37,17 +40,28 @@ fetch('/za-zavesem/vyzva', { credentials: 'same-origin' }).then((r) => (r.ok ? r
   try {
     const r = await fetch('/za-zavesem/data', { credentials: 'same-origin' });
     if (!r.ok) throw new Error(String(r.status));
-    let texty: ZavesText[] = await r.json();
-    // ?autor=<klíč>: texty jednoho autora za závěsem (pseudonym zůstává oddělený od veřejného profilu)
-    const autor = new URLSearchParams(location.search).get('autor');
-    if (autor) {
-      texty = texty.filter((t) => klicAutora(t.autor) === autor);
-      if (texty.length) document.querySelector('.opona h1')!.textContent = texty[0].autor;
-    }
-    if (texty.length) {
-      document.getElementById('seznam')!.innerHTML = texty.map(karta).join('');
-      stav.remove();
-    } else stav.textContent = 'Zatím prázdno.';
+    const texty: ZavesText[] = await r.json();
+    if (!texty.length) { stav.textContent = 'Zatím prázdno.'; return; }
+    stav.remove();
+    // Stejné filtry jako veřejné Texty, nad daty z KV. ?autor=<klíč> = texty jednoho autora za závěsem
+    // (pseudonym zůstává oddělený od veřejného profilu), nadpis pak ukáže jeho jméno.
+    const sablona = document.createElement('template');
+    const polozky = texty.map((t) => {
+      sablona.innerHTML = karta(t).trim();
+      const p: Polozka = {
+        id: t.id, nazev: t.nazev, autor: t.autor, forma: t.forma, datum: t.vydano || Date.parse(t.datum) || 0,
+        slov: t.slov || 0, odpoved: Boolean(t.vyzva || t.vyzvaDne), vyzva: t.vyzva, vyzvaDatum: t.vyzvaDatum, vyzvaTyp: t.vyzvaTyp,
+      };
+      return { p, el: sablona.content.firstElementChild as HTMLElement };
+    });
+    const h1 = document.querySelector('.opona h1')!;
+    zapojFiltr(document.querySelector<HTMLElement>('[data-filtr]')!, polozky, {
+      formy: FORMY, lajkyApi: '/za-zavesem/lajky',
+      poVykresleni: (s) => {
+        const jmeno = s.autor && texty.find((t) => klicAutora(t.autor) === s.autor)?.autor;
+        h1.textContent = jmeno || 'Za závěsem';
+      },
+    });
   } catch {
     stav.textContent = 'Texty se nepodařilo načíst. Zkus stránku obnovit.';
   }

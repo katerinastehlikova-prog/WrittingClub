@@ -33,9 +33,10 @@ export function stitky(t: ZavesText): string {
   return casti.filter(Boolean).join(' · ');
 }
 
-// Štítek „Odpověď na výzvu“ pod názvem (jen stránka textu, ne seznamy).
+// Štítek „Odpověď na výzvu“ pod názvem (jen stránka textu, ne seznamy). Odkaz = seznam za závěsem s filtrem té výzvy.
+const textyVyzvy = (t: ZavesText) => `/za-zavesem/?vyzva=${t.vyzvaDatum ? `${t.vyzvaDatum}${t.vyzvaTyp ? `-${t.vyzvaTyp}` : ''}` : 'ano'}`;
 export const odpovedVyzvy = (t: ZavesText) => (t.vyzva
-  ? `<p class="odpoved-vyzvy"><span>${esc(popisOdpovedi(t.vyzvaDatum, t.vyzvaTyp))}</span>${esc(t.vyzva)}</p>`
+  ? `<p class="odpoved-vyzvy"><span>${esc(popisOdpovedi(t.vyzvaDatum, t.vyzvaTyp))}</span><a href="${esc(textyVyzvy(t))}" title="Všechny texty k této výzvě">${esc(t.vyzva)}</a></p>`
   : '');
 
 export const datum = (d: string | number) =>

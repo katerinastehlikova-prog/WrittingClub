@@ -278,3 +278,48 @@ article.text .meta a:hover { color: var(--karmin); border-color: var(--karmin); 
 .vyzvy-seznam.kalendar .streda { color: var(--karmin); font-style: italic; }
 .vyzvy-seznam.kalendar li { border-bottom: 1px solid var(--linka); padding-bottom: 0.8rem; }
 .vyzvy-seznam.kalendar a { border-bottom: 0; padding-bottom: 0.2rem; }
+
+/* Filtry seznamu textů (components/FiltrTextu.astro, lib/filtrTextu.ts). Bez JS zůstane jen seznam. */
+.filtr-textu:not(.zapojeny) .filtr-ovladani { display: none; }
+.filtr-ovladani { margin: -1rem 0 2.5rem; display: grid; gap: 1rem; }
+.filtr-ovladani > *, .filtr-vyzvy > *, .filtr-panel > * { min-width: 0; }
+.filtr-vyzvy { display: flex; flex-wrap: wrap; gap: 0.7rem; align-items: center; justify-content: center; }
+.filtr-textu select, .filtr-hledani input {
+  font: 300 0.95rem var(--tenke); color: var(--inkoust); background: var(--papir); border: 1px solid var(--linka);
+  padding: 0.55rem 0.8rem; border-radius: 0; min-width: 0; max-width: 100%;
+}
+.filtr-textu select:focus, .filtr-hledani input:focus { outline: none; border-color: var(--karmin); }
+.filtr-vyzvy select { max-width: 26rem; }
+.chip {
+  font: 400 0.72rem var(--tenke); letter-spacing: 0.18em; text-transform: uppercase; color: var(--inkoust);
+  background: transparent; border: 1px solid var(--linka); padding: 0.6rem 1rem 0.5rem; cursor: pointer; transition: all 0.2s;
+}
+.chip span { color: var(--svetla); margin-left: 0.3rem; letter-spacing: 0; }
+.chip:hover { border-color: var(--karmin); }
+.chip[aria-pressed="true"] { background: var(--karmin); border-color: var(--karmin); color: #fff; }
+.chip[aria-pressed="true"] span { color: #fff; }
+.chip.vyzvy { border-color: var(--karmin); color: var(--karmin); font-weight: 600; }
+.chip.vyzvy[aria-pressed="true"] { color: #fff; }
+.filtr-hledani { display: flex; gap: 0.6rem; max-width: 36rem; width: 100%; margin: 0 auto; }
+.filtr-hledani input { flex: 1; }
+.filtr-prepni { display: none; }
+.filtr-panel { display: flex; flex-wrap: wrap; gap: 0.8rem 1.2rem; justify-content: center; align-items: end; }
+.filtr-panel .chipy { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; width: 100%; }
+.filtr-panel label { display: grid; gap: 0.25rem; font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--sediva); }
+.filtr-pocet { text-align: center; margin: 0; font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--svetla); min-height: 1.2em; }
+.karta-lajky { color: var(--karmin); }
+.strankovani { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; margin-top: 3.5rem; }
+.strankovani:empty { display: none; }
+.strankovani [rel=prev] { justify-self: start; color: var(--sediva); }
+.strankovani [rel=next] { justify-self: end; }
+.strankovani .strana { font-family: var(--kniha); font-style: italic; font-size: 1.2rem; color: var(--sediva); }
+@media (max-width: 700px) {
+  .filtr-prepni { display: block; flex: none; }
+  .filtr-prepni { font: 400 0.7rem var(--tenke); letter-spacing: 0.2em; text-transform: uppercase; background: var(--inkoust); color: var(--pozadi); border: 0; padding: 0 1rem; cursor: pointer; }
+  .filtr-panel { display: none; flex-direction: column; align-items: stretch; }
+  .filtr-panel.otevreny { display: flex; }
+  .filtr-panel .chipy { justify-content: flex-start; }
+  .filtr-vyzvy { justify-content: stretch; }
+  .filtr-vyzvy > * { flex: 1 1 100%; max-width: none; width: 100%; }
+  .filtr-panel select { width: 100%; }
+}

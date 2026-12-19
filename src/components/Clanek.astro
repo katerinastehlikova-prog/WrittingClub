@@ -4,7 +4,6 @@ import { stitky, datum, dilySerie, odkaz, type Text } from '../lib/texty';
 import { klicAutora } from '../lib/autori';
 import Paprsky from './Paprsky.astro';
 import { popisOdpovedi } from '../../data/vyzva-dne.js';
-import { zverejnenyKalendar } from '../lib/kalendar';
 interface Props { text: Text; }
 const { text } = Astro.props;
 const { Content } = await render(text);
@@ -14,8 +13,8 @@ const predchozi = poradi > 0 ? dily[poradi - 1] : undefined;
 const dalsi = poradi >= 0 && poradi < dily.length - 1 ? dily[poradi + 1] : undefined;
 const profil = `/autori/${klicAutora(text.data.autor)}/`;
 const { vyzva, vyzvaDatum, vyzvaTyp } = text.data;
-// Odkaz na stránku výzvy jen pro zveřejněné dny kalendáře (záložní výzvy stránku nemají).
-const strankaVyzvy = vyzvaDatum && zverejnenyKalendar()[vyzvaDatum] ? `/vyzvy/${vyzvaDatum}/` : '';
+// Štítek výzvy otevře seznam textů odpovídajících na stejnou výzvu (filtr na stránce Texty).
+const textyVyzvy = vyzvaDatum ? `/texty/?vyzva=${vyzvaDatum}${vyzvaTyp ? `-${vyzvaTyp}` : ''}` : '/texty/?vyzva=ano';
 const minut = Math.max(1, Math.round(((text.body ?? '').match(/\S+/g) || []).length / 200));
 ---
 <article class="text">
@@ -25,7 +24,7 @@ const minut = Math.max(1, Math.round(((text.body ?? '').match(/\S+/g) || []).len
     <h1>{text.data.nazev}</h1>
     <div class="meta"><a href={profil}>{text.data.autor}</a> · {datum(text.data.datum)} · {minut} min čtení</div>
     {vyzva && (
-      <p class="odpoved-vyzvy"><span>{popisOdpovedi(vyzvaDatum, vyzvaTyp)}</span>{strankaVyzvy ? <a href={strankaVyzvy}>{vyzva}</a> : vyzva}</p>
+      <p class="odpoved-vyzvy"><span>{popisOdpovedi(vyzvaDatum, vyzvaTyp)}</span><a href={textyVyzvy} title="Všechny texty k této výzvě">{vyzva}</a></p>
     )}
   </div>
   {text.data.upozorneni && <p class="upozorneni"><span>Upozornění na obsah</span>{text.data.upozorneni}</p>}
