@@ -1,13 +1,17 @@
 import { gh, maGithub, rozdelMd, doBase64, nastavNazev, nazevZHlavicky, cistyNazev } from './fronta.js';
 import { nactiIndex, ulozIndex, bezTela, klicSerie } from '../_lib.js';
+import { vyzvaZVolby, nastavVyzvu } from '../_vyzva.js';
+import { datumPraha } from '../../data/vyzva-dne.js';
 
 // Záložka „Publikované“ ve správě: všechny vydané texty (veřejné z repa i Za závěsem z KV),
 // s možností Skrýt (vratné), Obnovit a Smazat. Chráněno middlewarem (SPRAVA_HESLO).
 //
 // GET  /sprava/publikovane              → { texty: [...], chyby }
-// GET  /sprava/publikovane?zdroj=&id=    → { nazev, text, verze } (pro úpravu)
+// GET  /sprava/publikovane?zdroj=&id=    → { nazev, text, verze, vyzva, vyzvaDatum, vyzvaTyp } (pro úpravu)
 // POST /sprava/publikovane  { akce: skryt | obnovit | smazat, zdroj: web | zaves, id }
-// POST /sprava/publikovane  { akce: upravit, zdroj, id, nazev, text, verze } → přepíše název a text
+// POST /sprava/publikovane  { akce: upravit, zdroj, id, nazev, text, verze, vyzva? } → přepíše název, text a výzvu
+//      vyzva: chybí = beze změny, '' = bez výzvy, 'YYYY-MM-DD|rano|vecer' = odpověď na výzvu toho dne
+//      (jakýkoli den do dneška; text výzvy dopočítá server z kalendáře, prohlížeči nevěříme).
 //      (web: commit do hlavní větve, přestavba pár minut; Za závěsem: hned). verze hlídá, ať se nepřepíše cizí změna.
 //
 // Veřejné texty: soubor v src/content/texty = na webu, v src/content/skryte = skrytý. Skrýt/obnovit = přesun
@@ -95,18 +99,44 @@ async function otisk(text) {
   return [...new Uint8Array(h)].slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+// Výzva z hlavičky .md (hodnoty jsou JSON řetězce nebo holé slovo, viz radkyVyzvy).
+export function vyzvaZHlavicky(hlavicka) {
+  const pole = (klic) => {
+    const r = hlavicka.split('\n').find((x) => x.startsWith(`${klic}:`));
+    if (!r) return '';
+    const v = r.slice(klic.length + 1).trim();
+    try { return v.startsWith('"') ? String(JSON.parse(v)) : v.replace(/^'(.*)'$/, '$1'); } catch { return v; }
+  };
+  const v = { vyzva: pole('vyzva'), vyzvaDatum: pole('vyzvaDatum'), vyzvaTyp: pole('vyzvaTyp') };
+  return v.vyzva ? v : { vyzva: '', vyzvaDatum: '', vyzvaTyp: '' };
+}
+
 async function nactiProUpravu(env, zdroj, id) {
   if (zdroj === 'web') {
     if (!maGithub(env)) throw chybaAkce('Chybí GITHUB_TOKEN nebo GITHUB_REPO.', 503);
     const s = await souborWeb(env, id);
-    return { nazev: nazevZHlavicky(s.hlavicka) || id, text: s.telo, verze: s.sha };
+    return { nazev: nazevZHlavicky(s.hlavicka) || id, text: s.telo, verze: s.sha, ...vyzvaZHlavicky(s.hlavicka) };
   }
   if (!env.ZAVES) throw chybaAkce('Chybí KV úložiště ZAVES.', 503);
   const z = await zaznamZaves(env, id);
-  return { nazev: z.t.nazev || '', text: z.t.text || '', verze: await otisk(z.raw) };
+  return {
+    nazev: z.t.nazev || '', text: z.t.text || '', verze: await otisk(z.raw),
+    vyzva: z.t.vyzva || '', vyzvaDatum: z.t.vyzvaDatum || '', vyzvaTyp: z.t.vyzvaTyp || '',
+  };
 }
 
-async function upravit(env, zdroj, id, { nazev, text, verze }) {
+// Volba výzvy ze správy → undefined (beze změny), null (odebrat), nebo { vyzva, vyzvaDatum, vyzvaTyp }.
+export function vyzvaZeSpravy(hodnota, dnes = datumPraha()) {
+  if (hodnota === undefined || hodnota === null) return undefined;
+  if (hodnota === '') return null;
+  const v = typeof hodnota === 'string' ? vyzvaZVolby(hodnota, { jenNedavne: false }) : null;
+  if (!v || v.vyzvaDatum > dnes) throw chybaAkce('Neznámá výzva.', 400);
+  return v;
+}
+const stejnaVyzva = (a, b) => (a?.vyzva || '') === (b?.vyzva || '') && (a?.vyzvaDatum || '') === (b?.vyzvaDatum || '') && (a?.vyzvaTyp || '') === (b?.vyzvaTyp || '');
+
+async function upravit(env, zdroj, id, { nazev, text, verze, vyzva }) {
+  const novaVyzva = vyzvaZeSpravy(vyzva);
   const novyNazev = cistyNazev(nazev);
   const novyText = typeof text === 'string' ? text.replace(/\r\n?/g, '\n').trim().slice(0, MAX_TEXT) : '';
   if (!novyNazev || !novyText) throw chybaAkce('Název ani text nesmí být prázdný.', 400);
@@ -116,7 +146,8 @@ async function upravit(env, zdroj, id, { nazev, text, verze }) {
     if (!maGithub(env)) throw chybaAkce('Chybí GITHUB_TOKEN nebo GITHUB_REPO.', 503);
     const s = await souborWeb(env, id);
     if (verze && verze !== s.sha) throw zmenaJinde();
-    const hlavicka = nastavNazev(s.hlavicka, novyNazev);
+    let hlavicka = nastavNazev(s.hlavicka, novyNazev);
+    if (novaVyzva !== undefined && !stejnaVyzva(vyzvaZHlavicky(s.hlavicka), novaVyzva)) hlavicka = nastavVyzvu(hlavicka, novaVyzva);
     if (hlavicka === s.hlavicka && novyText === s.telo) return;
     try {
       await gh(env, `/contents/${s.cesta}`, 'PUT', {
@@ -131,11 +162,16 @@ async function upravit(env, zdroj, id, { nazev, text, verze }) {
   if (!env.ZAVES) throw chybaAkce('Chybí KV úložiště ZAVES.', 503);
   const z = await zaznamZaves(env, id);
   if (verze && verze !== (await otisk(z.raw))) throw zmenaJinde();
-  if (z.t.nazev === novyNazev && z.t.text === novyText) return;
+  const zmenaVyzvy = novaVyzva !== undefined && !stejnaVyzva(z.t, novaVyzva);
+  if (z.t.nazev === novyNazev && z.t.text === novyText && !zmenaVyzvy) return;
   const t = { ...z.t, nazev: novyNazev, text: novyText, slov: (novyText.match(/\S+/g) || []).length };
+  if (zmenaVyzvy) {
+    delete t.vyzva; delete t.vyzvaDatum; delete t.vyzvaTyp;
+    Object.assign(t, novaVyzva || {}, { vyzvaDne: Boolean(novaVyzva) });
+  }
   await env.ZAVES.put(z.klic, JSON.stringify(t));
-  // Seznam Za závěsem (index) nese název, text ne: přepsat jen když se název nebo počet slov změnil.
-  if (z.verejny && (z.t.nazev !== t.nazev || z.t.slov !== t.slov)) {
+  // Seznam Za závěsem (index) nese název a výzvu (filtr), text ne: přepsat jen když se něco z toho změnilo.
+  if (z.verejny && (z.t.nazev !== t.nazev || z.t.slov !== t.slov || zmenaVyzvy)) {
     await ulozIndex(env, (await nactiIndex(env)).map((x) => (x.id === id ? bezTela(t) : x)));
   }
 }
@@ -168,6 +204,7 @@ export async function onRequestGet({ request, env }) {
           zdroj: 'web', id, stav: s.stav,
           nazev: m.nazev || id, autor: m.autor || '', zanr: m.zanr || '', forma: m.forma || '',
           datum: m.datum || null, serie: m.serie || '', dil: m.dil ?? null, slov: m.slov ?? null,
+          vyzva: m.vyzva || '', vyzvaDatum: m.vyzvaDatum || '', vyzvaTyp: m.vyzvaTyp || '',
           // Web se po změně přestavuje pár minut: do té doby ukazuje ještě starý stav.
           prestavuje: meta.length > 0 && m.stav !== s.stav,
           lajku: await lajky(env.PISU, id, rozpocet),
@@ -180,6 +217,7 @@ export async function onRequestGet({ request, env }) {
     const radek = (t, stav) => ({
       zdroj: 'zaves', id: t.id, stav, nazev: t.nazev, autor: t.autor, zanr: 'za-zavesem', forma: t.forma || '',
       datum: t.vydano || null, serie: t.serie || '', dil: t.dil ?? null, slov: t.slov ?? null, prestavuje: false,
+      vyzva: t.vyzva || '', vyzvaDatum: t.vyzvaDatum || '', vyzvaTyp: t.vyzvaTyp || '',
     });
     for (const t of await nactiIndex(env)) texty.push({ ...radek(t, 'verejny'), lajku: await lajky(env.ZAVES, t.id, rozpocet) });
     const skryte = await env.ZAVES.list({ prefix: 'skryto:' });

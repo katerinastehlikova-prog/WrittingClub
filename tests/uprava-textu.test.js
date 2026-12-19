@@ -2,7 +2,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { falesneKV, json, get } from './pomocnici.js';
 import { onRequestPost as frontaPost, nastavNazev, nazevZHlavicky } from '../functions/sprava/fronta.js';
-import { onRequestGet as pubGet, onRequestPost as pubPost } from '../functions/sprava/publikovane.js';
+import { onRequestGet as pubGet, onRequestPost as pubPost, vyzvaZHlavicky } from '../functions/sprava/publikovane.js';
+import { vyzvaZVolby } from '../functions/_vyzva.js';
 import { onRequestPost as emailyPost, onRequestGet as emailyGet } from '../functions/sprava/texty-emailu.js';
 import { zpravaAutorovi, vychoziTexty, maZavorku } from '../src/lib/texty-emailu.js';
 
@@ -96,7 +97,7 @@ describe('Ke schválení: úprava názvu', () => {
 describe('Publikované: úprava názvu a textu', () => {
   it('běžný text: načte, uloží commitem do hlavní větve se sha', async () => {
     const d = await (await pubGet({ request: get(`/sprava/publikovane?zdroj=web&id=${ID}`), env })).json();
-    expect(d).toEqual({ nazev: 'Lampa', text: 'Světlo blikalo.', verze: 's1' });
+    expect(d).toEqual({ nazev: 'Lampa', text: 'Světlo blikalo.', verze: 's1', vyzva: '', vyzvaDatum: '', vyzvaTyp: '' });
     const r = await pubPost({ request: json('/sprava/publikovane', { akce: 'upravit', zdroj: 'web', id: ID, nazev: 'Lampa II', text: 'Tma.\r\n', verze: 's1' }), env });
     expect(await r.json()).toMatchObject({ ok: true });
     expect(soubory[`src/content/texty/${ID}.md`].obsah).toBe('---\nnazev: "Lampa II"\nautor: "Eva"\n---\n\nTma.\n');
@@ -128,6 +129,69 @@ describe('Publikované: úprava názvu a textu', () => {
     expect(await env.ZAVES.get('lajk:z1')).toBe('{"n":3}');
     const znovu = await pubPost({ request: json('/sprava/publikovane', { akce: 'upravit', zdroj: 'zaves', id: 'z1', nazev: 'X', text: 'Y', verze: d.verze }), env });
     expect(znovu.status).toBe(409);
+  });
+});
+
+describe('Publikované: výzva u vydaného textu (výběr za celý měsíc)', () => {
+  const KAL = (datum, typ) => vyzvaZVolby(`${datum}|${typ}`, { jenNedavne: false }).vyzva;
+  it('běžný text: přidá výzvu z kalendáře (text dopočítá server), pak ji změní a odebere', async () => {
+    const r = await pubPost({ request: json('/sprava/publikovane', { akce: 'upravit', zdroj: 'web', id: ID, nazev: 'Lampa', text: 'Světlo blikalo.', vyzva: '2026-12-01|vecer' }), env });
+    expect(await r.json()).toMatchObject({ ok: true });
+    const obsah = soubory[`src/content/texty/${ID}.md`].obsah;
+    expect(obsah).toContain(`vyzva: ${JSON.stringify(KAL('2026-12-01', 'vecer'))}`);
+    expect(obsah).toContain('vyzvaDatum: "2026-12-01"\nvyzvaTyp: vecer');
+    expect(obsah).toContain('vyzvaDne: true');
+    const d = await (await pubGet({ request: get(`/sprava/publikovane?zdroj=web&id=${ID}`), env })).json();
+    expect(d).toMatchObject({ vyzva: KAL('2026-12-01', 'vecer'), vyzvaDatum: '2026-12-01', vyzvaTyp: 'vecer' });
+
+    await pubPost({ request: json('/sprava/publikovane', { akce: 'upravit', zdroj: 'web', id: ID, nazev: 'Lampa', text: 'Světlo blikalo.', vyzva: '2026-12-02|rano', verze: d.verze }), env });
+    const zmena = soubory[`src/content/texty/${ID}.md`].obsah;
+    expect(zmena.match(/^vyzva:/gm)).toHaveLength(1);
+    expect(zmena).toContain('vyzvaDatum: "2026-12-02"\nvyzvaTyp: rano');
+
+    await pubPost({ request: json('/sprava/publikovane', { akce: 'upravit', zdroj: 'web', id: ID, nazev: 'Lampa', text: 'Světlo blikalo.', vyzva: '' }), env });
+    const bez = soubory[`src/content/texty/${ID}.md`].obsah;
+    expect(bez).not.toMatch(/^vyzva(Datum|Typ)?:/m);
+    expect(bez).toContain('vyzvaDne: false');
+    expect(bez).toContain('\n---\n\nSvětlo blikalo.\n');
+  });
+  it('bez pole vyzva zůstane výzva beze změny, stejná výzva nic necommitne', async () => {
+    await pubPost({ request: json('/sprava/publikovane', { akce: 'upravit', zdroj: 'web', id: ID, nazev: 'Lampa', text: 'Světlo blikalo.', vyzva: '2026-12-03|rano' }), env });
+    const po = soubory[`src/content/texty/${ID}.md`].obsah;
+    await pubPost({ request: json('/sprava/publikovane', { akce: 'upravit', zdroj: 'web', id: ID, nazev: 'Lampa', text: 'Světlo blikalo.' }), env });
+    await pubPost({ request: json('/sprava/publikovane', { akce: 'upravit', zdroj: 'web', id: ID, nazev: 'Lampa', text: 'Světlo blikalo.', vyzva: '2026-12-03|rano' }), env });
+    expect(soubory[`src/content/texty/${ID}.md`].obsah).toBe(po);
+    expect(put()).toHaveLength(1);
+  });
+  it('vlastní text výzvy z prohlížeče nebere, nesmysl a budoucí den odmítne', async () => {
+    for (const vyzva of ['2026-12-01|obed', 'cokoli', { vyzva: 'Moje výzva' }, '2099-01-01|rano']) {
+      const r = await pubPost({ request: json('/sprava/publikovane', { akce: 'upravit', zdroj: 'web', id: ID, nazev: 'Lampa', text: 'Světlo blikalo.', vyzva }), env });
+      expect(r.status).toBe(400);
+    }
+    expect(put()).toHaveLength(0);
+  });
+  it('Za závěsem: výzva v záznamu i v indexu (filtr výzev), tělo ani e-mail v indexu ne', async () => {
+    const d = await (await pubGet({ request: get('/sprava/publikovane?zdroj=zaves&id=z1'), env })).json();
+    expect(d.vyzva).toBe('');
+    const r = await pubPost({ request: json('/sprava/publikovane', { akce: 'upravit', zdroj: 'zaves', id: 'z1', nazev: 'Hedvábí', text: 'tajné tělo', verze: d.verze, vyzva: '2026-12-16|vecer' }), env });
+    expect(r.status).toBe(200);
+    const vyzva = { vyzva: KAL('2026-12-16', 'vecer'), vyzvaDatum: '2026-12-16', vyzvaTyp: 'vecer', vyzvaDne: true };
+    expect(JSON.parse(await env.ZAVES.get('text:z1'))).toMatchObject({ ...vyzva, text: 'tajné tělo' });
+    const index = JSON.parse(await env.ZAVES.get('index'));
+    expect(index[0]).toMatchObject({ id: 'z1', ...vyzva });
+    expect(JSON.stringify(index)).not.toContain('tajné');
+    const seznam = await (await pubGet({ request: get('/sprava/publikovane'), env })).json();
+    expect(seznam.texty.find((t) => t.id === 'z1')).toMatchObject({ vyzvaDatum: '2026-12-16', vyzvaTyp: 'vecer' });
+
+    await pubPost({ request: json('/sprava/publikovane', { akce: 'upravit', zdroj: 'zaves', id: 'z1', nazev: 'Hedvábí', text: 'tajné tělo', vyzva: '' }), env });
+    const bez = JSON.parse(await env.ZAVES.get('index'))[0];
+    expect(bez.vyzva).toBeUndefined();
+    expect(bez.vyzvaDne).toBe(false);
+  });
+  it('přečte výzvu z hlavičky i s datem bez uvozovek', () => {
+    expect(vyzvaZHlavicky('nazev: X\nvyzva: "Pes \\"Ťap\\""\nvyzvaDatum: 2026-12-19\nvyzvaTyp: rano'))
+      .toEqual({ vyzva: 'Pes "Ťap"', vyzvaDatum: '2026-12-19', vyzvaTyp: 'rano' });
+    expect(vyzvaZHlavicky('nazev: X\nvyzvaDne: true')).toEqual({ vyzva: '', vyzvaDatum: '', vyzvaTyp: '' });
   });
 });
 

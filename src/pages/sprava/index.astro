@@ -25,7 +25,7 @@ const kalVyzev = zverejnenyKalendar();
     </div>
     <div class="panel" data-panel="publikovane" hidden>
       <h2>Publikované</h2>
-      <p class="poznamka"><strong>Upravit</strong> opraví název nebo text. <strong>Skrýt</strong> stáhne text z webu, ale nic se neztratí: jde kdykoli vrátit tlačítkem Obnovit (i s lajky). <strong>Smazat</strong> text odstraní nadobro i s lajky. Profily autorů a žebříček se upraví samy. Běžné texty zmizí z webu do pár minut (web se přestaví), Za závěsem hned.</p>
+      <p class="poznamka"><strong>Upravit</strong> opraví název, text nebo výzvu, na kterou text odpovídá. <strong>Skrýt</strong> stáhne text z webu, ale nic se neztratí: jde kdykoli vrátit tlačítkem Obnovit (i s lajky). <strong>Smazat</strong> text odstraní nadobro i s lajky. Profily autorů a žebříček se upraví samy. Běžné texty zmizí z webu do pár minut (web se přestaví), Za závěsem hned.</p>
       <p class="chyba" id="pub-chyby" hidden></p>
       <div class="filtry">
         <input id="pub-hledat" type="search" placeholder="Hledat název nebo autora" aria-label="Hledat">
@@ -161,6 +161,9 @@ const kalVyzev = zverejnenyKalendar();
   .publikovane .uprava { grid-column: 1 / -1; border-left: 3px solid var(--karmin); background: #fff; padding: 0.8rem 1rem; }
   .publikovane .uprava label { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--svetla); display: block; margin-top: 0.6rem; }
   .publikovane .uprava input { margin-top: 0.2rem; }
+  .publikovane .uprava .vyzva-vyber { display: grid; grid-template-columns: minmax(9rem, 12rem) 1fr; gap: 0 0.8rem; }
+  .publikovane .uprava select { width: 100%; box-sizing: border-box; margin-top: 0.2rem; font-family: var(--kniha); font-size: max(16px, 1.05rem); padding: 0.4rem 0.5rem; border: 1px solid var(--linka); background: #fff; }
+  @media (max-width: 40rem) { .publikovane .uprava .vyzva-vyber { grid-template-columns: 1fr; } }
   .publikovane .uprava textarea { width: 100%; box-sizing: border-box; min-height: 18rem; margin: 0.2rem 0 0.8rem; font-family: var(--kniha); font-size: max(16px, 1.1rem); line-height: 1.6; padding: 0.8rem; border: 1px solid var(--linka); }
   .publikovane .uprava .volby { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
   .publikovane .uprava .volby button { min-height: 44px; }
@@ -214,7 +217,7 @@ const kalVyzev = zverejnenyKalendar();
   import { esc, odkaz, vykresli, type ZavesText } from '../../lib/zavesKlient';
   import { ZANRY, FORMY } from '../../lib/kategorie';
   import { zpravaAutorovi, maZavorku, vychoziTexty } from '../../lib/texty-emailu.js';
-  import { volbyVyzev, popisOdpovedi, datumPraha } from '../../../data/vyzva-dne.js';
+  import { volbyVyzev, vyzvaPodle, popisOdpovedi, datumPraha } from '../../../data/vyzva-dne.js';
   import zalohaVyzev from '../../../data/vyzvy.json';
   import zalohaVyzevRano from '../../../data/vyzvy-rano.json';
   type Akce = 'schvalit' | 'vratit' | 'zamitnout';
@@ -938,6 +941,7 @@ const kalVyzev = zverejnenyKalendar();
   type Publikovany = {
     zdroj: 'web' | 'zaves'; id: string; stav: 'verejny' | 'skryty'; nazev: string; autor: string; zanr: string; forma: string;
     datum: number | null; serie: string; dil: number | null; dilu?: number; slov: number | null; lajku: number | null; prestavuje: boolean;
+    vyzva?: string; vyzvaDatum?: string; vyzvaTyp?: string;
   };
   let publikovane: Publikovany[] = [];
   const pklic = (t: Publikovany) => `${t.zdroj}:${t.id}`;
@@ -947,7 +951,8 @@ const kalVyzev = zverejnenyKalendar();
     const zanr = t.zdroj === 'zaves' ? '' : (ZANRY as Record<string, { nazev: string }>)[t.zanr]?.nazev || '';
     const forma = (FORMY as Record<string, string>)[t.forma] || '';
     const serie = t.serie ? `${t.serie}${t.dil ? `, díl ${t.dil}` : ''}` : '';
-    const meta = [esc(t.autor), datumText(t.datum), esc(zanr), esc(forma), esc(serie), t.slov != null ? `${t.slov} slov` : '', t.lajku != null ? `♥ ${t.lajku}` : '']
+    const vyzva = t.vyzva && t.vyzvaDatum ? `výzva ${kratkeDatum(t.vyzvaDatum)} ${t.vyzvaTyp === 'rano' ? 'ráno' : 'večer'}` : '';
+    const meta = [esc(t.autor), datumText(t.datum), esc(zanr), esc(forma), esc(serie), t.slov != null ? `${t.slov} slov` : '', t.lajku != null ? `♥ ${t.lajku}` : '', vyzva]
       .filter(Boolean).join(' · ');
     const url = t.zdroj === 'zaves' ? odkaz(t.id) : `/texty/${t.id}/`;
     const nazev = t.stav === 'verejny' && !t.prestavuje ? `<a href="${url}" target="_blank" rel="noopener">${esc(t.nazev)}</a>` : esc(t.nazev);
@@ -1000,7 +1005,45 @@ const kalVyzev = zverejnenyKalendar();
       <button class="ano" data-pub-potvrdit="${akce}">${akce === 'smazat' ? 'Ano, smazat' : 'Ano, skrýt'}</button><button data-pub-potvrdit="">Ne</button></div>`);
   }
 
-  // Úprava názvu a textu publikovaného textu (i skrytého).
+  // ---- Výběr výzvy u publikovaného textu: všechny výzvy jednoho měsíce (ráno i večer), přepínač měsíců ----
+  function kratkeDatum(d: string) { return `${Number(d.slice(8, 10))}. ${Number(d.slice(5, 7))}.`; }
+  const MESICE_VYBER = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
+  const mesicPo = (m: string) => { const [y, mm] = m.split('-').map(Number); return mm === 12 ? `${y + 1}-01` : `${y}-${String(mm + 1).padStart(2, '0')}`; };
+  // Měsíce od začátku klubu (nebo od starší výzvy či textu) do dneška, nejnovější první.
+  function mesiceVyzev(od: string): string[] {
+    const doMesice = datumPraha().slice(0, 7);
+    const mesice: string[] = [];
+    for (let m = ['2026-12', od].sort()[0]; m <= doMesice; m = mesicPo(m)) mesice.push(m);
+    return mesice.reverse();
+  }
+  // Výzvy měsíce do dneška včetně (budoucí dny nabízet nemá smysl), ráno před večerem.
+  function vyzvyMesice(mesic: string) {
+    const dnes = datumPraha();
+    const [y, m] = mesic.split('-').map(Number);
+    const dnu = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const kal = (window as any).__kalendarVyzev || {};
+    const volby: { hodnota: string; popis: string }[] = [];
+    for (let d = 1; d <= dnu; d++) {
+      const datum = `${mesic}-${String(d).padStart(2, '0')}`;
+      if (datum > dnes) break;
+      for (const typ of ['rano', 'vecer'] as const) {
+        volby.push({ hodnota: `${datum}|${typ}`, popis: `${kratkeDatum(datum)} ${typ === 'rano' ? 'ráno' : 'večer'}: ${vyzvaPodle(kal, zalohaVyzev, zalohaVyzevRano, datum, typ)}` });
+      }
+    }
+    return volby;
+  }
+  function vykresliVolbyVyzvy(form: HTMLFormElement) {
+    const mesic = form.querySelector<HTMLSelectElement>('select[name="mesic"]')!.value;
+    const sel = form.querySelector<HTMLSelectElement>('select[name="vyzva"]')!;
+    const vybrano = form.dataset.vyzva || '';
+    const volby = vyzvyMesice(mesic);
+    // Vybraná výzva z jiného měsíce zůstane nahoře, aby přepnutí měsíce nic nezměnilo.
+    if (vybrano && !volby.some((v) => v.hodnota === vybrano)) volby.unshift({ hodnota: vybrano, popis: form.dataset.vyzvaPopis || vybrano });
+    sel.innerHTML = [{ hodnota: '', popis: 'Bez výzvy' }, ...volby]
+      .map((v) => `<option value="${esc(v.hodnota)}"${v.hodnota === vybrano ? ' selected' : ''}>${esc(v.popis)}</option>`).join('');
+  }
+
+  // Úprava názvu, textu a výzvy publikovaného textu (i skrytého).
   async function upravaPublikovaneho(li: HTMLElement, t: Publikovany) {
     li.querySelector('.potvrzeni')?.remove();
     if (li.querySelector('.uprava')) { li.querySelector('.uprava')!.remove(); return; }
@@ -1013,14 +1056,33 @@ const kalVyzev = zverejnenyKalendar();
       return;
     }
     form.dataset.verze = d.verze || '';
+    const puvodni = d.vyzva && d.vyzvaDatum && d.vyzvaTyp ? `${d.vyzvaDatum}|${d.vyzvaTyp}` : '';
+    form.dataset.puvodniVyzva = puvodni;
+    form.dataset.vyzva = puvodni;
+    form.dataset.vyzvaPopis = puvodni ? `${kratkeDatum(d.vyzvaDatum)} ${d.vyzvaTyp === 'rano' ? 'ráno' : 'večer'}: ${d.vyzva}` : '';
+    // Výchozí měsíc: měsíc uložené výzvy, jinak měsíc zveřejnění textu.
+    const mesicTextu = t.datum ? datumPraha(new Date(t.datum)).slice(0, 7) : datumPraha().slice(0, 7);
+    const mesice = mesiceVyzev([mesicTextu, d.vyzvaDatum?.slice(0, 7) || mesicTextu].sort()[0]);
+    const vychozi = d.vyzvaDatum?.slice(0, 7) || mesicTextu;
     form.innerHTML = `
       <label>Název <input name="nazev" maxlength="120" required value="${esc(d.nazev)}"></label>
+      <div class="vyzva-vyber">
+        <label>Výzvy za měsíc <select name="mesic">${mesice.map((m) => `<option value="${m}"${m === vychozi ? ' selected' : ''}>${MESICE_VYBER[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}</option>`).join('')}</select></label>
+        <label>Odpověď na výzvu <select name="vyzva"></select></label>
+      </div>
       <label>Text <textarea name="text" required>${esc(d.text)}</textarea></label>
       <div class="volby">
         <button type="submit" class="tlacitko plne">Uložit úpravu</button>
         <button type="button" class="tlacitko" data-pub-zavrit>Zavřít</button>
         <span class="poznamka" role="status">${t.zdroj === 'web' ? 'Na webu se změna ukáže do pár minut.' : 'Za závěsem platí hned.'}</span>
       </div>`;
+    vykresliVolbyVyzvy(form);
+    form.querySelector('select[name="mesic"]')!.addEventListener('change', () => vykresliVolbyVyzvy(form));
+    form.querySelector('select[name="vyzva"]')!.addEventListener('change', (e) => {
+      const sel = e.currentTarget as HTMLSelectElement;
+      form.dataset.vyzva = sel.value;
+      form.dataset.vyzvaPopis = sel.selectedOptions[0]?.textContent || '';
+    });
     form.querySelector('textarea')!.focus();
   }
 
@@ -1034,10 +1096,14 @@ const kalVyzev = zverejnenyKalendar();
     const tl = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
     const stav = form.querySelector<HTMLElement>('[role="status"]')!;
     const nazev = form.querySelector<HTMLInputElement>('input[name="nazev"]')!.value;
+    const vyzva = form.dataset.vyzva || '';
     tl.disabled = true; stav.textContent = 'Ukládám…'; stav.classList.remove('chyba');
     const r = await fetch('/sprava/publikovane', {
       method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ akce: 'upravit', zdroj: t.zdroj, id: t.id, nazev, text: form.querySelector('textarea')!.value, verze: form.dataset.verze }),
+      body: JSON.stringify({
+        akce: 'upravit', zdroj: t.zdroj, id: t.id, nazev, text: form.querySelector('textarea')!.value, verze: form.dataset.verze,
+        vyzva: vyzva !== form.dataset.puvodniVyzva ? vyzva : undefined,
+      }),
       signal: AbortSignal.timeout(40000),
     }).catch(() => null);
     const d = r && (r.headers.get('Content-Type') || '').includes('json') ? await r.json().catch(() => ({})) : {};
