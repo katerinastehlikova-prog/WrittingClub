@@ -4,8 +4,11 @@ autor: "Eva"
 zanr: detektivka-a-napeti
 forma: mikropovidka
 datum: 2026-12-17
-vyzvaDne: true
 perex: "Dokáže šálek kávy zázraky?"
+vyzvaDne: true
+vyzva: "Ranní kafe jako superhrdina. Jaká je jeho slabina?"
+vyzvaDatum: "2026-12-17"
+vyzvaTyp: rano
 ---
 
 Rozbitý, bílý šálek se zbytkem černé tekutiny rozlité po zemi by tvořil překrásně dramatické zátiší pro talentovaného malíře, kdybychom se dokázali soustředit pouze na tuto scénu.
