@@ -26,7 +26,7 @@ const novinky = prijemci.some(jenRano) ? await obsah(24) : { nove: [], zavesNove
 
 const sestav = (c) => {
   const { odberUrl, muzaUrl } = odkazy(c);
-  const html = ranniEmail({ web, vyzva, datum, uvod: doplnOsloveni(uvodDne, c.jmeno), jenRano: jenRano(c), vecerniVyzva, odberUrl, muzaUrl, nove: novinky.nove, zavesNove: novinky.zavesNove });
+  const html = ranniEmail({ web, vyzva, datum, den: dnes, uvod: doplnOsloveni(uvodDne, c.jmeno), jenRano: jenRano(c), vecerniVyzva, odberUrl, muzaUrl, nove: novinky.nove, zavesNove: novinky.zavesNove });
   return zprava(c, `Ranní espresso: ${zkrat(vyzva)}`, html, odberUrl);
 };
 const zpravy = prijemci.map(sestav);

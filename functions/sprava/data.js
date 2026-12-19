@@ -38,7 +38,8 @@ export async function onRequestPost({ request, env }) {
 }
 
 // Vydá čekající text Za závěsem (volitelně s upraveným tělem a názvem). Vrací uložený záznam, nebo null.
-export async function schvalitZaves(env, id, upraveny, novyNazev) {
+// novaVyzva: undefined = beze změny, null = odebrat, { vyzva, vyzvaDatum, vyzvaTyp } = nastavit.
+export async function schvalitZaves(env, id, upraveny, novyNazev, novaVyzva) {
   const t = JSON.parse((await env.ZAVES.get(`cekajici:${id}`)) || 'null');
   if (!t) return null;
   if (typeof upraveny === 'string' && upraveny.trim()) {
@@ -46,6 +47,10 @@ export async function schvalitZaves(env, id, upraveny, novyNazev) {
     t.slov = (t.text.match(/\S+/g) || []).length;
   }
   if (typeof novyNazev === 'string' && novyNazev.trim()) t.nazev = novyNazev.replace(/\s+/g, ' ').trim().slice(0, 120);
+  if (novaVyzva !== undefined) {
+    delete t.vyzva; delete t.vyzvaDatum; delete t.vyzvaTyp;
+    Object.assign(t, novaVyzva || {}, { vyzvaDne: Boolean(novaVyzva) });
+  }
   t.vydano = Date.now();
   const verejny = { ...t };
   delete verejny.email; // e-mail autora se nikde nezveřejňuje

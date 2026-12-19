@@ -35,3 +35,39 @@ export function vyzvaDne(kalendar, zaloha, datum = datumPraha()) {
 export function ranniVyzva(kalendar, zaloha, datum = datumPraha()) {
   return kalendar?.[datum]?.rano || zaloha[indexRanni(zaloha, datum)];
 }
+
+// ---- Odpověď na výzvu (formulář Poslat text, správa, stránka textu) ----
+export const TYPY_VYZEV = { rano: 'ranní', vecer: 'večerní' };
+const DATUM = /^\d{4}-\d{2}-\d{2}$/;
+export const predchoziDen = (iso) => new Date((dny(iso) - 1) * 864e5).toISOString().slice(0, 10);
+
+// Text výzvy pro den a typ (rano | vecer). Kalendář jen zveřejněné dny, mimo něj záložní rotace (stejně jako web a e-maily).
+export function vyzvaPodle(kalendar, zaloha, zalohaRano, datum, typ) {
+  if (!DATUM.test(String(datum)) || !TYPY_VYZEV[typ]) return '';
+  return typ === 'rano' ? ranniVyzva(kalendar, zalohaRano, datum) : vyzvaDne(kalendar, zaloha, datum);
+}
+
+// Výzvy, na které jde odpovědět: dnešní ráno a večer, včerejší ráno a večer (datum v Praze).
+export function volbyVyzev(kalendar, zaloha, zalohaRano, dnes = datumPraha()) {
+  return [dnes, predchoziDen(dnes)].flatMap((datum) => ['rano', 'vecer'].map((typ) => ({
+    datum, typ, hodnota: `${datum}|${typ}`, text: vyzvaPodle(kalendar, zaloha, zalohaRano, datum, typ),
+  })));
+}
+
+// Hodnota „YYYY-MM-DD|rano“ → { datum, typ }, jinak null.
+export function rozeberVolbu(hodnota) {
+  const [datum, typ] = String(hodnota || '').split('|');
+  return DATUM.test(datum || '') && TYPY_VYZEV[typ] ? { datum, typ } : null;
+}
+
+// Jen zveřejněné dny kalendáře (do měsíce YYYY-MM včetně), aby server počítal stejně jako prohlížeč.
+export const zverejneneDny = (dnyKalendare, doMesice) =>
+  Object.fromEntries(Object.entries(dnyKalendare).filter(([d]) => d.slice(0, 7) <= doMesice));
+
+// Štítek na stránce textu: „Odpověď na výzvu · 19. prosince 2026, ráno“.
+const MESICE_2 = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
+export function popisOdpovedi(datum, typ) {
+  const d = DATUM.test(String(datum)) ? `${Number(datum.slice(8, 10))}. ${MESICE_2[Number(datum.slice(5, 7)) - 1]} ${datum.slice(0, 4)}` : '';
+  const kdy = typ === 'rano' ? 'ráno' : typ === 'vecer' ? 'večer' : '';
+  return ['Odpověď na výzvu', [d, kdy].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
+}

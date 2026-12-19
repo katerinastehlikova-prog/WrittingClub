@@ -40,8 +40,11 @@ export const kapitalky = (text, barva = B.sediva, velikost = 11) =>
 export const tlacitko = (web, href, soubor, text, sirka) =>
   `<a href="${esc(href)}" style="display:inline-block;text-decoration:none;margin:0 10px 12px 0"><img src="${esc(web)}/email/${soubor}.png" width="${sirka}" height="44" alt="${esc(text)}" style="display:block;border:0;height:44px;width:${sirka}px;font-family:${PISMO.tenke};font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:${B.karminText}"></a>`;
 
-export const tlacitkaVecer = (web) =>
-  tlacitko(web, `${web}/poslat/`, 'poslat-text', 'Poslat text', 168);
+// Odkaz s výzvou předvybere ve formuláři odpověď na výzvu toho dne (den = YYYY-MM-DD v Praze).
+const poslatOdkaz = (web, typ, den) => `${web}/poslat/${den ? `?vyzva=${typ}&den=${den}` : ''}`;
+
+export const tlacitkaVecer = (web, den = '') =>
+  tlacitko(web, poslatOdkaz(web, 'vecer', den), 'poslat-text', 'Poslat text', 168);
 
 // Prostý text → odstavce (pro e-maily ze správy).
 export const odstavce = (text) =>
@@ -117,7 +120,7 @@ ${nahled ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${e
 // Večerní šálek čaje / nedělní souhrn.
 // mesic = { nazev, tema, popis, url } jen 1. den v měsíci (nová sada výzev), zavesStreda = ve středu odkaz na variantu za závěsem.
 // uvod = úvodní text pod hlavičkou (ze správy, s doplněným oslovením); prázdný řádek = nový odstavec.
-export function vecerniEmail({ web, vyzva, datum, uvod = 'Zastav se. Deset minut, ty a jedna věta.', tydenni = false, odberUrl = '', muzaUrl = '', nove = [], zavesNove = 0, mesic = null, zavesStreda = false }) {
+export function vecerniEmail({ web, vyzva, datum, den = '', uvod = 'Zastav se. Deset minut, ty a jedna věta.', tydenni = false, odberUrl = '', muzaUrl = '', nove = [], zavesNove = 0, mesic = null, zavesStreda = false }) {
   const { kniha, tenke } = PISMO;
   const tvar = (n) => (n === 1 ? 'nový text' : n < 5 ? 'nové texty' : 'nových textů');
   const nadpis = (t) => `<div style="margin:36px 0 12px">${kapitalky(t, B.karminText)}</div>`;
@@ -153,7 +156,7 @@ export function vecerniEmail({ web, vyzva, datum, uvod = 'Zastav se. Deset minut
     </td>
   </tr></table>
   ${sekceStreda}${sekceMesic}
-  <div style="text-align:center;margin:34px 0 4px">${tlacitkaVecer(web)}</div>
+  <div style="text-align:center;margin:34px 0 4px">${tlacitkaVecer(web, den)}</div>
   ${sekceNove}${sekceZaves}${sekceMuza}`;
   return ramec({ web, obsah: obsahHtml, paticka: `Dostáváš to jako člen klubu. ${paticka}`, nahled: vyzva });
 }
@@ -190,8 +193,8 @@ export const tmavy = (html, barva = 'inkoust') =>
 export const kapitalkyRano = (text, barva = 'sediva', velikost = 11) =>
   `<div style="font-family:${PISMO.tenke};font-weight:300;font-size:${velikost}px;letter-spacing:.3em;text-transform:uppercase;color:${R[barva]};line-height:1.6">${barva === 'karmin' ? text : tmavy(text, barva)}</div>`;
 
-export const tlacitkaRano = (web) =>
-  tlacitko(web, `${web}/poslat/`, 'poslat-text-rano', 'Poslat text', 168).replace(`color:${B.karminText}`, `color:${R.karmin}`);
+export const tlacitkaRano = (web, den = '') =>
+  tlacitko(web, poslatOdkaz(web, 'rano', den), 'poslat-text-rano', 'Poslat text', 168).replace(`color:${B.karminText}`, `color:${R.karmin}`);
 
 export function ramecRano({ web, obsah, paticka = '', nahled = '' }) {
   return `<!doctype html>
@@ -241,7 +244,7 @@ ${nahled ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${e
  * @param {boolean} [o.jenRano]  člen nedostává večerní e-mail: přidá novinky z webu a večerní výzvu „na později“
  * @param {string}  [o.vecerniVyzva] dnešní večerní výzva (ukáže se jen členům „jen ráno“)
  */
-export function ranniEmail({ web, vyzva, datum, uvod = 'Pět minut, než ti den sebere slova.', jenRano = false, vecerniVyzva = '', odberUrl = '', muzaUrl = '', nove = [], zavesNove = 0 }) {
+export function ranniEmail({ web, vyzva, datum, den = '', uvod = 'Pět minut, než ti den sebere slova.', jenRano = false, vecerniVyzva = '', odberUrl = '', muzaUrl = '', nove = [], zavesNove = 0 }) {
   const { kniha, tenke } = PISMO;
   const tvar = (n) => (n === 1 ? 'nový text' : n < 5 ? 'nové texty' : 'nových textů');
   const nadpis = (t) => `<div style="margin:36px 0 12px">${kapitalkyRano(t, 'karmin')}</div>`;
@@ -273,7 +276,7 @@ export function ranniEmail({ web, vyzva, datum, uvod = 'Pět minut, než ti den 
       <div style="margin-top:8px;font-family:${kniha};font-weight:500;font-size:27px;line-height:1.3;color:${R.inkoust}">${tmavy(esc(vyzva))}</div>
     </td>
   </tr></table>
-  <div style="text-align:center;margin:34px 0 4px">${tlacitkaRano(web)}</div>
+  <div style="text-align:center;margin:34px 0 4px">${tlacitkaRano(web, den)}</div>
   ${sekceVecer}${sekceNove}${sekceZaves}${sekceMuza}`;
   return ramecRano({ web, obsah: obsahHtml, paticka: `${tmavy('Dostáváš to jako člen klubu.', 'svetla')} ${paticka}`, nahled: vyzva });
 }

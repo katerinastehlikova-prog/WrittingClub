@@ -1,10 +1,11 @@
 // Vykreslení textů Za závěsem v prohlížeči. Texty přicházejí z Cloudflare KV jako čistý text
 // s jednoduchým markdownem (## kapitola, ### předěl, *** oddělovač, *kurzíva*, **tučně**).
 import { FORMY } from './kategorie';
+import { popisOdpovedi } from '../../data/vyzva-dne.js';
 
 export interface ZavesText {
   id: string; nazev: string; autor: string; forma: keyof typeof FORMY; datum: string; vydano: number;
-  perex?: string; upozorneni?: string; serie?: string; dil?: number | null; vyzvaDne?: boolean; slov?: number; text?: string;
+  perex?: string; upozorneni?: string; serie?: string; dil?: number | null; vyzvaDne?: boolean; vyzva?: string; vyzvaDatum?: string; vyzvaTyp?: 'rano' | 'vecer'; slov?: number; text?: string;
 }
 
 export const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) =>
@@ -31,6 +32,11 @@ export function stitky(t: ZavesText): string {
   if (t.vyzvaDne) casti.push('Výzva dne');
   return casti.filter(Boolean).join(' · ');
 }
+
+// Štítek „Odpověď na výzvu“ pod názvem (jen stránka textu, ne seznamy).
+export const odpovedVyzvy = (t: ZavesText) => (t.vyzva
+  ? `<p class="odpoved-vyzvy"><span>${esc(popisOdpovedi(t.vyzvaDatum, t.vyzvaTyp))}</span>${esc(t.vyzva)}</p>`
+  : '');
 
 export const datum = (d: string | number) =>
   new Date(d).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'long', year: 'numeric' });

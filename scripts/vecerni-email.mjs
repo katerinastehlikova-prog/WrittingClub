@@ -33,7 +33,7 @@ const nedele = ted.toLocaleDateString('en-GB', { timeZone: 'Europe/Prague', week
 const uvodDne = (await textyEmailu()).vecer[denKlic(dnes)];
 const datum = ted.toLocaleDateString('cs-CZ', { timeZone: 'Europe/Prague', weekday: 'long', day: 'numeric', month: 'long' });
 function sestav(obsahOkna, tydenni, odberUrl, muzaUrl = '', jmeno = '') {
-  const html = vecerniEmail({ web, vyzva, datum, uvod: doplnOsloveni(uvodDne, jmeno), tydenni, odberUrl, muzaUrl, mesic: tydenni ? null : mesic, zavesStreda: zavesStreda && !tydenni, ...obsahOkna });
+  const html = vecerniEmail({ web, vyzva, datum, den: dnes, uvod: doplnOsloveni(uvodDne, jmeno), tydenni, odberUrl, muzaUrl, mesic: tydenni ? null : mesic, zavesStreda: zavesStreda && !tydenni, ...obsahOkna });
   return { predmet: `${tydenni ? 'Nedělní souhrn' : 'Večerní šálek čaje'}: ${zkrat(vyzva)}`, html };
 }
 
