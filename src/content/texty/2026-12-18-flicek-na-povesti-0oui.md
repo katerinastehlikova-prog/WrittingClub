@@ -4,8 +4,11 @@ autor: "Kateřina"
 zanr: humor
 forma: mikropovidka
 datum: 2026-12-18
-vyzvaDne: true
 perex: "Ani detektiv není bez chybičky"
+vyzvaDne: true
+vyzva: "Tři věty: detektiv se probudí a jeho klobouk je pryč."
+vyzvaDatum: "2026-12-18"
+vyzvaTyp: rano
 ---
 
 S očima podlitýma krví a zrakem upřeným k zemi prošel dveřmi policejní stanice. Policistovi ve službě jen zběžně kývl a zamířil ke svému stolu. Neunikly mu pobavené pohledy ani úšklebky, které se jeho kolegové jen stěží snažili skrývat.
