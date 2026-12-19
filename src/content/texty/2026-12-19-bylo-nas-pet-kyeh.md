@@ -5,6 +5,9 @@ zanr: humor
 forma: mikropovidka
 datum: 2026-12-19
 vyzvaDne: true
+vyzva: "Dialog dvou ponožek po praní. Třetí chybí."
+vyzvaDatum: "2026-12-19"
+vyzvaTyp: rano
 ---
 
 “Kde je ta s dírou na patě?” Zeptala se ta s autíčkem na boku. 
