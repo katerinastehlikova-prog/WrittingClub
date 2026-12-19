@@ -2,12 +2,21 @@
 import Base from '../../layouts/Base.astro';
 import NadpisSekce from '../../components/NadpisSekce.astro';
 import Karta from '../../components/Karta.astro';
+import FiltrTextu from '../../components/FiltrTextu.astro';
 import { verejneTexty } from '../../lib/texty';
 const texty = await verejneTexty();
 ---
 <Base titulek="Povídky a texty členů klubu" popis="Povídky, básně, novely a texty na pokračování od českých autorů z klubu psaní Krajka & chilli.">
   <section class="sekce">
     <NadpisSekce titulek="Všechny texty" podtitul="Co členové klubu napsali" />
-    <div class="mrizka">{texty.map((t) => <Karta text={t} />)}</div>
+    <FiltrTextu>{texty.map((t) => <Karta text={t} />)}</FiltrTextu>
   </section>
 </Base>
+<script>
+  import { zapojFiltr, polozkaZKarty } from '../../lib/filtrTextu';
+  import { ZANRY, FORMY, VEREJNE_ZANRY } from '../../lib/kategorie';
+  const koren = document.querySelector<HTMLElement>('[data-filtr]')!;
+  const zanry = Object.fromEntries(VEREJNE_ZANRY.map((z) => [z, ZANRY[z].nazev]));
+  const karty = [...koren.querySelectorAll<HTMLElement>('a.karta')].map((el) => ({ el, p: polozkaZKarty(el) }));
+  zapojFiltr(koren, karty, { zanry, formy: FORMY, lajkyApi: '/api/lajky' });
+</script>

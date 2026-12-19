@@ -13,6 +13,7 @@ export function getStaticPaths() {
 const { v, pred, dal } = Astro.props as { v: Den; pred?: Den; dal?: Den };
 const tip = TIPY[(v.den - 1) % TIPY.length];
 const stitek = `Výzva na ${hezkeDatum(v.datum)}${v.tema ? ` · ${v.tema}` : ''}`;
+const maTexty = (await verejneTexty()).some((t) => t.data.vyzvaDatum === v.datum);
 const zVyzev = (await verejneTexty()).filter((t) => t.data.vyzvaDne).slice(0, 3);
 const kratka = v.vecer.length > 60 ? v.vecer.slice(0, 57) + '…' : v.vecer;
 ---
@@ -28,6 +29,7 @@ const kratka = v.vecer.length > 60 ? v.vecer.slice(0, 57) + '…' : v.vecer;
     <p class="tlacitka" style="justify-content:center">
       <a class="tlacitko plne" href="/poslat/">Poslat hotový text</a>
       <a class="tlacitko" href="/pridej-se/">Výzvu každý den e-mailem</a>
+      {maTexty && <a class="tlacitko" href={`/texty/?vyzva=${v.datum}`}>Texty k této výzvě</a>}
     </p>
     <nav class="dalsi-vyzvy" aria-label="Další výzvy">
       {pred ? <a href={`/vyzvy/${pred.datum}/`}>← Předchozí den</a> : <span></span>}

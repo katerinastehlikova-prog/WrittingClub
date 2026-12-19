@@ -2,10 +2,15 @@
 import { odkaz, stitky, datum, type Text } from '../lib/texty';
 interface Props { text: Text; }
 const { text } = Astro.props;
+const d = text.data;
+// data-* pro filtry a řazení na stránce Texty (lib/filtrTextu.ts)
+const slov = ((text.body ?? '').match(/\S+/g) || []).length;
 ---
-<a class="karta" href={odkaz(text)}>
+<a class="karta" href={odkaz(text)} data-id={text.id} data-nazev={d.nazev} data-autor={d.autor} data-zanr={d.zanr}
+  data-forma={d.forma} data-datum={d.datum.getTime()} data-slov={slov} data-odpoved={d.vyzva || d.vyzvaDne ? '1' : '0'}
+  data-vyzva={d.vyzva} data-vyzva-datum={d.vyzvaDatum} data-vyzva-typ={d.vyzvaTyp}>
   <div class="stitky">{stitky(text)}</div>
-  <h3>{text.data.nazev}</h3>
-  {text.data.perex && <p>{text.data.perex}</p>}
-  <div class="podpis">{text.data.autor} · {datum(text.data.datum)}</div>
+  <h3>{d.nazev}</h3>
+  {d.perex && <p>{d.perex}</p>}
+  <div class="podpis">{d.autor} · {datum(d.datum)}</div>
 </a>

@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import NadpisSekce from '../../components/NadpisSekce.astro';
 import Karta from '../../components/Karta.astro';
+import FiltrTextu from '../../components/FiltrTextu.astro';
 import { verejneTexty } from '../../lib/texty';
 import { ZANRY, VEREJNE_ZANRY, type Zanr } from '../../lib/kategorie';
 export function getStaticPaths() {
@@ -14,6 +15,15 @@ const texty = (await verejneTexty()).filter((t) => t.data.zanr === zanr);
   <section class="sekce">
     <NadpisSekce titulek={ZANRY[zanr].nazev} podtitul={ZANRY[zanr].popis} />
     {texty.length === 0 ? <p class="prazdno">Zatím prázdno. <a href="/poslat/">Pošli první text.</a></p>
-      : <div class="mrizka">{texty.map((t) => <Karta text={t} />)}</div>}
+      : <FiltrTextu>{texty.map((t) => <Karta text={t} />)}</FiltrTextu>}
   </section>
 </Base>
+<script>
+  import { zapojFiltr, polozkaZKarty } from '../../lib/filtrTextu';
+  import { FORMY } from '../../lib/kategorie';
+  const koren = document.querySelector<HTMLElement>('[data-filtr]');
+  if (koren) {
+    const karty = [...koren.querySelectorAll<HTMLElement>('a.karta')].map((el) => ({ el, p: polozkaZKarty(el) }));
+    zapojFiltr(koren, karty, { formy: FORMY, lajkyApi: '/api/lajky' });
+  }
+</script>

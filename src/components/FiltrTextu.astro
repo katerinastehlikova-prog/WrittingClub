@@ -1,0 +1,28 @@
+---
+// Ovládání seznamu textů: výzvy nahoře, hledání, filtry (na mobilu pod tlačítkem Filtrovat), řazení, stránky po 10.
+// Bez JavaScriptu zůstane vidět celý seznam. Logika: lib/filtrTextu.ts.
+interface Props { idSeznamu?: string; }
+const { idSeznamu } = Astro.props;
+---
+<div class="filtr-textu" data-filtr>
+  <div class="filtr-ovladani">
+    <div class="filtr-vyzvy">
+      <button type="button" class="chip vyzvy" data-jen-vyzvy aria-pressed="false">Jen odpovědi na výzvy <span></span></button>
+      <select name="vyzva" aria-label="Konkrétní výzva"></select>
+    </div>
+    <form class="filtr-hledani" role="search">
+      <input type="search" name="q" placeholder="Hledej název nebo autora" aria-label="Hledat v názvu textu a jménu autora" autocomplete="off" />
+      <button type="button" class="filtr-prepni" data-prepni aria-expanded="false" aria-controls="filtr-panel">Filtrovat</button>
+    </form>
+    <div class="filtr-panel" data-panel id="filtr-panel">
+      <div class="chipy" data-zanry aria-label="Žánr"></div>
+      <label>Forma <select name="forma"></select></label>
+      <label>Autor <select name="autor"></select></label>
+      <label>Řazení <select name="razeni"></select></label>
+    </div>
+    <p class="filtr-pocet" data-pocet aria-live="polite"></p>
+  </div>
+  <div class="mrizka" data-seznam id={idSeznamu}><slot /></div>
+  <p class="prazdno" data-prazdno hidden>Tohle zatím nikdo nenapsal. Zkus jiný filtr, nebo to napiš jako první. <button type="button" class="odkaz-tlacitko" data-zrusit>Zrušit filtry</button></p>
+  <nav class="strankovani" data-strankovani aria-label="Stránky"></nav>
+</div>

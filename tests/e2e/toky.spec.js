@@ -569,6 +569,11 @@ test('odpověď na výzvu Za závěsem: formulář → správa ukáže výzvu �
   const stitek = page.locator('#clanek .odpoved-vyzvy');
   await expect(stitek).toContainText('Odpověď na výzvu');
   await expect(stitek).toContainText(vecer);
+  // Štítek otevře seznam za závěsem s filtrem té výzvy
+  await stitek.locator('a').click();
+  await expect(page).toHaveURL(/\/za-zavesem\/\?vyzva=\d{4}-\d{2}-\d{2}-vecer$/);
+  await expect(page.locator('[data-jen-vyzvy]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#seznam a.karta', { hasText: 'Výzva za závěsem' })).toBeVisible();
   // Seznam Za závěsem štítek s textem výzvy nemá
   await page.goto('/za-zavesem/');
   await expect(page.locator('a.karta', { hasText: 'Výzva za závěsem' })).not.toContainText(vecer);
@@ -579,9 +584,10 @@ test('štítek výzvy na stránce veřejného textu, starý text bez výzvy beze
   const stitek = page.locator('article.text .odpoved-vyzvy');
   await expect(stitek).toContainText('Odpověď na výzvu · 19. prosince 2026, ráno');
   await expect(stitek).toContainText('Dialog dvou ponožek po praní. Třetí chybí.');
-  await expect(stitek.locator('a')).toHaveAttribute('href', '/vyzvy/2026-12-19/');
-  // Ne v seznamech
-  await page.goto('/texty/');
+  await expect(stitek.locator('a')).toHaveAttribute('href', '/texty/?vyzva=2026-12-19-rano');
+  // Ne v seznamech (hledáním, ať je text na první stránce)
+  await page.goto('/texty/?q=ponozky');
+  await expect(page.locator('a.karta', { hasText: 'Ponožky po praní' })).toBeVisible();
   await expect(page.locator('a.karta', { hasText: 'Ponožky po praní' })).not.toContainText('Třetí chybí');
 
   await page.goto('/texty/e2e-ukazka/');
