@@ -4,7 +4,10 @@ autor: "Eva"
 zanr: detektivka-a-napeti
 forma: mikropovidka
 datum: 2026-12-18
-vyzvaDne: false
+vyzvaDne: true
+vyzva: "Tři věty: detektiv se probudí a jeho klobouk je pryč."
+vyzvaDatum: "2026-12-18"
+vyzvaTyp: rano
 ---
 
 “Už nikdy!” Vykřikne po probuzení zmatený detektiv a snaží se nahmatat svůj klobouk jako něco, co by ho mohlo zachránit. 
