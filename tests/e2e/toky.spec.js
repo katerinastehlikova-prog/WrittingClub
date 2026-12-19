@@ -511,3 +511,81 @@ test('správa: texty e-mailů po dnech, náhled s oslovením a výchozí text @m
   await klik(schvaleni.locator('[data-em=nahled]'));
   await expect(schvaleni.frameLocator('iframe').locator('body')).toContainText('Ahoj Petře,');
 });
+
+test('odpověď na výzvu: zaškrtnutí ukáže 4 výzvy, odkaz z e-mailu předvybere ranní', async ({ page }) => {
+  const { readFileSync } = await import('node:fs');
+  const { volbyVyzev, datumPraha, zverejneneDny } = await import('../../data/vyzva-dne.js');
+  const { ZVEREJNENO } = await import('../../data/zverejneno.js');
+  const kal = zverejneneDny(JSON.parse(readFileSync('data/kalendar-vyzev.json', 'utf8')).dny, ZVEREJNENO);
+  const volby = volbyVyzev(kal, JSON.parse(readFileSync('data/vyzvy.json', 'utf8')), JSON.parse(readFileSync('data/vyzvy-rano.json', 'utf8')), datumPraha());
+  await page.goto('/poslat/');
+  const box = page.locator('#volby-vyzvy');
+  await expect(box).toBeHidden();
+  await page.getByLabel('Odpovídám na výzvu dne').check();
+  await expect(box).toBeVisible();
+  await expect(box.locator('input[type=radio]')).toHaveCount(4);
+  for (const v of volby) await expect(box).toContainText(v.text);
+  await expect(box.locator('label').nth(0)).toContainText('Dnes ráno');
+  await expect(box.locator('label').nth(3)).toContainText('Včera večer');
+  // Volba je povinná, když je zaškrtnuto
+  expect(await box.locator('input[type=radio]').first().evaluate((r) => r.required)).toBe(true);
+  await page.getByLabel('Odpovídám na výzvu dne').uncheck();
+  await expect(box).toBeHidden();
+
+  await page.goto('/poslat/?vyzva=rano');
+  await expect(page.getByLabel('Odpovídám na výzvu dne')).toBeChecked();
+  await expect(box.locator(`input[value="${volby[0].hodnota}"]`)).toBeChecked();
+});
+
+test('odpověď na výzvu Za závěsem: formulář → správa ukáže výzvu → štítek na stránce textu', async ({ page }) => {
+  await page.goto('/poslat/?vyzva=vecer');
+  await page.fill('input[name=nazev]', 'Výzva za závěsem');
+  await page.fill('input[name=autor]', 'Test Autorka');
+  await page.selectOption('select[name=zanr]', 'za-zavesem');
+  await page.selectOption('select[name=forma]', 'povidka');
+  await page.fill('textarea[name=text]', 'Odpověď na večerní výzvu.');
+  const vecer = (await page.locator('#volby-vyzvy input:checked').locator('xpath=..').textContent()).replace(/\s+/g, ' ').replace('Dnes večer', '').trim();
+  await page.getByLabel(/napsal\(a\) sám/).check();
+  await page.check('input[name=dospely]');
+  await page.click('form.formular button[type=submit]');
+  await expect(page).toHaveURL(/\/dekujeme\//);
+
+  await page.goto('/sprava-vstup/');
+  await page.fill('input[name=heslo]', HESLA.sprava);
+  await page.click('button[type=submit]');
+  const blok = page.locator('.sprava-text', { hasText: 'Výzva za závěsem' });
+  await expect(blok.locator('.vyzva-textu')).toContainText(vecer);
+  await expect(blok.locator('.vyzva-textu')).toContainText('večer');
+  await blok.locator('[data-krok=otevrit]').click();
+  await blok.locator('[data-krok=upravit]').click();
+  await expect(blok.locator('.uprava-vyzva')).toBeVisible();
+  await expect(blok.locator('.uprava-vyzva option')).toHaveCount(5); // bez výzvy + 4
+  await blok.locator('[data-krok=schvalit]').click();
+  await blok.locator('[data-krok=potvrdit]').click();
+  await expect(page.locator('#stav')).toContainText('Hotovo: Výzva za závěsem');
+
+  await prihlasZaves(page);
+  await page.click('a.karta:has-text("Výzva za závěsem")');
+  const stitek = page.locator('#clanek .odpoved-vyzvy');
+  await expect(stitek).toContainText('Odpověď na výzvu');
+  await expect(stitek).toContainText(vecer);
+  // Seznam Za závěsem štítek s textem výzvy nemá
+  await page.goto('/za-zavesem/');
+  await expect(page.locator('a.karta', { hasText: 'Výzva za závěsem' })).not.toContainText(vecer);
+});
+
+test('štítek výzvy na stránce veřejného textu, starý text bez výzvy beze změny', async ({ page }) => {
+  await page.goto('/texty/e2e-vyzva/');
+  const stitek = page.locator('article.text .odpoved-vyzvy');
+  await expect(stitek).toContainText('Odpověď na výzvu · 19. prosince 2026, ráno');
+  await expect(stitek).toContainText('Dialog dvou ponožek po praní. Třetí chybí.');
+  await expect(stitek.locator('a')).toHaveAttribute('href', '/vyzvy/2026-12-19/');
+  // Ne v seznamech
+  await page.goto('/texty/');
+  await expect(page.locator('a.karta', { hasText: 'Ponožky po praní' })).not.toContainText('Třetí chybí');
+
+  await page.goto('/texty/e2e-ukazka/');
+  await expect(page.locator('article.text h1')).toHaveText('Poslední tramvaj');
+  await expect(page.locator('article.text .odpoved-vyzvy')).toHaveCount(0);
+  await expect(page.locator('article.text .stitky')).toContainText('Výzva dne');
+});

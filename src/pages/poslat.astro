@@ -3,9 +3,12 @@ import Base from '../layouts/Base.astro';
 import { ZANRY, FORMY } from '../lib/kategorie';
 import { nazvySerii, verejneTexty } from '../lib/texty';
 import { autori } from '../lib/autori';
+import { zverejneneMesice } from '../lib/kalendar';
 const serie = await nazvySerii();
 // Našeptávač drží stejné jméno napříč texty, aby se spárovaly s profilem. Jen veřejná jména.
 const jmena = (await autori(await verejneTexty())).map((a) => a.jmeno);
+// Výzvy posledních dvou zveřejněných měsíců (dnešek a včerejšek se počítají v prohlížeči, i přes přelom měsíce).
+const kalVyzev = Object.fromEntries(zverejneneMesice().slice(0, 2).flatMap((m) => m.dny.map((d) => [d.datum, { vecer: d.vecer, rano: d.rano }])));
 ---
 <Base titulek="Zveřejni svou povídku" popis="Pošli povídku, báseň nebo text na pokračování. Bez účtu, práva ti zůstávají. Texty čte a schvaluje kurátorka klubu.">
   <section class="list">
@@ -37,7 +40,11 @@ const jmena = (await autori(await verejneTexty())).map((a) => a.jmeno);
         </label>
       </div>
       <label>Krátký perex (1–2 věty, nepovinný) <input name="perex" maxlength="240" /></label>
-      <label><span><input type="checkbox" name="vyzvaDne" value="ano" /> Vzniklo podle výzvy dne nebo ranní rozcvičky</span></label>
+      <label><span><input type="checkbox" name="vyzvaDne" value="ano" id="vyzva-zaskrtnuti" /> Odpovídám na výzvu dne</span></label>
+      <fieldset class="volby-vyzvy" id="volby-vyzvy" hidden>
+        <legend>Na kterou výzvu</legend>
+        <div id="seznam-vyzev"></div>
+      </fieldset>
       <label>Upozornění na obsah (nepovinné)
         <input name="upozorneni" maxlength="200" list="upozorneni-tipy" placeholder="např. násilí, ztráta blízkého, alkohol" />
         <datalist id="upozorneni-tipy">
@@ -54,6 +61,44 @@ const jmena = (await autori(await verejneTexty())).map((a) => a.jmeno);
       <button class="tlacitko" type="submit">Odeslat ke schválení</button>
     </form>
   </section>
+  <script is:inline define:vars={{ kalVyzev }}>window.__kalendarVyzev = kalVyzev;</script>
+  <script>
+    // Odpověď na výzvu: zaškrtnutí ukáže 4 výzvy (dnes a včera, ráno a večer). Text výzvy dopočítá i server.
+    import { volbyVyzev, datumPraha } from '../../data/vyzva-dne.js';
+    import zaloha from '../../data/vyzvy.json';
+    import zalohaRano from '../../data/vyzvy-rano.json';
+    import { esc } from '../lib/zavesKlient';
+    const f = document.querySelector<HTMLFormElement>('form.formular')!;
+    const zaskrtnuti = document.getElementById('vyzva-zaskrtnuti') as HTMLInputElement;
+    const box = document.getElementById('volby-vyzvy')!;
+    const dnes = datumPraha();
+    const volby = volbyVyzev((window as any).__kalendarVyzev || {}, zaloha, zalohaRano, dnes);
+    document.getElementById('seznam-vyzev')!.innerHTML = volby.map((v) => `
+      <label class="volba-vyzvy"><input type="radio" name="vyzvaVolba" value="${v.hodnota}" />
+        <span><strong>${v.datum === dnes ? 'Dnes' : 'Včera'} ${v.typ === 'rano' ? 'ráno' : 'večer'}</strong>${esc(v.text)}</span></label>`).join('');
+    const radia = [...f.querySelectorAll<HTMLInputElement>('input[name=vyzvaVolba]')];
+    const prepni = () => {
+      box.hidden = !zaskrtnuti.checked;
+      radia.forEach((r) => { r.required = zaskrtnuti.checked; });
+    };
+    const vyber = (hodnota: string) => {
+      const r = radia.find((x) => x.value === hodnota);
+      zaskrtnuti.checked = true;
+      if (r) r.checked = true;
+    };
+    zaskrtnuti.addEventListener('change', prepni);
+    // Odkaz z e-mailu: /poslat/?vyzva=rano (nebo vecer), volitelně &den=YYYY-MM-DD. Po chybě odeslání vrátí volbu z konceptu.
+    const q = new URLSearchParams(location.search);
+    const typ = q.get('vyzva');
+    if (typ === 'rano' || typ === 'vecer') vyber(`${q.get('den') || dnes}|${typ}`);
+    if (q.get('chyba')) {
+      try {
+        const d = JSON.parse(localStorage.getItem('krajka-koncept-textu') || 'null');
+        if (d?.vyzvaVolba) vyber(d.vyzvaVolba);
+      } catch { /* koncept není */ }
+    }
+    prepni();
+  </script>
   <script is:inline>
     (function () {
       var t = document.getElementById('text'), p = document.getElementById('pocitadlo'), forma = document.querySelector('select[name=forma]');
@@ -81,7 +126,9 @@ const jmena = (await autori(await verejneTexty())).map((a) => a.jmeno);
       // Koncept se průběžně ukládá v prohlížeči, aby se text při chybě odeslání neztratil.
       function uloz() {
         var d = {};
-        Array.prototype.forEach.call(f.elements, function (el) { if (el.name && el.name !== 'web' && el.type !== 'checkbox') d[el.name] = el.value; });
+        Array.prototype.forEach.call(f.elements, function (el) { if (el.name && el.name !== 'web' && el.type !== 'checkbox' && el.type !== 'radio') d[el.name] = el.value; });
+        var v = f.querySelector('input[name=vyzvaVolba]:checked');
+        if (v && f.elements.vyzvaDne.checked) d.vyzvaVolba = v.value;
         try { localStorage.setItem(KLIC, JSON.stringify(d)); } catch (e) {}
       }
       try {

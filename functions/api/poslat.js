@@ -1,4 +1,5 @@
 import { presmeruj, ulozZaZavesem } from '../_lib.js';
+import { vyzvaZVolby, radkyVyzvy } from '../_vyzva.js';
 
 const ZANRY = ['fantasy-a-scifi', 'detektivka-a-napeti', 'romantika', 'humor', 'za-zavesem'];
 const FORMY = ['mikropovidka', 'povidka', 'novela', 'na-pokracovani', 'poezie', 'denik-a-eseje'];
@@ -51,6 +52,8 @@ export async function onRequestPost({ request, env }) {
   const dilCislo = parseInt(String(f.get('dil') || ''), 10);
   const dil = serie && dilCislo >= 1 && dilCislo <= 999 ? dilCislo : null;
   const vyzvaDne = f.get('vyzvaDne') === 'ano';
+  // Odpověď na konkrétní výzvu: text dopočítá server z volby (dnešní nebo včerejší ráno/večer).
+  const vyzva = vyzvaDne ? vyzvaZVolby(f.get('vyzvaVolba')) : null;
 
   if (!nazev || !autor || !text || !ZANRY.includes(zanr) || !FORMY.includes(forma)) {
     return presmeruj('/poslat/?chyba=pole');
@@ -67,6 +70,7 @@ export async function onRequestPost({ request, env }) {
     `forma: ${forma}`,
     `datum: ${datum}`,
     `vyzvaDne: ${vyzvaDne}`,
+    ...radkyVyzvy(vyzva),
     ...(perex ? [`perex: ${JSON.stringify(perex)}`] : []),
     ...(serie ? [`serie: ${JSON.stringify(serie)}`] : []),
     ...(dil ? [`dil: ${dil}`] : []),
@@ -83,7 +87,7 @@ export async function onRequestPost({ request, env }) {
     if (f.get('dospely') !== 'ano') return presmeruj('/poslat/?chyba=vek');
     try {
       await ulozZaZavesem(env, {
-        id, nazev, autor, email, perex, upozorneni, forma, serie, dil, vyzvaDne, datum, slov: pocetSlov, text,
+        id, nazev, autor, email, perex, upozorneni, forma, serie, dil, vyzvaDne, ...(vyzva || {}), datum, slov: pocetSlov, text,
       });
     } catch (e) {
       console.error('Za závěsem: uložení do KV selhalo', e);
@@ -112,7 +116,7 @@ export async function onRequestPost({ request, env }) {
       title: `Nový text: ${nazev}`,
       head: vetev,
       base: zaklad,
-      body: `**Autor:** ${autor}\n**Kontakt:** ${email || '(nevyplněn)'}\n**Žánr:** ${zanr} · **Forma:** ${forma}\n**Slov:** ${pocetSlov}\n**Série:** ${serie ? `${serie}${dil ? `, díl ${dil}` : ''}` : '(samostatný text)'}\n**Upozornění na obsah:** ${upozorneni || '(žádné)'}\n\nSchvaluj na webu v /sprava/ (náhled, úprava, e-mail autorovi). Na GitHubu nic klikat nemusíš.\n\n<!-- meta: ${JSON.stringify({ nazev, autor, email, zanr, forma, slov: pocetSlov, serie, dil, perex, upozorneni }).replace(/>/g, '\\u003e')} -->`,
+      body: `**Autor:** ${autor}\n**Kontakt:** ${email || '(nevyplněn)'}\n**Žánr:** ${zanr} · **Forma:** ${forma}\n**Slov:** ${pocetSlov}\n**Série:** ${serie ? `${serie}${dil ? `, díl ${dil}` : ''}` : '(samostatný text)'}\n**Upozornění na obsah:** ${upozorneni || '(žádné)'}\n**Výzva:** ${vyzva ? `${vyzva.vyzva} (${vyzva.vyzvaDatum}, ${vyzva.vyzvaTyp === 'rano' ? 'ráno' : 'večer'})` : '(žádná)'}\n\nSchvaluj na webu v /sprava/ (náhled, úprava, e-mail autorovi). Na GitHubu nic klikat nemusíš.\n\n<!-- meta: ${JSON.stringify({ nazev, autor, email, zanr, forma, slov: pocetSlov, serie, dil, perex, upozorneni, ...(vyzva || {}) }).replace(/>/g, '\\u003e')} -->`,
     });
   } catch (e) {
     console.error('Odeslání textu na GitHub selhalo', e);

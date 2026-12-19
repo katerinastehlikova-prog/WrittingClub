@@ -9,6 +9,7 @@ import Paprsky from '../../components/Paprsky.astro';
       <div class="stitky" id="stitky"></div>
       <h1 id="nazev">Odhrnuji závěs…</h1>
       <div class="meta" id="meta"></div>
+      <div id="vyzva"></div>
     </div>
     <div id="upozorneni"></div>
     <div class="telo" id="telo"></div>
@@ -22,7 +23,7 @@ import Paprsky from '../../components/Paprsky.astro';
 </Base>
 <script>
   import { zapojLajk } from '../../lib/lajky';
-  import { vykresli, stitky, datum, odkaz, esc, profilZaZavesem, type ZavesText } from '../../lib/zavesKlient';
+  import { vykresli, stitky, datum, odkaz, esc, profilZaZavesem, odpovedVyzvy, type ZavesText } from '../../lib/zavesKlient';
   const $ = (id: string) => document.getElementById(id)!;
 (async () => {
   const id = new URLSearchParams(location.search).get('id') || '';
@@ -35,6 +36,7 @@ import Paprsky from '../../components/Paprsky.astro';
     $('nazev').textContent = t.nazev;
     const minut = Math.max(1, Math.round(((t.text || '').match(/\S+/g) || []).length / 200));
     $('meta').innerHTML = `<a href="${profilZaZavesem(t.autor)}">${esc(t.autor)}</a> · ${esc(datum(t.datum))} · ${minut} min čtení`;
+    $('vyzva').innerHTML = odpovedVyzvy(t);
     if (t.upozorneni) $('upozorneni').innerHTML = `<p class="upozorneni"><span>Upozornění na obsah</span>${esc(t.upozorneni)}</p>`;
     $('telo').innerHTML = vykresli(t.text || '');
     zapojLajk(document.querySelector<HTMLButtonElement>('#clanek .lajk')!, t.id);

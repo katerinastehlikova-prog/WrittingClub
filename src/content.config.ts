@@ -11,6 +11,10 @@ const schemaTextu = z.object({
   forma: z.enum(['mikropovidka', 'povidka', 'novela', 'na-pokracovani', 'poezie', 'denik-a-eseje']),
   datum: z.coerce.date(),
   vyzvaDne: z.boolean().default(false),
+  // Odpověď na konkrétní výzvu (od 19. 12. 2026): text výzvy, den (YYYY-MM-DD) a ranní/večerní. Starší texty je nemají.
+  vyzva: z.string().optional(),
+  vyzvaDatum: z.preprocess((v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).optional(),
+  vyzvaTyp: z.enum(['rano', 'vecer']).optional(),
   perex: z.string().optional(),
   upozorneni: z.string().optional(),
   serie: z.string().optional(),

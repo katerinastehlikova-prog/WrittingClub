@@ -1,5 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { zverejnenyKalendar } from '../../lib/kalendar';
+// Pro výběr výzvy ve frontě (úprava před vydáním). Jen zveřejněné dny, zbytek dopočítá záložní rotace.
+const kalVyzev = zverejnenyKalendar();
 ---
 <Base titulek="Správa" skryt>
   <section class="list sprava">
@@ -81,6 +84,7 @@ import Base from '../../layouts/Base.astro';
       <div id="em-pole"></div>
     </div>
   </section>
+  <script is:inline define:vars={{ kalVyzev }}>window.__kalendarVyzev = kalVyzev;</script>
 </Base>
 <style is:global>
   .em-typy { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem 0 1rem; }
@@ -152,6 +156,7 @@ import Base from '../../layouts/Base.astro';
   .sprava-text { border-top: 1px solid var(--linka); padding: 2rem 0; }
   .sprava-text h3 { font-family: var(--kniha); font-size: 1.7rem; margin: 0.3rem 0; }
   .sprava-text .meta { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--svetla); }
+  .sprava-text .uprava-vyzva { width: 100%; box-sizing: border-box; font-family: var(--kniha); font-size: max(16px, 1.05rem); padding: 0.4rem 0.7rem; border: 1px solid var(--linka); margin: 0.8rem 0 0; background: #fff; }
   .sprava-text .uprava-nazev, .publikovane .uprava input { width: 100%; box-sizing: border-box; font-family: var(--kniha); font-size: max(16px, 1.4rem); padding: 0.4rem 0.7rem; border: 1px solid var(--linka); margin: 1rem 0 0; }
   .publikovane .uprava { grid-column: 1 / -1; border-left: 3px solid var(--karmin); background: #fff; padding: 0.8rem 1rem; }
   .publikovane .uprava label { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--svetla); display: block; margin-top: 0.6rem; }
@@ -209,6 +214,9 @@ import Base from '../../layouts/Base.astro';
   import { esc, odkaz, vykresli, type ZavesText } from '../../lib/zavesKlient';
   import { ZANRY, FORMY } from '../../lib/kategorie';
   import { zpravaAutorovi, maZavorku, vychoziTexty } from '../../lib/texty-emailu.js';
+  import { volbyVyzev, popisOdpovedi, datumPraha } from '../../../data/vyzva-dne.js';
+  import zalohaVyzev from '../../../data/vyzvy.json';
+  import zalohaVyzevRano from '../../../data/vyzvy-rano.json';
   type Akce = 'schvalit' | 'vratit' | 'zamitnout';
   // Výchozí znění e-mailů autorům; po načtení se přepíše tím, co je uložené ve správě (E-maily → Autorům).
   let textyAutorum: Record<string, string> = vychoziTexty().autor;
@@ -222,6 +230,7 @@ import Base from '../../layouts/Base.astro';
     zdroj: 'web' | 'zaves'; id: string; pr?: number; nazev: string; autor: string; email: string;
     zanr: string; forma: string; slov?: number | null; serie?: string; dil?: number | null;
     perex?: string; upozorneni?: string; prijato: number;
+    vyzva?: string; vyzvaDatum?: string; vyzvaTyp?: string;
   };
   const $ = (id: string) => document.getElementById(id)!;
   const fronta = new Map<string, Polozka>();
@@ -235,6 +244,18 @@ import Base from '../../layouts/Base.astro';
     return location.origin + (p.zdroj === 'zaves' ? odkaz(p.id) : `/texty/${p.id}/`);
   }
 
+  // Výzva: hodnota „YYYY-MM-DD|rano“, nebo '' = bez výzvy.
+  const puvodniVyzva = (p: Polozka) => (p.vyzva && p.vyzvaDatum && p.vyzvaTyp ? `${p.vyzvaDatum}|${p.vyzvaTyp}` : '');
+  // Volby při úpravě: ráno a večer v den, kdy text přišel, a den předtím, plus ta, kterou autor vybral.
+  function volbyVyzvy(p: Polozka) {
+    const volby = volbyVyzev((window as any).__kalendarVyzev || {}, zalohaVyzev, zalohaVyzevRano, datumPraha(new Date(p.prijato)))
+      .map((v) => ({ hodnota: v.hodnota, popis: `${popisOdpovedi(v.datum, v.typ).replace('Odpověď na výzvu · ', '')}: ${v.text}` }));
+    const ted = puvodniVyzva(p);
+    if (ted && !volby.some((v) => v.hodnota === ted)) volby.unshift({ hodnota: ted, popis: `${popisOdpovedi(p.vyzvaDatum, p.vyzvaTyp).replace('Odpověď na výzvu · ', '')}: ${p.vyzva}` });
+    return [{ hodnota: '', popis: 'Bez výzvy' }, ...volby]
+      .map((v) => `<option value="${esc(v.hodnota)}"${v.hodnota === ted ? ' selected' : ''}>${esc(v.popis)}</option>`).join('');
+  }
+
   function karta(p: Polozka) {
     const zanr = (ZANRY as Record<string, { nazev: string }>)[p.zanr]?.nazev || p.zanr;
     const forma = (FORMY as Record<string, string>)[p.forma] || p.forma;
@@ -246,16 +267,18 @@ import Base from '../../layouts/Base.astro';
         <div class="meta">${esc(p.autor)} · ${p.email ? esc(p.email) : 'bez e-mailu'}</div>
         ${p.perex ? `<p><em>${esc(p.perex)}</em></p>` : ''}
         ${p.upozorneni ? `<p>Upozornění: ${esc(p.upozorneni)}</p>` : ''}
+        ${p.vyzva ? `<p class="vyzva-textu">${esc(popisOdpovedi(p.vyzvaDatum, p.vyzvaTyp))}: <em>${esc(p.vyzva)}</em></p>` : ''}
         <div class="volby"><button class="tlacitko" data-krok="otevrit">Otevřít a číst</button></div>
         <div class="detail" hidden>
           <div class="ukazka">Načítám text…</div>
           <input class="uprava-nazev" hidden aria-label="Název textu" maxlength="120" value="${esc(p.nazev)}">
+          <select class="uprava-vyzva" hidden aria-label="Odpověď na výzvu">${volbyVyzvy(p)}</select>
           <textarea hidden aria-label="Úprava textu"></textarea>
           <div class="volby">
             <button class="tlacitko plne" data-krok="schvalit">Schválit</button>
             <button class="tlacitko" data-krok="vratit">Vrátit k úpravě</button>
             <button class="tlacitko" data-krok="zamitnout">Zamítnout</button>
-            <button class="tlacitko" data-krok="upravit">Upravit název a text</button>
+            <button class="tlacitko" data-krok="upravit">Upravit název, výzvu a text</button>
           </div>
           <div class="email" hidden></div>
         </div>
@@ -334,6 +357,7 @@ import Base from '../../layouts/Base.astro';
     if (akce === 'zamitnout' && !confirm('Opravdu zamítnout? Text se smaže.')) return;
     const ta = blok.querySelector('textarea[aria-label]') as HTMLTextAreaElement;
     const nazev = nazevKarty(blok, p);
+    const vyzva = blok.querySelector<HTMLSelectElement>('.uprava-vyzva')!.value;
     const tlacitko = box.querySelector<HTMLButtonElement>('[data-krok="potvrdit"]')!;
     const puvodni = tlacitko.textContent || NAZEV_AKCE[akce];
     // Jeden klíč na jedno potvrzení: když se požadavek pošle znovu, server akci ani e-mail nezopakuje.
@@ -342,6 +366,7 @@ import Base from '../../layouts/Base.astro';
       akce, zdroj: p.zdroj, id: p.id, pr: p.pr, klic: box.dataset.klicAkce,
       text: ta.hidden ? undefined : ta.value,
       nazev: akce === 'schvalit' && nazev !== p.nazev ? nazev : undefined,
+      vyzva: akce === 'schvalit' && vyzva !== puvodniVyzva(p) ? vyzva : undefined,
       zprava: e.poslat ? { predmet: e.predmet, telo: e.telo } : null,
     };
     tlacitko.disabled = true; tlacitko.textContent = akce === 'schvalit' ? 'Vydávám…' : 'Pracuju…';
@@ -364,6 +389,7 @@ import Base from '../../layouts/Base.astro';
       const pole: Record<string, string> = { akce, zdroj: p.zdroj, id: p.id, pr: String(p.pr || ''), klic: vstup.klic, nazev };
       if (vstup.text !== undefined) pole.text = vstup.text;
       if (vstup.nazev !== undefined) pole.upravenyNazev = vstup.nazev;
+      if (vstup.vyzva !== undefined) pole.upravenaVyzva = vstup.vyzva;
       if (vstup.zprava) Object.assign(pole, { poslat: '1', predmet: vstup.zprava.predmet, telo: vstup.zprava.telo });
       for (const [k, v] of Object.entries(pole)) {
         const i = document.createElement('textarea'); i.name = k; i.value = v; form.append(i);
@@ -419,7 +445,8 @@ import Base from '../../layouts/Base.astro';
       if (krok === 'upravit') {
         ta.hidden = !ta.hidden; ukazka.hidden = !ta.hidden;
         blok.querySelector<HTMLInputElement>('.uprava-nazev')!.hidden = ta.hidden;
-        el.textContent = ta.hidden ? 'Upravit název a text' : 'Zpět na náhled';
+        blok.querySelector<HTMLSelectElement>('.uprava-vyzva')!.hidden = ta.hidden;
+        el.textContent = ta.hidden ? 'Upravit název, výzvu a text' : 'Zpět na náhled';
         if (ta.hidden) {
           ukazka.innerHTML = vykresli(ta.value);
           blok.querySelector('h3')!.textContent = nazevKarty(blok, p);

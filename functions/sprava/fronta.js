@@ -1,6 +1,7 @@
 import { schvalitZaves } from './data.js';
 import { ramec, odstavce, kapitalky, BARVY } from '../../src/lib/email-ramec.js';
 import { presmeruj } from '../_lib.js';
+import { vyzvaZVolby, nastavVyzvu } from '../_vyzva.js';
 import { posliEmail, emailZapnuty, odeslanoDnes, LIMIT_EMAILU } from '../_email.js';
 
 // Jedna fronta pro kurátorku: běžné texty (pull requesty na GitHubu) i Za závěsem (Cloudflare KV).
@@ -8,8 +9,8 @@ import { posliEmail, emailZapnuty, odeslanoDnes, LIMIT_EMAILU } from '../_email.
 //
 // GET  /sprava/fronta                 → { polozky, vracene, email, chyby }
 // GET  /sprava/fronta?zdroj=&id=      → { text } (tělo textu pro náhled)
-// POST /sprava/fronta  { akce: schvalit | vratit | zamitnout, zdroj: web | zaves, id, pr?, text?, nazev?, zprava?: { predmet, telo }, klic? }
-//                      (text a nazev = úprava před vydáním, platí jen u schválení)
+// POST /sprava/fronta  { akce: schvalit | vratit | zamitnout, zdroj: web | zaves, id, pr?, text?, nazev?, vyzva?, zprava?: { predmet, telo }, klic? }
+//                      (text, nazev a vyzva = úprava před vydáním, platí jen u schválení; vyzva = 'YYYY-MM-DD|rano|vecer' nebo '' = bez výzvy)
 //                      (nebo totéž obyčejným formulářem → 303 zpět do /sprava/)
 
 const ID = /^[a-z0-9-]{1,100}$/;
@@ -177,6 +178,7 @@ export async function onRequestGet({ request, env }) {
           nazev: meta.nazev || p.title.replace(/^Nový text:\s*/, ''),
           autor: meta.autor, email: meta.email || '', zanr: meta.zanr, forma: meta.forma, slov: meta.slov,
           serie: meta.serie || '', dil: meta.dil || null, upozorneni: meta.upozorneni || '', perex: meta.perex || '',
+          vyzva: meta.vyzva || '', vyzvaDatum: meta.vyzvaDatum || '', vyzvaTyp: meta.vyzvaTyp || '',
           prijato: Date.parse(p.created_at),
         });
       }
@@ -231,6 +233,7 @@ export async function onRequestPost(context) {
     akce: pole('akce'), zdroj: pole('zdroj'), id: pole('id'), pr: Number(pole('pr')) || undefined, klic: pole('klic'),
     text: f?.has('text') ? pole('text') : undefined,
     nazev: f?.has('upravenyNazev') ? pole('upravenyNazev') : undefined,
+    vyzva: f?.has('upravenaVyzva') ? pole('upravenaVyzva') : undefined,
     zprava: pole('poslat') === '1' ? { predmet: pole('predmet'), telo: pole('telo') } : null,
   };
   const { status, data } = await proved(context, vstup);
@@ -240,12 +243,18 @@ export async function onRequestPost(context) {
   return presmeruj(`/sprava/?${q}`);
 }
 
-async function proved(context, { akce, zdroj, id, pr, text, nazev, zprava, klic } = {}) {
+async function proved(context, { akce, zdroj, id, pr, text, nazev, vyzva, zprava, klic } = {}) {
   const { env } = context;
   const naPozadi = (slib) => (context.waitUntil ? context.waitUntil(slib) : slib);
   if (!['schvalit', 'vratit', 'zamitnout'].includes(akce)) return { status: 400, data: { chyba: 'Neznámá akce.' } };
   if (typeof id !== 'string' || !ID.test(id)) return { status: 400, data: { chyba: 'Špatné id.' } };
   if (!['web', 'zaves'].includes(zdroj)) return { status: 400, data: { chyba: 'Neznámý zdroj.' } };
+  // Výzva: undefined = beze změny, null = odebrat, jinak { vyzva, vyzvaDatum, vyzvaTyp } (text dopočítá server).
+  let novaVyzva;
+  if (typeof vyzva === 'string' && akce === 'schvalit') {
+    novaVyzva = vyzva === '' ? null : vyzvaZVolby(vyzva, { jenNedavne: false });
+    if (vyzva !== '' && !novaVyzva) return { status: 400, data: { chyba: 'Neznámá výzva.' } };
+  }
 
   const kv = pamet(env);
   const klicAkce = kv && typeof klic === 'string' && KLIC.test(klic) ? `fronta-akce:${klic}` : null;
@@ -256,7 +265,7 @@ async function proved(context, { akce, zdroj, id, pr, text, nazev, zprava, klic 
   let priloha = zaznam?.priloha || '';
   if (!zaznam?.akceHotova) {
     const novyNazev = cistyNazev(nazev);
-    const r = zdroj === 'zaves' ? await akceZaves(env, akce, id, text, naPozadi, novyNazev) : await akceWeb(env, akce, id, pr, text, naPozadi, novyNazev);
+    const r = zdroj === 'zaves' ? await akceZaves(env, akce, id, text, naPozadi, novyNazev, novaVyzva) : await akceWeb(env, akce, id, pr, text, naPozadi, novyNazev, novaVyzva);
     if (r.chyba) return { status: r.status, data: { chyba: r.chyba } };
     ({ prijemce, priloha } = r);
     if (klicAkce) await kv.put(klicAkce, JSON.stringify({ akceHotova: true, prijemce, priloha }), { expirationTtl: PAMET_TTL });
@@ -285,12 +294,12 @@ async function posliJednou(env, klic, komu, zprava, priloha, info = {}) {
   return v;
 }
 
-async function akceZaves(env, akce, id, text, naPozadi, novyNazev = '') {
+async function akceZaves(env, akce, id, text, naPozadi, novyNazev = '', novaVyzva = undefined) {
   if (!env.ZAVES) return { status: 503, chyba: 'Chybí KV úložiště ZAVES.' };
   const raw = await env.ZAVES.get(`cekajici:${id}`);
   if (!raw) return { status: 404, chyba: 'Text už ve frontě není.' };
   const t = JSON.parse(raw);
-  if (akce === 'schvalit') await schvalitZaves(env, id, text, novyNazev);
+  if (akce === 'schvalit') await schvalitZaves(env, id, text, novyNazev, novaVyzva);
   if (akce === 'vratit') {
     await env.ZAVES.put(`vraceno:${id}`, JSON.stringify({ ...t, vraceno: Date.now() }), { expirationTtl: VRACENO_TTL });
     await env.ZAVES.delete(`cekajici:${id}`);
@@ -301,7 +310,7 @@ async function akceZaves(env, akce, id, text, naPozadi, novyNazev = '') {
   return { prijemce: t.email };
 }
 
-async function akceWeb(env, akce, id, pr, text, naPozadi, novyNazev = '') {
+async function akceWeb(env, akce, id, pr, text, naPozadi, novyNazev = '', novaVyzva = undefined) {
   if (!maGithub(env)) return { status: 503, chyba: 'Chybí GITHUB_TOKEN nebo GITHUB_REPO.' };
   if (!Number.isInteger(pr) || pr < 1) return { status: 400, chyba: 'Chybí číslo pull requestu.' };
   try {
@@ -324,7 +333,8 @@ async function akceWeb(env, akce, id, pr, text, naPozadi, novyNazev = '') {
     if (!hotovo && akce === 'schvalit') {
       if (!zdroj) throw Object.assign(new Error('Text v pull requestu nejde přečíst.'), { status: 502 });
       const upraveny = typeof text === 'string' ? text.replace(/\r\n/g, '\n').trim().slice(0, 300000) : '';
-      const hlavicka = novyNazev && novyNazev !== nazevZHlavicky(zdroj.hlavicka) ? nastavNazev(zdroj.hlavicka, novyNazev) : zdroj.hlavicka;
+      let hlavicka = novyNazev && novyNazev !== nazevZHlavicky(zdroj.hlavicka) ? nastavNazev(zdroj.hlavicka, novyNazev) : zdroj.hlavicka;
+      if (novaVyzva !== undefined) hlavicka = nastavVyzvu(hlavicka, novaVyzva);
       if ((upraveny && upraveny !== zdroj.telo) || hlavicka !== zdroj.hlavicka) {
         await gh(env, `/contents/${SLOZKA}/${id}.md`, 'PUT', {
           message: `Úprava před vydáním: ${nazev}`,

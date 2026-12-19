@@ -112,7 +112,13 @@ form.formular { display: grid; gap: 1.5rem; position: relative; }
 [hidden] { display: none !important; } /* atribut hidden má vždy vyhrát nad display (formulář po odeslání zůstával vidět) */
 form.formular label { display: grid; gap: 0.4rem; font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--sediva); }
 form.formular label span { font-family: var(--kniha); font-size: 1.15rem; letter-spacing: 0; text-transform: none; color: var(--inkoust); }
-form.formular input:not([type=checkbox]), form.formular select, form.formular textarea {
+form.formular input:not([type=checkbox]):not([type=radio]), form.formular select, fieldset.volby-vyzvy { border: 0; padding: 0; margin: -0.6rem 0 0; display: grid; gap: 0.6rem; }
+fieldset.volby-vyzvy legend { font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--sediva); margin-bottom: 0.4rem; }
+form.formular label.volba-vyzvy { display: flex; gap: 0.8rem; align-items: flex-start; padding: 0.7rem 0.9rem; border: 1px solid var(--linka); background: var(--papir); cursor: pointer; min-height: 44px; }
+form.formular label.volba-vyzvy:has(input:checked) { border-color: var(--karmin); }
+form.formular label.volba-vyzvy input { margin-top: 0.35rem; accent-color: var(--karmin); width: 1.1rem; height: 1.1rem; flex: none; }
+form.formular label.volba-vyzvy strong { display: block; font: 400 0.65rem var(--tenke); letter-spacing: 0.25em; text-transform: uppercase; color: var(--karmin); }
+form.formular textarea {
   background: var(--papir); color: var(--inkoust); border: 1px solid #bdb5ad; border-radius: 0; padding: 0.5rem 0.8rem; font: 500 1.25rem var(--kniha);
 }
 form.formular textarea { border: 1px solid #bdb5ad; padding: 1rem; min-height: 20rem; line-height: 1.6; background: var(--papir); }
@@ -123,6 +129,9 @@ form.formular .tlacitko:hover { background: var(--karmin-tmava); }
 .pocitadlo.varovani { color: var(--karmin); }
 article.text .upozorneni { max-width: 36rem; margin: 0 auto 2.5rem; padding: 0.9rem 1.2rem; border-left: 2px solid var(--karmin); background: var(--papir); font-family: var(--kniha); font-style: italic; font-size: 1.15rem; color: var(--inkoust); }
 article.text .upozorneni span { display: block; font-family: inherit; font-style: normal; font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--karmin); margin-bottom: 0.2rem; }
+article.text .odpoved-vyzvy { max-width: 32rem; margin: 1.2rem auto 0; font-family: var(--kniha); font-style: italic; font-size: 1.1rem; line-height: 1.4; color: var(--inkoust); }
+article.text .odpoved-vyzvy span { display: block; font-family: var(--tenke); font-style: normal; font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--karmin); margin-bottom: 0.25rem; }
+article.text .odpoved-vyzvy a { color: inherit; text-decoration-color: var(--karmin); text-underline-offset: 0.2em; }
 .serie-pole { display: grid; grid-template-columns: 1fr 7rem; gap: 1.5rem; }
 .serie-pole[hidden] { display: none; }
 @media (max-width: 600px) { .serie-pole { grid-template-columns: 1fr; } }
