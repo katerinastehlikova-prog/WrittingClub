@@ -7,6 +7,7 @@ type Zaznam = CollectionEntry<'texty'> | CollectionEntry<'skryte'>;
 const radek = (t: Zaznam, stav: 'verejny' | 'skryty') => ({
   id: t.id, stav, nazev: t.data.nazev, autor: t.data.autor, zanr: t.data.zanr, forma: t.data.forma,
   datum: t.data.datum.getTime(), serie: t.data.serie || '', dil: t.data.dil ?? null,
+  vyzva: t.data.vyzva || '', vyzvaDatum: t.data.vyzvaDatum || '', vyzvaTyp: t.data.vyzvaTyp || '',
   slov: ((t.body ?? '').match(/\S+/g) || []).length,
 });
 

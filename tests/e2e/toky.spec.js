@@ -579,6 +579,68 @@ test('odpověď na výzvu Za závěsem: formulář → správa ukáže výzvu �
   await expect(page.locator('a.karta', { hasText: 'Výzva za závěsem' })).not.toContainText(vecer);
 });
 
+// Výzva přidaná dodatečně ve správě (Publikované): výběr za celý měsíc, přepínač měsíců, pak filtr výzev.
+// Prohlížeč má pevné datum v budoucnu, aby přepínač měl víc měsíců; server bere jen dny do (skutečného) dneška.
+test('Publikované: k vydanému textu přidat výzvu ze seznamu za celý měsíc → text je ve filtru výzvy', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2030-01-15T12:00:00+01:00'));
+  await page.goto('/poslat/');
+  await page.fill('input[name=nazev]', 'Dodatečná výzva');
+  await page.fill('input[name=autor]', 'Test Autorka');
+  await page.selectOption('select[name=zanr]', 'za-zavesem');
+  await page.selectOption('select[name=forma]', 'povidka');
+  await page.fill('textarea[name=text]', 'Text, který výzvu dostane až po vydání.');
+  await page.getByLabel(/napsal\(a\) sám/).check();
+  await page.check('input[name=dospely]');
+  await page.click('form.formular button[type=submit]');
+  await expect(page).toHaveURL(/\/dekujeme\//);
+
+  await page.goto('/sprava-vstup/');
+  await page.fill('input[name=heslo]', HESLA.sprava);
+  await page.click('button[type=submit]');
+  const blok = page.locator('.sprava-text', { hasText: 'Dodatečná výzva' });
+  await blok.locator('[data-krok=otevrit]').click();
+  await blok.locator('[data-krok=schvalit]').click();
+  await blok.locator('[data-krok=potvrdit]').click();
+  await expect(page.locator('#stav')).toContainText('Hotovo: Dodatečná výzva');
+
+  await page.click('[data-zalozka=publikovane]');
+  const radek = page.locator('#publikovane li', { hasText: 'Dodatečná výzva' });
+  await expect(radek.locator('.meta')).not.toContainText('výzva');
+  await radek.locator('[data-pub-akce=upravit]').click();
+  const mesic = radek.locator('select[name=mesic]');
+  const vyzva = radek.locator('select[name=vyzva]');
+  // Výchozí měsíc = měsíc zveřejnění textu (vydaný právě teď na serveru), bez výzvy
+  const tedMesic = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' }).slice(0, 7);
+  await expect(mesic).toHaveValue(tedMesic);
+  await expect(vyzva).toHaveValue('');
+  // Přepínač: prosinec 2026 má všech 31 dní, ráno i večer (+ Bez výzvy)
+  await mesic.selectOption('2026-12');
+  await expect(vyzva.locator('option')).toHaveCount(63);
+  await expect(vyzva.locator('option').nth(1)).toHaveText(/^1\. 12\. ráno: .+/);
+  const popis = (await vyzva.locator('option[value="2026-12-01|vecer"]').textContent()).replace(/^1\. 12\. večer: /, '');
+  await vyzva.selectOption('2026-12-01|vecer');
+  // Vybraná výzva vydrží přepnutí na jiný měsíc
+  await mesic.selectOption('2027-01');
+  await expect(vyzva).toHaveValue('2026-12-01|vecer');
+  await expect(vyzva.locator('option')).toHaveCount(1 + 1 + 62);
+  await radek.locator('.uprava button[type=submit]').click();
+  await expect(page.locator('#pub-stav-text')).toContainText('Upraveno: Dodatečná výzva');
+  await expect(page.locator('#publikovane li', { hasText: 'Dodatečná výzva' }).locator('.meta')).toContainText('výzva 1. 12. večer');
+
+  // Znovu otevřená úprava ukáže uloženou výzvu v jejím měsíci
+  await page.locator('#publikovane li', { hasText: 'Dodatečná výzva' }).locator('[data-pub-akce=upravit]').click();
+  await expect(page.locator('#publikovane li', { hasText: 'Dodatečná výzva' }).locator('select[name=mesic]')).toHaveValue('2026-12');
+  await expect(page.locator('#publikovane li', { hasText: 'Dodatečná výzva' }).locator('select[name=vyzva]')).toHaveValue('2026-12-01|vecer');
+
+  // Filtr výzev Za závěsem (PR 60) text najde, štítek na stránce textu ukazuje text výzvy z kalendáře
+  await prihlasZaves(page);
+  await page.goto('/za-zavesem/?vyzva=2026-12-01-vecer');
+  await expect(page.locator('#seznam a.karta', { hasText: 'Dodatečná výzva' })).toBeVisible();
+  await page.click('#seznam a.karta:has-text("Dodatečná výzva")');
+  await expect(page.locator('#clanek .odpoved-vyzvy')).toContainText('1. prosince 2026, večer');
+  await expect(page.locator('#clanek .odpoved-vyzvy')).toContainText(popis);
+});
+
 test('štítek výzvy na stránce veřejného textu, starý text bez výzvy beze změny', async ({ page }) => {
   await page.goto('/texty/e2e-vyzva/');
   const stitek = page.locator('article.text .odpoved-vyzvy');
